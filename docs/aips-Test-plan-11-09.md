@@ -160,11 +160,11 @@ DB access: `mysql -h 92.112.184.206 -P 3306 -u aips-readwrite -p aiprivatesearch
   - Also check: switching from a collection with a recommendation to one with none clears the stars and returns to your saved choice.
   - Result: PASS (v21.76, mini).
 
-- [ ] **T12 — Context-fit note.** Check a single benchmarked model and set Context **above** its observed value (e.g. 32768).
+- [x] **T12 — Context-fit note.** Check a single benchmarked model and set Context **above** its observed value (e.g. 32768).
   - Pass: a ⚠ note appears (`… has only been observed to fit <N> …; … will be clamped`). Setting Context to the observed value shows a ✓ "fits" note.
   - Expected from the T8 data: `gemma4:12b` observed only at 8192 → 16384 or 32768 shows ⚠, 8192 or 4096 shows ✓. `qwen3.5:9b` proven at 4096 and 8192 → 12288 also shows ⚠ (only 1 run there; the rule needs at least 2 observations), 8192 or 4096 shows ✓.
   - Also check with **both** models checked: at Context 32768 one ⚠ line naming only the models that would be clamped (e.g. `gemma4:12b → 8192`); at 4096 a ✓ `fits every selected model`.
-  - Result:
+  - Result: PASS (v21.77, mini).
 
 - [ ] **T13 — Empty store shows nothing (optional).** With an empty/fresh store, select any collection.
   - Pass: no hint and no JS error in the console.

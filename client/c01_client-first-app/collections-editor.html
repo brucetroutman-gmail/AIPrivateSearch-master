@@ -94,6 +94,7 @@
           generic prompts are used automatically. This runs several models and can take a
           few minutes.
         </p>
+        <div id="benchmarkStatus" style="margin-bottom:0.75rem;font-size:0.9rem;"></div>
         <div class="benchmark-controls">
           <div class="field">
             <label>Search models</label>
@@ -1347,10 +1348,41 @@
 
     const log = (m, t = 'info') => (window.ceShowLog ? window.ceShowLog(m, t) : console.log(m));
 
+    async function updateBenchmarkStatus(benchmarked) {
+      const statusEl = document.getElementById('benchmarkStatus');
+      const btn = document.getElementById('runBenchmarkBtn');
+      if (benchmarked) {
+        statusEl.textContent = '✅ This collection has been benchmarked. AI Search will recommend models based on observed scores.';
+        statusEl.style.color = 'var(--success-color, green)';
+        btn.style.display = 'none';
+      } else {
+        statusEl.textContent = '⚠ Not yet benchmarked for this collection. Run Benchmark to build model recommendations.';
+        statusEl.style.color = 'var(--warning-color, #b8860b)';
+        btn.style.display = '';
+      }
+    }
+
     async function loadSearchModels() {
       const listEl = document.getElementById('benchmarkModelList');
       const scoreEl = document.getElementById('benchmarkScoreModel');
       try {
+        // Load benchmark status for this collection
+        const collection = window.ceGetCollection ? window.ceGetCollection() : null;
+        if (collection) {
+          try {
+            const rr = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
+            if (rr.ok) {
+              const rd = await rr.json();
+              await updateBenchmarkStatus(rd.source === 'collection');
+            }
+          } catch (e) {
+            console.warn('[benchmark] could not check benchmark status:', e.message);
+            await updateBenchmarkStatus(false);
+          }
+        } else {
+          await updateBenchmarkStatus(false);
+        }
+
         const r = await fetch(`${window.API_BASE_URL}/api/config/models-list.json`);
         const d = await r.json();
         const searchModels = [...new Set(d.models.filter(m => m.category === 'search').map(m => m.modelName))].sort();
@@ -1507,6 +1539,7 @@
 
       btn.disabled = false;
       if (window.ceSetProcessingState) window.ceSetProcessingState(false);
+      if (saved > 0) await updateBenchmarkStatus(true);
     };
 
     loadSearchModels();
