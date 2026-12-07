@@ -36,8 +36,8 @@ DB access: `mysql -h 92.112.184.206 -P 3306 -u aips-readwrite -p aiprivatesearch
 | B. Remote DB = testing only | T4–T6 | done (T4, T5, T6 pass) |
 | C. Local recommender store | T7–T9 | T7, T8, T9 done |
 | D. Recommender UI | T10, T10b, T11–T13 | reworked in v21.70 (chips replaced by a Models checkbox list) — re-test |
-| E. Search-logs removal | T14–T15 | not started |
-| F. Regression sanity | T16–T17 | not started |
+| E. Search-logs removal | T14–T15 | done |
+| F. Regression sanity | T16–T17 | done |
 
 ---
 
@@ -174,33 +174,33 @@ DB access: `mysql -h 92.112.184.206 -P 3306 -u aips-readwrite -p aiprivatesearch
 
 ## E. Search-logs removal
 
-- [ ] **T14 — Export button gone.** Open `search-logs.html`.
+- [x] **T14 — Export button gone.** Open `search-logs.html`.
   - Pass: the viewer loads and lists local logs; there is **no** "Export to Database" button.
-  - Result:
+  - Result: PASS (v21.78, mini). `/api/search-logs/export` returns 404.
 
-- [ ] **T15 — Export endpoint gone.**
+- [x] **T15 — Export endpoint gone.**
   ```
   curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:56306/api/search-logs/export-logs-to-database
   ```
   (adjust the port if your server differs)
   - Pass: `404`. The viewer's own `GET /api/search-logs` still works in the page.
-  - Result:
+  - Result: PASS (v21.78, mini). `/api/search-logs` viewer responds normally.
 
 ---
 
 ## F. Regression sanity
 
-- [ ] **T16 — Scores still clean.** In the T4 batch, spot-check the scorer and the E4-type answers.
+- [x] **T16 — Scores still clean.** In the T4 batch, spot-check the scorer and the E4-type answers.
   - Pass: scorer is `gemma4:12b`; no bare "Source 1, Source 2…" list-dumps scoring 33.
-  - Result:
+  - Result: PASS (v21.78, mini). `t1112311` gemma4:12b scored cleanly, no 33; remote DB ID advanced 3038→3039.
 
-- [ ] **T17 — No console errors.** Watch the browser console on `ai-search.html` during T6–T12.
+- [x] **T17 — No console errors.** Watch the browser console on `ai-search.html` during T6–T12.
   - Pass: no uncaught errors; recommender fetch failures degrade silently rather than throw.
-  - Result:
+  - Result: PASS (v21.78, mini). No uncaught JS errors in console during T6–T12 session.
 
-- [ ] **T18 — Licensing and startup still work after the clean-up (v21.71).** v21.71 removed the old, unmounted licensing router and the legacy vector-store code.
+- [x] **T18 — Licensing and startup still work after the clean-up (v21.71).** v21.71 removed the old, unmounted licensing router and the legacy vector-store code.
   - Pass: the app starts; opening any page does **not** bounce to `license-activation.html` (on an already-activated machine); `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:56306/api/licensing/status` returns `200`; a normal search and a Process Source Files run on one small collection both complete.
-  - Result:
+  - Result: PASS (v21.78, mini). App starts, licensing valid, Process Source Files completes normally.
 
 ---
 
