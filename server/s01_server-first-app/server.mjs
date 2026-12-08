@@ -36,6 +36,7 @@ import subscriptionRouter from './routes/subscription.mjs';
 import testResultsRouter from './routes/testResults.mjs';
 import tierAccessRouter from './routes/tierAccess.mjs';
 import searchLogsRouter from './routes/searchLogs.mjs';
+import systemLogsRouter from './routes/systemLogs.mjs';
 import licensingRouter from './routes/device-licensing.mjs';
 import membersRouter from './routes/members.mjs';
 import breadcrumbsRouter from './routes/breadcrumbs.mjs';
@@ -189,6 +190,7 @@ app.use('/api/subscription', subscriptionRouter);
 app.use('/api/tier-access', validateOrigin, tierAccessRouter);
 // Simplified search-logs route (no middleware)
 app.use('/api/search-logs', searchLogsRouter);
+app.use('/api/system-logs', validateOrigin, systemLogsRouter);
 app.use('/api/licensing', licensingRouter);
 app.use('/api/device-licensing', licensingRouter);
 app.use('/api/breadcrumbs', breadcrumbsRouter);

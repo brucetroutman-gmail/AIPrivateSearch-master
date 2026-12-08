@@ -6,9 +6,7 @@ const userManager = new UserManager();
 
 export async function requireAuth(req, res, next) {
   try {
-    console.log('Auth headers:', req.headers.authorization);
     const sessionId = req.headers.authorization?.replace('Bearer ', '');
-    console.log('Extracted sessionId:', sessionId);
     
     if (!sessionId) {
       console.log('No sessionId found');

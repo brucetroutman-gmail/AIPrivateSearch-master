@@ -4510,6 +4510,52 @@ body.test-app-token-page { font-family: Arial, sans-serif; margin: 20px; backgro
 .search-logs-page .btn:hover {
     opacity: 0.9;
 }
+.search-logs-page .log-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.search-logs-page .log-tab {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 14px;
+}
+.search-logs-page .log-tab.active {
+    background: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+.search-logs-page .syslog-auto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-color);
+}
+.search-logs-page .syslog-info {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+.search-logs-page .syslog-output {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    max-height: 65vh;
+    overflow: auto;
+    padding: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
 .search-logs-page .logs-table {
     background: var(--card-bg);
     border-radius: 8px;

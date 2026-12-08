@@ -147,7 +147,7 @@ export class UserManager {
     const sessions = await this.loadSessions();
     const session = sessions[sessionId];
     
-    console.log('Session lookup:', sessionId, session ? 'found' : 'not found');
+    console.log('Session lookup:', session ? 'found' : 'not found');
     if (session) {
       console.log('Session expires at:', session.expiresAt);
       console.log('Current time:', new Date().toISOString());

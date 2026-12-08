@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search Logs Viewer - AI Private Search</title>
+    <title>Logs - AI Private Search</title>
     <link rel="stylesheet" href="shared/styles.css">
     <script src="shared/license-checker.js"></script>
     <script src="shared/utils/apiConfig.js"></script>
@@ -26,8 +26,14 @@
 
     <div class="page-content">
         <div class="logs-container">
-            <h1>Search Logs Viewer</h1>
-            
+            <h1>Logs</h1>
+
+            <div class="log-tabs">
+                <button type="button" class="log-tab active" id="tabSearch">Search Logs</button>
+                <button type="button" class="log-tab hidden" id="tabSystem">System Logs (admin)</button>
+            </div>
+
+            <div id="searchLogsPanel">
             <div class="filters">
                 <div class="filter-group">
                     <label for="startDate">Start Date</label>
@@ -74,6 +80,43 @@
                     <tbody id="logsBody">
                     </tbody>
                 </table>
+            </div>
+            </div>
+
+            <div id="systemLogsPanel" class="hidden">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="sysLogFile">Log file</label>
+                        <select id="sysLogFile" class="filter-input"></select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sysLogLines">Lines</label>
+                        <select id="sysLogLines" class="filter-input">
+                            <option value="200">200</option>
+                            <option value="500" selected>500</option>
+                            <option value="1000">1000</option>
+                            <option value="5000">5000</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sysLogFilter">Contains</label>
+                        <input type="text" id="sysLogFilter" class="filter-input" maxlength="200" placeholder="e.g. CSRF token">
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button type="button" class="btn btn-primary" id="sysLogRefresh">Refresh</button>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <label class="syslog-auto"><input type="checkbox" id="sysLogAuto"> Auto-refresh (5 s)</label>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button type="button" class="btn btn-success" id="sysLogCopy">Copy</button>
+                    </div>
+                </div>
+                <div id="sysLogInfo" class="syslog-info"></div>
+                <pre id="sysLogOutput" class="syslog-output">Select a log file.</pre>
             </div>
         </div>
     </div>
@@ -128,7 +171,7 @@
                 return;
             }
             
-            tbody.innerHTML = '';
+            tbody.textContent = '';
             
             logs.forEach(log => {
                 const row = document.createElement('tr');
@@ -148,16 +191,27 @@
                     return 'Success';
                 };
                 
-                row.innerHTML = `
-                    <td>${formatDate(log.timestamp)}</td>
-                    <td>${log.searchType || 'N/A'}</td>
-                    <td title="${log.prompt || log.query || ''}">${(log.prompt || log.query) ? (log.prompt || log.query).substring(0, 50) + ((log.prompt || log.query).length > 50 ? '...' : '') : 'N/A'}</td>
-                    <td>${log.collectionName || log.collection || 'N/A'}</td>
-                    <td>${log.searchModel || 'N/A'}</td>
-                    <td>${log.documentsFound || log.resultCount || 0}</td>
-                    <td>${log.searchDurationSeconds ? log.searchDurationSeconds.toFixed(1) + 's' : (log.duration ? (log.duration / 1000).toFixed(1) + 's' : 'N/A')}</td>
-                    <td><span class="status ${getStatusClass(log)}">${getStatusText(log)}</span></td>
-                `;
+                const query = log.prompt || log.query || '';
+                const addCell = (text, title) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = text;
+                    if (title) cell.title = title;
+                    row.appendChild(cell);
+                    return cell;
+                };
+                addCell(formatDate(log.timestamp));
+                addCell(log.searchType || 'N/A');
+                addCell(query ? query.substring(0, 50) + (query.length > 50 ? '...' : '') : 'N/A', query);
+                addCell(log.collectionName || log.collection || 'N/A');
+                addCell(log.searchModel || 'N/A');
+                addCell(String(log.documentsFound || log.resultCount || 0));
+                addCell(log.searchDurationSeconds ? log.searchDurationSeconds.toFixed(1) + 's' : (log.duration ? (log.duration / 1000).toFixed(1) + 's' : 'N/A'));
+                const statusCell = document.createElement('td');
+                const statusSpan = document.createElement('span');
+                statusSpan.className = `status ${getStatusClass(log)}`;
+                statusSpan.textContent = getStatusText(log);
+                statusCell.appendChild(statusSpan);
+                row.appendChild(statusCell);
                 
                 tbody.appendChild(row);
             });
@@ -166,6 +220,113 @@
             table.classList.remove('hidden');
         }
         
+        // ── System logs (admin only) ──────────────────────────────────────────
+        let sysLogTimer = null;
+
+        function sessionHeaders() {
+            const id = localStorage.getItem('sessionId');
+            return id ? { Authorization: `Bearer ${id}` } : {};
+        }
+
+        async function sysFetch(path) {
+            const response = await fetch(`${window.API_BASE_URL}${path}`, { headers: sessionHeaders() });
+            if (response.status === 401) throw new Error('Session expired. Log in again.');
+            if (response.status === 403) throw new Error('Administrator access required.');
+            if (!response.ok) throw new Error(`Request failed (HTTP ${response.status})`);
+            return response.json();
+        }
+
+        function formatBytes(n) {
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+            return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        async function loadSystemFiles() {
+            const select = document.getElementById('sysLogFile');
+            const output = document.getElementById('sysLogOutput');
+            try {
+                const data = await sysFetch('/api/system-logs');
+                const saved = localStorage.getItem('sysLogFile');
+                select.textContent = '';
+                data.files.forEach(f => {
+                    const opt = document.createElement('option');
+                    opt.value = f.name;
+                    opt.textContent = `${f.name} (${formatBytes(f.size)}, ${new Date(f.modified).toLocaleString()})`;
+                    if (f.name === saved) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                if (!data.files.length) { output.textContent = 'No log files found.'; return; }
+                await loadSystemLog();
+            } catch (error) {
+                output.textContent = `Could not load the list of log files: ${error.message}`;
+            }
+        }
+
+        async function loadSystemLog() {
+            const name = document.getElementById('sysLogFile').value;
+            const info = document.getElementById('sysLogInfo');
+            const output = document.getElementById('sysLogOutput');
+            if (!name) return;
+            localStorage.setItem('sysLogFile', name);
+            const params = new URLSearchParams({
+                name,
+                lines: document.getElementById('sysLogLines').value,
+                filter: document.getElementById('sysLogFilter').value.trim()
+            });
+            try {
+                const data = await sysFetch(`/api/system-logs/file?${params}`);
+                const filtered = params.get('filter') ? ` matching "${params.get('filter')}"` : '';
+                info.textContent = `${data.name}: ${formatBytes(data.size)}, modified ${new Date(data.modified).toLocaleString()}. ` +
+                    `Showing the last ${data.returned} of ${data.matched} line(s)${filtered}.` +
+                    (data.partial ? ' Only the last 8 MB of this file was read.' : '');
+                const nearBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
+                output.textContent = data.lines.length ? data.lines.join('\n') : 'No matching lines.';
+                if (nearBottom || !sysLogTimer) output.scrollTop = output.scrollHeight;
+            } catch (error) {
+                output.textContent = `Could not read the log: ${error.message}`;
+            }
+        }
+
+        function stopSysLogTimer() {
+            if (sysLogTimer) { clearInterval(sysLogTimer); sysLogTimer = null; }
+        }
+
+        function showTab(which) {
+            const system = which === 'system';
+            document.getElementById('searchLogsPanel').classList.toggle('hidden', system);
+            document.getElementById('systemLogsPanel').classList.toggle('hidden', !system);
+            document.getElementById('tabSearch').classList.toggle('active', !system);
+            document.getElementById('tabSystem').classList.toggle('active', system);
+            if (system) { loadSystemFiles(); } else { stopSysLogTimer(); document.getElementById('sysLogAuto').checked = false; }
+        }
+
+        function setupSystemLogs() {
+            // The server enforces admin access; this only decides whether to show the tab.
+            if (localStorage.getItem('userUserRole') !== 'admin') return;
+            document.getElementById('tabSystem').classList.remove('hidden');
+            document.getElementById('tabSearch').addEventListener('click', () => showTab('search'));
+            document.getElementById('tabSystem').addEventListener('click', () => showTab('system'));
+            document.getElementById('sysLogRefresh').addEventListener('click', loadSystemLog);
+            document.getElementById('sysLogFile').addEventListener('change', loadSystemLog);
+            document.getElementById('sysLogLines').addEventListener('change', loadSystemLog);
+            document.getElementById('sysLogFilter').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadSystemLog(); });
+            document.getElementById('sysLogAuto').addEventListener('change', (e) => {
+                stopSysLogTimer();
+                if (e.target.checked) sysLogTimer = setInterval(loadSystemLog, 5000);
+            });
+            document.getElementById('sysLogCopy').addEventListener('click', async () => {
+                const btn = document.getElementById('sysLogCopy');
+                try {
+                    await navigator.clipboard.writeText(document.getElementById('sysLogOutput').textContent);
+                    btn.textContent = 'Copied';
+                } catch (error) {
+                    btn.textContent = 'Copy failed';
+                }
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+            });
+        }
+
         // Page initialization (template pattern)
         document.addEventListener('DOMContentLoaded', async () => {
             console.log('Search logs page loaded');
@@ -193,6 +354,7 @@
             document.getElementById('endDate').value = today.toISOString().split('T')[0];
             document.getElementById('startDate').value = weekAgo.toISOString().split('T')[0];
             
+            setupSystemLogs();
             loadLogs();
         }
 
