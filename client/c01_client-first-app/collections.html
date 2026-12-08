@@ -51,6 +51,22 @@
           </div>
         </div>
       </div>
+
+      <div class="collections-section">
+        <div class="collections-header">
+          <div class="collections-title">Bulk Operations</div>
+        </div>
+        <p style="font-size:0.9rem;margin:0 0 0.75rem 0;color:var(--text-color);">
+          Run operations across every collection. Each collection is processed in sequence.
+          Benchmark uses each collection's saved user prompts, or generic prompts if none exist.
+        </p>
+        <div class="flex-gap-center" style="flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+          <button class="btn btn-primary" id="bulkProcessBtn" onclick="runBulkProcess()">Process All Collections</button>
+          <button class="btn btn-primary" id="bulkBenchmarkBtn" onclick="runBulkBenchmark()">Benchmark All Collections</button>
+          <button class="btn btn-success" id="bulkBothBtn" onclick="runBulkBoth()">Process AND Benchmark All Collections</button>
+        </div>
+        <div id="bulkLog" style="display:none;background:var(--input-bg);border:1px solid var(--border-color);border-radius:6px;padding:0.75rem;font-size:0.82rem;font-family:monospace;max-height:400px;overflow-y:auto;white-space:pre-wrap;"></div>
+      </div>
     </main>
   </div>
 
@@ -177,6 +193,180 @@
     // Load collections on page load
     console.log('Page loaded, calling loadCollections');
     loadCollections();
+
+    // ── Bulk operations ───────────────────────────────────────────────────────
+    const GENERIC_BENCHMARK_PROMPTS = [
+      'What are the main topics covered in these documents?',
+      'List the key facts or entities mentioned across these documents.',
+      'Compare and contrast the main ideas found in these documents.',
+      'Summarize the most important information in this collection.'
+    ];
+
+    function bulkLog(msg, type = 'info') {
+      const el = document.getElementById('bulkLog');
+      el.style.display = 'block';
+      const prefix = type === 'error' ? '✗ ' : type === 'success' ? '✓ ' : type === 'processing' ? '⏳ ' : '  ';
+      el.textContent += prefix + msg + '\n';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function setBulkBusy(busy) {
+      ['bulkProcessBtn','bulkBenchmarkBtn','bulkBothBtn'].forEach(id => {
+        document.getElementById(id).disabled = busy;
+      });
+    }
+
+    async function bulkProcessCollection(collection) {
+      bulkLog(`\n── Processing: ${collection} ──`, 'processing');
+      // Get all source files for this collection
+      const filesResp = await fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/files`);
+      if (!filesResp.ok) { bulkLog(`Failed to list files for ${collection}`, 'error'); return false; }
+      const filesData = await filesResp.json();
+      const sourceFiles = (filesData.files || []).filter(f =>
+        !f.endsWith('.md') && !f.startsWith('DOCIDX_') && f !== 'embeddings.db' && f !== 'index-cards.db'
+      );
+      if (sourceFiles.length === 0) { bulkLog(`No source files in ${collection} — skipping`, 'info'); return true; }
+      bulkLog(`${sourceFiles.length} source file(s) to convert`, 'info');
+
+      // Convert
+      const convertResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/convert-selected`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collection, files: sourceFiles })
+      });
+      const convertResult = await convertResp.json();
+      if (!convertResult.success) { bulkLog(`Convert failed: ${convertResult.error}`, 'error'); return false; }
+      bulkLog(`Converted ${convertResult.converted} file(s)`, 'success');
+
+      // Clear embeddings
+      await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/embeddings`, { method: 'DELETE' });
+
+      // Embed each converted file
+      const mdFiles = sourceFiles.map(f => f.replace(/\.[^.]+$/, '.md'));
+      for (const mdFile of mdFiles) {
+        const embedResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/index/${mdFile}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
+        });
+        const embedResult = await embedResp.json();
+        if (embedResult.success) {
+          bulkLog(`Embedded ${mdFile}${embedResult.chunks ? ' (' + embedResult.chunks + ' chunks)' : ''}`, 'success');
+        } else {
+          bulkLog(`Embed failed: ${mdFile} — ${embedResult.error}`, 'error');
+        }
+      }
+
+      // Calculate search settings
+      const settingsResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/search-settings`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }
+      });
+      const settingsData = await settingsResp.json();
+      if (settingsData.success) {
+        const s = settingsData.settings;
+        bulkLog(`Search settings: topK=${s.topK} temp=${s.temperature} ctx=${s.contextSize} tokens=${s.tokenLimit || 'unlimited'}`, 'success');
+      } else {
+        bulkLog(`Search settings failed: ${settingsData.error || 'unknown'}`, 'error');
+      }
+      return true;
+    }
+
+    async function bulkBenchmarkCollection(collection) {
+      bulkLog(`\n── Benchmarking: ${collection} ──`, 'processing');
+      // Load models
+      const modelsResp = await fetch(`${window.API_BASE_URL}/api/config/models-list.json`);
+      const modelsData = await modelsResp.json();
+      const searchModels = [...new Set(modelsData.models.filter(m => m.category === 'search').map(m => m.modelName))];
+      const scoreModels  = [...new Set(modelsData.models.filter(m => m.category === 'score').map(m => m.modelName))];
+      if (!searchModels.length) { bulkLog(`No search models configured`, 'error'); return false; }
+      const scoreModel = scoreModels[0] || searchModels[0];
+      bulkLog(`Models: ${searchModels.join(', ')} | Scorer: ${scoreModel}`, 'info');
+
+      // Get prompts
+      let prompts = GENERIC_BENCHMARK_PROMPTS.slice();
+      let promptSource = 'generic';
+      try {
+        const pResp = await fetch(`${window.API_BASE_URL}/api/config/user-prompts.json`);
+        const pData = await pResp.json();
+        const list = (pData.local_documents && pData.local_documents[collection]) || [];
+        const authored = list.map(p => p.prompt).filter(Boolean);
+        if (authored.length > 0) { prompts = authored; promptSource = 'authored'; }
+      } catch { /* use generic */ }
+      bulkLog(`${prompts.length} prompt(s) [${promptSource}] × ${searchModels.length} model(s) = ${prompts.length * searchModels.length} run(s)`, 'info');
+
+      // Get collection settings for benchmark params
+      let contextSize = 4096, topK = 10, tokenLimit = 2048, temperature = 0.3;
+      try {
+        const sResp = await fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/files`);
+        if (sResp.ok) {
+          const sData = await sResp.json();
+          const s = sData.searchSettings || {};
+          contextSize = s.contextSize ?? contextSize;
+          topK = s.topK ?? topK;
+          tokenLimit = s.tokenLimit ?? tokenLimit;
+          temperature = s.temperature ?? temperature;
+        }
+      } catch { /* use defaults */ }
+
+      const { search } = await import('./services/api.js');
+      const { recordLocalRun } = await import('./shared/common.js');
+      const queue = [];
+      prompts.forEach((q, qi) => searchModels.forEach(model => queue.push({ q, qi, model })));
+      let saved = 0, errors = 0;
+      const scores = [];
+
+      for (const { q, qi, model } of queue) {
+        try {
+          const testCode = `bench-${Date.now()}-${qi}`;
+          const data = await search(q, true, model, temperature, contextSize, null, null, tokenLimit,
+            'Local Documents Only', testCode, collection, false, scoreModel, false, 'auto', topK);
+          const pct = data.scores?.total ?? null;
+          if (pct != null) scores.push(pct);
+          data.benchmarkSettings = { contextSize, topK, temperature, tokenLimit };
+          await recordLocalRun(data);
+          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct != null ? pct + '%' : 'no score'}`, 'success');
+          saved++;
+        } catch (e) {
+          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${e.message}`, 'error');
+          errors++;
+        }
+        await new Promise(r => setTimeout(r, 800));
+      }
+
+      const avg = scores.length ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : null;
+      bulkLog(`${collection}: ${saved}/${queue.length} recorded, avg ${avg != null ? avg + '%' : '—'}${errors ? ', ' + errors + ' error(s)' : ''}`, 'success');
+      return true;
+    }
+
+    async function runBulkProcess() {
+      if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
+      document.getElementById('bulkLog').textContent = '';
+      setBulkBusy(true);
+      bulkLog(`=== PROCESS ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      for (const c of collections) await bulkProcessCollection(c);
+      bulkLog(`\n=== DONE ===`, 'success');
+      setBulkBusy(false);
+    }
+
+    async function runBulkBenchmark() {
+      if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
+      document.getElementById('bulkLog').textContent = '';
+      setBulkBusy(true);
+      bulkLog(`=== BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      for (const c of collections) await bulkBenchmarkCollection(c);
+      bulkLog(`\n=== DONE ===`, 'success');
+      setBulkBusy(false);
+    }
+
+    async function runBulkBoth() {
+      if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
+      document.getElementById('bulkLog').textContent = '';
+      setBulkBusy(true);
+      bulkLog(`=== PROCESS AND BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      for (const c of collections) {
+        const ok = await bulkProcessCollection(c);
+        if (ok) await bulkBenchmarkCollection(c);
+      }
+      bulkLog(`\n=== DONE ===`, 'success');
+      setBulkBusy(false);
+    }
   </script>
 
   <div id="footer-placeholder"></div>
