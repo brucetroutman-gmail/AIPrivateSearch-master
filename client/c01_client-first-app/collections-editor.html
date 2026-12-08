@@ -1456,16 +1456,31 @@
     }
 
     async function getCollectionSettings(collection) {
+      let base = {};
       try {
         const r = await fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/files`);
         if (r.ok) {
           const d = await r.json();
-          return d.searchSettings || {};
+          base = d.searchSettings || {};
         }
       } catch (e) {
         console.warn('[benchmark] could not load settings:', e.message);
       }
-      return {};
+      // Overlay benchmark-observed settings when available (same logic as searchManager.js).
+      try {
+        const rr = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
+        if (rr.ok) {
+          const rd = await rr.json();
+          if (rd.source === 'collection' && rd.searchSettings) {
+            const bs = rd.searchSettings;
+            if (bs.contextSize != null) base.contextSize = bs.contextSize;
+            if (bs.topK        != null) base.topK        = bs.topK;
+            if (bs.temperature != null) base.temperature = bs.temperature;
+            if (bs.tokenLimit  != null) base.tokenLimit  = bs.tokenLimit;
+          }
+        }
+      } catch { /* best-effort */ }
+      return base;
     }
 
     window.runCollectionBenchmark = async function runCollectionBenchmark() {
