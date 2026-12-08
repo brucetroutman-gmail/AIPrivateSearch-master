@@ -21,11 +21,7 @@
                     <button type="submit">Login</button>
                 </form>
                 <div class="um-debug-row hidden">
-                    <button onclick="debugAdminAccount()" class="um-btn-debug">Debug Admin Account</button>
-                    <button onclick="showDefaultCredentials()" class="um-btn-info">Show Default Credentials</button>
                     <button onclick="clearSession()" class="um-btn-clear">Clear Session</button>
-                    <br><br>
-                    <button onclick="createTestAdmin()" class="um-btn-create">Create Test Admin</button>
                 </div>
             </div>
             
@@ -661,75 +657,6 @@
                 }
             }
         }
-        
-        // Debug function to show default credentials
-        function showDefaultCredentials() {
-            // Auto-fill the form with default credentials
-            document.getElementById('loginEmail').value = 'adm-std@a.com';
-            document.getElementById('loginPassword').value = '123';
-            
-            showMessage('Default credentials filled: adm-std@a.com / 123', 'info');
-        }
-        
-        // Function to create admin account for testing
-        async function createTestAdmin() {
-            try {
-                const response = await fetch(`${window.API_BASE_URL}/api/auth/create-test-admin`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email: 'adm-std@a.com',
-                        password: '123',
-                        userRole: 'admin',
-                        subscriptionTier: 'professional'
-                    })
-                });
-                const data = await response.json();
-                
-                if (data.success) {
-                    showMessage('Test admin account created successfully!', 'success');
-                } else {
-                    showMessage('Failed to create admin: ' + (data.error || 'Unknown error'), 'error');
-                }
-                
-                return data;
-            } catch (error) {
-                showMessage('Error creating admin account: ' + error.message, 'error');
-                return null;
-            }
-        }
-        
-        // Make function available globally
-        window.createTestAdmin = createTestAdmin;
-        
-        // Make function available globally
-        window.showDefaultCredentials = showDefaultCredentials;
-        
-        // Debug function to check admin account
-        async function debugAdminAccount() {
-            try {
-                // First check if users.json exists and what's in it
-                const response = await fetch(`${window.API_BASE_URL}/api/auth/debug-users`, {
-                    method: 'GET'
-                });
-                const data = await response.json();
-                
-                // Show in UI
-                const message = `Users found: ${data.users ? data.users.length : 0}\n` +
-                               `Admin account exists: ${data.users && data.users.find(u => u.email === 'adm-std@a.com') ? 'YES' : 'NO'}\n` +
-                               `File path: ${data.filePath || 'unknown'}\n` +
-                               `Check console for full details`;
-                showMessage(message, 'info');
-                
-                return data;
-            } catch (error) {
-                showMessage('Error checking admin account: ' + error.message, 'error');
-                return null;
-            }
-        }
-        
-        // Make debug function available globally
-        window.debugAdminAccount = debugAdminAccount;
         
         // Simple logout function for testing
         function testLogout() {

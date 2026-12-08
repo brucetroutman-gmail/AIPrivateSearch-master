@@ -155,34 +155,6 @@ router.delete('/users/:userId', requireAuth, async (req, res) => {
   }
 });
 
-// Debug endpoints for troubleshooting
-router.get('/debug-users', async (req, res) => {
-  try {
-    const users = await userManager.getAllUsers();
-    res.json({ users, count: users.length });
-  } catch (error) {
-    res.status(500).json({ error: error.message, users: [], count: 0 });
-  }
-});
-
-router.post('/create-test-admin', async (req, res) => {
-  try {
-    // Check if admin already exists
-    const existingUsers = await userManager.getAllUsers();
-    const existingAdmin = existingUsers.find(user => user.email === DEFAULT_ADMIN_EMAIL);
-    
-    if (existingAdmin) {
-      return res.json({ success: true, message: 'Admin already exists', user: existingAdmin });
-    }
-    
-    // Create admin user
-    const adminUser = await userManager.createUser(DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD, 'standard', 'admin');
-    res.json({ success: true, message: 'Admin created', user: adminUser });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
 // Create admin and auto-login (for license activation)
 router.post('/create-and-login-admin', async (req, res) => {
   try {
