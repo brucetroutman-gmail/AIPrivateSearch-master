@@ -823,7 +823,13 @@ async function recordLocalRun(result) {
     digest: s?.model_digest ?? null,
     loadedContext: s?.loaded_context ?? null,
     residentMB: s?.resident_mb ?? null,
-    score: result?.scores?.total ?? null
+    score: result?.scores?.total ?? null,
+    // Benchmark search settings — forwarded so the recommender store can use them as
+    // defaults for future searches on this collection.
+    contextSize: result?.benchmarkSettings?.contextSize ?? null,
+    topK:        result?.benchmarkSettings?.topK        ?? null,
+    temperature: result?.benchmarkSettings?.temperature ?? null,
+    tokenLimit:  result?.benchmarkSettings?.tokenLimit  ?? null
   };
   const response = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/recommender/record`, {
     method: 'POST',

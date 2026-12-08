@@ -21,7 +21,7 @@ import { secureFs } from './secureFileOps.mjs';
 import { DeviceLicenseClient } from '../licensing/device-license-client.mjs';
 
 const STORE_DIR = '/Users/Shared/AIPrivateSearch/recommender';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 // Sanity bounds for values that arrive from the client. The record endpoint is reachable by
 // any authenticated user, so nothing is trusted: out-of-range values are rejected.
@@ -85,9 +85,19 @@ async function loadStore(machine) {
   }
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== SCHEMA_VERSION
+    if (!parsed || typeof parsed !== 'object'
         || typeof parsed.resource !== 'object' || typeof parsed.scores !== 'object') {
       throw new Error('unexpected store shape');
+    }
+    // Migrate v1 → v2: v2 adds searchSettings fields to scores entries (contextSize, topK,
+    // temperature, tokenLimit). Existing entries simply have those fields absent (undefined),
+    // which the readers treat as "not yet observed". No data is lost.
+    if (parsed.schemaVersion === 1) {
+      parsed.schemaVersion = 2;
+      console.log('[recommenderStore] migrated store from schema v1 → v2 (searchSettings fields added)');
+    }
+    if (parsed.schemaVersion !== SCHEMA_VERSION) {
+      throw new Error(`schema version ${parsed.schemaVersion} not supported`);
     }
     return parsed;
   } catch (error) {
@@ -151,7 +161,11 @@ export function normalizeRun(run) {
   const hasResource = residentMB != null && loadedContext != null;
   const hasScore = score != null && collection != null;
   if (!hasResource && !hasScore) return null;
-  return { model, collection, digest, loadedContext: Math.round(loadedContext || 0) || null, residentMB: residentMB != null ? Math.round(residentMB) : null, score, hasResource, hasScore };
+  const contextSize = cleanNumber(run.contextSize, 1, MAX_CONTEXT);
+  const topK        = cleanNumber(run.topK, 1, 10000);
+  const temperature = cleanNumber(run.temperature, 0, 2);
+  const tokenLimit  = cleanNumber(run.tokenLimit, 1, 1000000);
+  return { model, collection, digest, loadedContext: Math.round(loadedContext || 0) || null, residentMB: residentMB != null ? Math.round(residentMB) : null, score, hasResource, hasScore, contextSize: contextSize ? Math.round(contextSize) : null, topK: topK ? Math.round(topK) : null, temperature, tokenLimit: tokenLimit ? Math.round(tokenLimit) : null };
 }
 
 // ── recording ────────────────────────────────────────────────────────────────
@@ -180,6 +194,12 @@ export async function recordRun(run) {
         e.sumScore += r.score;
         e.minScore = Math.min(e.minScore, r.score);
         e.maxScore = Math.max(e.maxScore, r.score);
+        // Persist the benchmark search settings (last-write wins: the most recent benchmark
+        // run reflects the current collection configuration).
+        if (r.contextSize != null) e.contextSize = r.contextSize;
+        if (r.topK        != null) e.topK        = r.topK;
+        if (r.temperature != null) e.temperature = r.temperature;
+        if (r.tokenLimit  != null) e.tokenLimit  = r.tokenLimit;
         store.scores[key] = e;
       }
     });
@@ -229,7 +249,11 @@ export async function getObservations() {
       runs: e.runs,
       avgScore: Math.round((e.sumScore / e.runs) * 10) / 10,
       minScore: e.minScore,
-      maxScore: e.maxScore
+      maxScore: e.maxScore,
+      contextSize: e.contextSize ?? null,
+      topK:        e.topK        ?? null,
+      temperature: e.temperature ?? null,
+      tokenLimit:  e.tokenLimit  ?? null
     }))
     .sort((a, b) => a.collection.localeCompare(b.collection) || b.avgScore - a.avgScore);
 

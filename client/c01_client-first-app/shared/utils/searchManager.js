@@ -112,12 +112,29 @@ class SearchManager {
       const response = await fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/files`);
       const data = await response.json();
       const s = data.searchSettings || {};
-      return {
+      const base = {
         topK:        s.topK        || 10,
         temperature: s.temperature !== undefined ? s.temperature : 0.3,
         contextSize: s.contextSize || 4096,
         tokenLimit:  s.tokenLimit  || null
       };
+      // Overlay benchmark-observed settings when available. These were computed from the
+      // actual collection content and stored during the last Benchmark run, so they are
+      // more accurate than the values derived at Process Source Files time.
+      try {
+        const rr = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
+        if (rr.ok) {
+          const rd = await rr.json();
+          if (rd.source === 'collection' && rd.searchSettings) {
+            const bs = rd.searchSettings;
+            if (bs.contextSize != null) base.contextSize = bs.contextSize;
+            if (bs.topK        != null) base.topK        = bs.topK;
+            if (bs.temperature != null) base.temperature = bs.temperature;
+            if (bs.tokenLimit  != null) base.tokenLimit  = bs.tokenLimit;
+          }
+        }
+      } catch { /* best-effort: fall back to searchSettings */ }
+      return base;
     } catch {
       return { topK: 10, temperature: 0.3, contextSize: 4096, tokenLimit: null };
     }

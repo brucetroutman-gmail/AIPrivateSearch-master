@@ -209,7 +209,19 @@ export async function recommendModelsForCollection({ collection, ramBudgetMB = n
   const primary = await recommendModels({ collection, ramBudgetMB, topN });
   // recommendModels with a collection returns a single object (not an array).
   if (primary && Array.isArray(primary.best) && primary.best.length > 0) {
-    return { ...primary, fallback: null };
+    // Attach the search settings observed for the best-scoring model on this collection.
+    // These are the contextSize/topK/temperature/tokenLimit values from the most recent
+    // benchmark run, which reflect the current collection configuration.
+    const best = primary.best[0];
+    const { scoreRows } = await getObservations();
+    const row = scoreRows.find(r => r.collection === collection && r.model === best.model);
+    const searchSettings = row && row.contextSize != null ? {
+      contextSize: row.contextSize,
+      topK:        row.topK,
+      temperature: row.temperature,
+      tokenLimit:  row.tokenLimit
+    } : null;
+    return { ...primary, fallback: null, source: 'collection', searchSettings };
   }
 
   const global = await recommendGlobal({ ramBudgetMB, topN });
@@ -219,6 +231,8 @@ export async function recommendModelsForCollection({ collection, ramBudgetMB = n
     best: global.best,
     allRanked: global.allRanked,
     fallback: 'all-collections',
+    source: global.best.length > 0 ? 'global' : 'none',
+    searchSettings: null,
     note: global.best.length > 0
       ? 'no data for this collection yet; showing models that rank highest across all collections on this machine'
       : 'no benchmark data yet on this machine'

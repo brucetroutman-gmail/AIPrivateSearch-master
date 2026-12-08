@@ -1518,6 +1518,7 @@
           const total_pct = data.scores?.total ?? null;
           if (total_pct != null) scores.push(total_pct);
           try {
+            data.benchmarkSettings = { contextSize, topK, temperature, tokenLimit };
             await recordLocalRun(data);
             saved++;
           } catch (e) {
