@@ -337,6 +337,7 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
       scores,
       // Full-prompt capture fields
       systemPromptText: systemPrompt || null,
+      systemPromptName: systemPromptName || null,
       originalQuery: queryMetadata.originalQuery || null,
       wasImproved: queryMetadata.wasImproved || false,
       detectedType: queryMetadata.detectedType || null,

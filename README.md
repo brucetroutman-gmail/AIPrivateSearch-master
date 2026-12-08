@@ -11,7 +11,7 @@ AIPrivateSearch is a local-first AI document search platform. It enables profess
 - **Automated Scoring**: 1-3 scale evaluation with weighted percentage scores (Accuracy 3x, Relevance 2x, Organization 1x)
 - **Document Collections**: Organize and search local documents with vector similarity search
 - **Performance Metrics**: Detailed timing and token usage statistics
-- **Database Integration**: MySQL storage for test results and analysis (required)
+- **Database Integration**: MySQL storage for test results and analysis (optional — used only by the two test-harness pages)
 - **Security**: Role-based access control, tier system, ESLint security hooks
 
 **Use Cases:**
@@ -26,7 +26,7 @@ AIPrivateSearch is a local-first AI document search platform. It enables profess
 - **macOS** (tested on macOS 12+)
 - **4GB+ RAM** available for AI models
 - **Internet connection** (for initial downloads)
-- **MySQL** database (required — the app fails to start without DB configuration)
+- **MySQL** database (optional — required only for the two test-harness pages; the app starts and runs fully without DB configuration)
 
 ### Quick Start (2 Minutes)
 
@@ -150,4 +150,4 @@ I have a 'release' command that bumps version by 0.01, or 'release N' for major 
 
 ---
 
-**Version**: 21.78 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch
+**Version**: 21.79 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch

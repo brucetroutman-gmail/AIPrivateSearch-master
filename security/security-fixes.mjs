@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* eslint-disable security/detect-non-literal-fs-filename */
-/* eslint-disable security/detect-unsafe-regex */
+ 
 
 import fs from 'fs/promises';
 import path from 'path';
@@ -29,13 +29,13 @@ export function validatePath(filePath, allowedDir) {
 
 export function safeReadFile(filePath, allowedDir) {
     const safePath = validatePath(filePath, allowedDir);
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
+     
     return fs.readFile(safePath, 'utf8');
 }
 
 export function safeWriteFile(filePath, data, allowedDir) {
     const safePath = validatePath(filePath, allowedDir);
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
+     
     return fs.writeFile(safePath, data);
 }
 

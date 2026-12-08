@@ -17,7 +17,7 @@
 - macOS 12+
 - Node.js (installed via **aiprivatesearch.app** → Install/Update, or manually)
 - Ollama at `/Users/Shared/AIPrivateSearch/ollama` (added to PATH in `~/.zshrc`)
-- MySQL (required — the app fails to start without DB configuration in `.env-aips`)
+- MySQL (optional — required only for the two test-harness pages; the app starts and runs normally without DB configuration in `.env-aips`)
 
 ### Start
 ```bash
