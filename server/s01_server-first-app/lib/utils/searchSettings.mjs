@@ -24,7 +24,7 @@ const PER_SOURCE_TOKENS = 25;
 const CHUNK_SIZE_MARGIN = 1.1;
 
 const MIN_CONTEXT = 4096;
-const MAX_CONTEXT = 32768;
+const MAX_CONTEXT = 16384;
 
 const nextPow2 = (n) => Math.pow(2, Math.ceil(Math.log2(n)));
 

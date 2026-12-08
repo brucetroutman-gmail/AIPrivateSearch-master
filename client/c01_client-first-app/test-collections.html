@@ -142,6 +142,10 @@
     // Cache of saved per-collection searchSettings, so a benchmark run uses the SAME
     // contextSize/topK/tokenLimit/temperature that "Process Source Files" computed —
     // rather than values hardcoded in TESTS that silently drift from the formula.
+    // Benchmark-observed settings (from the recommender store) are overlaid on top when
+    // available, as they reflect the most recent actual run on this machine.
+    // Context is capped at 16384 — 32768 is not used on this machine.
+    const MAX_CONTEXT = 16384;
     const settingsCache = new Map();
     async function getCollectionSettings(collection) {
       if (settingsCache.has(collection)) return settingsCache.get(collection);
@@ -154,6 +158,24 @@
         }
       } catch (e) {
         console.warn(`[test] could not load settings for ${collection}:`, e.message);
+      }
+      // Overlay benchmark-observed settings when available.
+      try {
+        const rr = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
+        if (rr.ok) {
+          const rd = await rr.json();
+          if (rd.source === 'collection' && rd.searchSettings) {
+            settings = settings || {};
+            const bs = rd.searchSettings;
+            if (bs.contextSize != null) settings.contextSize = Math.min(bs.contextSize, MAX_CONTEXT);
+            if (bs.topK        != null) settings.topK        = bs.topK;
+            if (bs.temperature != null) settings.temperature = bs.temperature;
+            if (bs.tokenLimit  != null) settings.tokenLimit  = bs.tokenLimit;
+          }
+        }
+      } catch { /* best-effort */ }
+      if (settings && settings.contextSize != null) {
+        settings.contextSize = Math.min(settings.contextSize, MAX_CONTEXT);
       }
       settingsCache.set(collection, settings);
       return settings;

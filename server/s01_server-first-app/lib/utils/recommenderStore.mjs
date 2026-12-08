@@ -161,7 +161,7 @@ export function normalizeRun(run) {
   const hasResource = residentMB != null && loadedContext != null;
   const hasScore = score != null && collection != null;
   if (!hasResource && !hasScore) return null;
-  const contextSize = cleanNumber(run.contextSize, 1, MAX_CONTEXT);
+  const contextSize = cleanNumber(run.contextSize, 1, 16384);
   const topK        = cleanNumber(run.topK, 1, 10000);
   const temperature = cleanNumber(run.temperature, 0, 2);
   const tokenLimit  = cleanNumber(run.tokenLimit, 1, 1000000);
