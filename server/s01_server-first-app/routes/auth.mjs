@@ -12,6 +12,10 @@ const userManager = new UserManager();
 const MIN_ADMIN_PASSWORD_LENGTH = 8;
 const isString = (value) => typeof value === 'string';
 
+// Loopback addresses as Node reports them (plain IPv4, IPv6, and IPv4-mapped IPv6).
+const LOOPBACK_ADDRESSES = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+const isLoopbackRequest = (req) => LOOPBACK_ADDRESSES.includes(req.socket?.remoteAddress);
+
 // Register new user
 router.post('/register', requireAuth, async (req, res) => {
   try {
@@ -161,6 +165,11 @@ router.delete('/users/:userId', requireAuth, async (req, res) => {
 // never returns a session for an existing account without proving the password.
 router.post('/create-and-login-admin', async (req, res) => {
   try {
+    // Defence in depth on top of the loopback-only listener: activation happens on the same
+    // machine, so any request from another address is refused.
+    if (!isLoopbackRequest(req)) {
+      return res.status(403).json({ success: false, error: 'Admin activation is only available from this machine' });
+    }
     const { email, password, subscriptionTier } = req.body;
     if (!isString(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, error: 'A valid email is required' });

@@ -211,8 +211,12 @@ app.use(errorHandler);
 // Load backend port from app.json config (fail-fast: no silent port defaults).
 // An explicit PORT env var still overrides config when intentionally set.
 const PORT = process.env.PORT || AppConfig.getPorts().backend;
-const server = app.listen(PORT, async () => {
-  logger.log(`Server running on port ${PORT}`);
+// Listen on the loopback interface only. The app is single-machine: the frontend always calls
+// http://localhost:<port>, so nothing legitimate reaches this server from another host, and
+// binding to all interfaces would expose every endpoint to the local network.
+const LISTEN_HOST = '127.0.0.1';
+const server = app.listen(PORT, LISTEN_HOST, async () => {
+  logger.log(`Server running on ${LISTEN_HOST}:${PORT}`);
   logger.log('Device-based licensing system ready');
 });
 

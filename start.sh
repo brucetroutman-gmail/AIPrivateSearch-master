@@ -174,7 +174,7 @@ sleep 1
 
 # Start frontend with the working command
 echo "🔧 Starting frontend server..."
-npx serve . -l $FRONTEND_PORT >/dev/null 2>&1 &
+npx serve . -l tcp://127.0.0.1:$FRONTEND_PORT >/dev/null 2>&1 &
 FRONTEND_PID=$!
 
 # Wait for frontend to start
