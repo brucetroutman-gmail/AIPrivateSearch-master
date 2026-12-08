@@ -211,17 +211,6 @@
             }
             
             async checkAuthStatus() {
-                // Check for auto-fill credentials from license activation
-                const autoFillEmail = localStorage.getItem('autoFillEmail');
-                const autoFillPassword = localStorage.getItem('autoFillPassword');
-                if (autoFillEmail && autoFillPassword) {
-                    document.getElementById('loginEmail').value = autoFillEmail;
-                    document.getElementById('loginPassword').value = autoFillPassword;
-                    // Clear the auto-fill data
-                    localStorage.removeItem('autoFillEmail');
-                    localStorage.removeItem('autoFillPassword');
-                    showMessage('Credentials auto-filled from license activation. Click Login to continue.', 'info');
-                }
                 
                 try {
                     const sessionId = localStorage.getItem('sessionId');

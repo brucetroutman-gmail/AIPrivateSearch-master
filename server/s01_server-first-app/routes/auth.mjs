@@ -8,9 +8,9 @@ import { USER_DEFAULTS, VALID_SUBSCRIPTION_TIERS, VALID_USER_ROLES } from '../li
 const router = express.Router();
 const userManager = new UserManager();
 
-// Default admin credentials from .env-aips file
-const DEFAULT_ADMIN_EMAIL = process.env.DEFAULT_ADMIN_EMAIL;
-const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD;
+// Minimum length of the admin password chosen at license activation.
+const MIN_ADMIN_PASSWORD_LENGTH = 8;
+const isString = (value) => typeof value === 'string';
 
 // Register new user
 router.post('/register', requireAuth, async (req, res) => {
@@ -155,35 +155,43 @@ router.delete('/users/:userId', requireAuth, async (req, res) => {
   }
 });
 
-// Create admin and auto-login (for license activation)
+// Create the first admin and log in (used once, by license activation).
+// The email and password come from the person activating; there is no built-in default
+// account. If the email already has an account, its password must match: this endpoint
+// never returns a session for an existing account without proving the password.
 router.post('/create-and-login-admin', async (req, res) => {
   try {
-    const { email, password, userRole, subscriptionTier } = req.body;
-    const adminEmail = email || DEFAULT_ADMIN_EMAIL;
-    const adminPassword = password || DEFAULT_ADMIN_PASSWORD;
-    // Fail-fast: do not silently grant a tier. subscriptionTier must be explicit.
-    if (!subscriptionTier) {
-      return res.status(400).json({ error: 'subscriptionTier is required' });
+    const { email, password, subscriptionTier } = req.body;
+    if (!isString(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, error: 'A valid email is required' });
     }
-    const tier = subscriptionTier;
-    
-    // Check if admin already exists
+    if (!isString(password) || password.length < MIN_ADMIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ success: false, error: `Password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters` });
+    }
+    // Fail-fast: do not silently grant a tier. subscriptionTier must be explicit and valid.
+    if (!VALID_SUBSCRIPTION_TIERS.includes(subscriptionTier)) {
+      return res.status(400).json({ success: false, error: `subscriptionTier must be one of: ${VALID_SUBSCRIPTION_TIERS.join(', ')}` });
+    }
+
     const existingUsers = await userManager.getAllUsers();
-    let adminUser = existingUsers.find(user => user.email === adminEmail);
-    
-    if (!adminUser) {
-      // Create admin user
-      adminUser = await userManager.createUser(adminEmail, adminPassword, tier, 'admin');
+    let adminUser;
+    if (existingUsers.some(user => user.email === email)) {
+      try {
+        adminUser = await userManager.authenticateUser(email, password);
+      } catch {
+        return res.status(401).json({ success: false, error: 'Invalid credentials' });
+      }
+    } else {
+      adminUser = await userManager.createUser(email, password, subscriptionTier, 'admin');
     }
-    
-    // Create session for auto-login
+
     const sessionId = await userManager.createSession(adminUser.id);
-    
-    res.json({ 
-      success: true, 
-      message: 'Admin created and logged in', 
+
+    res.json({
+      success: true,
+      message: 'Admin created and logged in',
       user: adminUser,
-      sessionId 
+      sessionId
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

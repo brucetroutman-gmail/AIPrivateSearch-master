@@ -10,8 +10,8 @@ const { logger } = loggerPkg;
 //
 // Loading .env-aips here is deliberately kept at import time. It is harmless (never fails)
 // and other modules depend on it: ES imports are hoisted above server.mjs's own dotenv call,
-// and e.g. routes/auth.mjs reads DEFAULT_ADMIN_EMAIL/PASSWORD at its top level. Moving this
-// into getPool() would silently break those.
+// and other modules read process.env at their top level. Moving this into getPool() would
+// silently break those.
 dotenv.config({ path: '/Users/Shared/AIPrivateSearch/.env-aips', quiet: true });
 
 const REQUIRED_DB_VARS = ['DB_HOST', 'DB_PORT', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE'];
