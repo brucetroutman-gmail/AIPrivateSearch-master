@@ -4,6 +4,7 @@ import { secureFs } from '../utils/secureFileOps.mjs';
 import path from 'path';
 import crypto from 'crypto';
 import { USER_DEFAULTS } from './userDefaults.mjs';
+import { hashPassword, verifyPassword, needsRehash } from './passwordHasher.mjs';
 
 export class UserManager {
   constructor() {
@@ -53,10 +54,6 @@ export class UserManager {
     return crypto.randomUUID();
   }
 
-  hashPassword(password) {
-    return crypto.createHash('sha256').update(password).digest('hex');
-  }
-
   async createUser(email, password, subscriptionTier = USER_DEFAULTS.SUBSCRIPTION_TIER, userRole = USER_DEFAULTS.USER_ROLE) {
     const users = await this.loadUsers();
     
@@ -67,7 +64,7 @@ export class UserManager {
     const user = {
       id: this.generateId(),
       email,
-      passwordHash: this.hashPassword(password),
+      passwordHash: await hashPassword(password),
       subscriptionTier, // standard, premium, professional
       userRole, // admin, searcher
       createdAt: new Date().toISOString(),
@@ -86,8 +83,13 @@ export class UserManager {
     const users = await this.loadUsers();
     const user = users.find(u => u.email === email && u.active);
     
-    if (!user || user.passwordHash !== this.hashPassword(password)) {
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
       throw new Error('Invalid credentials');
+    }
+
+    // Accounts created before salted hashing hold an unsalted SHA-256; upgrade on first login.
+    if (needsRehash(user.passwordHash)) {
+      user.passwordHash = await hashPassword(password);
     }
 
     user.lastLogin = new Date().toISOString();
@@ -200,7 +202,7 @@ export class UserManager {
     if (updates.subscriptionTier) user.subscriptionTier = updates.subscriptionTier;
     if (updates.userRole) user.userRole = updates.userRole;
     if (typeof updates.isActive === 'boolean') user.active = updates.isActive;
-    if (updates.password) user.passwordHash = this.hashPassword(updates.password);
+    if (updates.password) user.passwordHash = await hashPassword(updates.password);
     if (updates.email) user.email = updates.email;
     
     await this.saveUsers(users);
