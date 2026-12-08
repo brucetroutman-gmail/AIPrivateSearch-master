@@ -3,13 +3,9 @@ class ParameterManager {
   constructor() {}
 
   async loadConfig(configFile) {
-    try {
-      const response = await fetch(`${window.API_BASE_URL}/api/config/${configFile}`);
-      return await response.json();
-    } catch (error) {
-      console.error(`Failed to load ${configFile}:`, error);
-      return {};
-    }
+    const response = await fetch(`${window.API_BASE_URL}/api/config/${configFile}`);
+    if (!response.ok) throw new Error(`${configFile}: HTTP ${response.status}`);
+    return await response.json();
   }
 
   // Load and populate all 4 dropdowns from config JSON files
@@ -22,12 +18,24 @@ class ParameterManager {
       topk:        elementIds.topk        || 'topKSelect'
     };
 
-    const [tempData, contextData, tokensData, topkData] = await Promise.all([
-      this.loadConfig('temperature.json'),
-      this.loadConfig('context.json'),
-      this.loadConfig('tokens.json'),
-      this.loadConfig('topk.json')
-    ]);
+    let tempData, contextData, tokensData, topkData;
+    try {
+      [tempData, contextData, tokensData, topkData] = await Promise.all([
+        this.loadConfig('temperature.json'),
+        this.loadConfig('context.json'),
+        this.loadConfig('tokens.json'),
+        this.loadConfig('topk.json')
+      ]);
+      this.loadError = null;
+    } catch (error) {
+      // Leave the dropdowns empty and say so; searches refuse to run without real values.
+      console.error('Failed to load search parameter lists:', error);
+      this.loadError = error.message;
+      if (window.showUserMessage) {
+        window.showUserMessage(`Could not load search settings (${error.message}). Reload the page.`, 'error');
+      }
+      return;
+    }
 
     this._populate(ids.temperature, tempData.temperature || [], 'value', 'name', 'lastTemperature');
     this._populate(ids.context,     contextData.context   || [], 'name',  'name', 'lastContext');

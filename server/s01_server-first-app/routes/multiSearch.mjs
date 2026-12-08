@@ -64,7 +64,7 @@ router.post('/multi-method', async (req, res) => {
 router.post('/line-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['line-search'], options);
+    const result = await searchOrchestrator.searchOne(query, 'line-search', options);
     res.json(result.results['line-search']);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -74,7 +74,7 @@ router.post('/line-search', async (req, res) => {
 router.post('/document-index', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['document-index'], options);
+    const result = await searchOrchestrator.searchOne(query, 'document-index', options);
     res.json(result.results['document-index']);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -84,7 +84,7 @@ router.post('/document-index', async (req, res) => {
 router.post('/document-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['document-search'], options);
+    const result = await searchOrchestrator.searchOne(query, 'document-search', options);
     res.json(result.results['document-search']);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -94,7 +94,7 @@ router.post('/document-search', async (req, res) => {
 router.post('/smart-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['smart-search'], options);
+    const result = await searchOrchestrator.searchOne(query, 'smart-search', options);
     res.json(result.results['smart-search']);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -104,7 +104,7 @@ router.post('/smart-search', async (req, res) => {
 router.post('/hybrid-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['hybrid-search'], options);
+    const result = await searchOrchestrator.searchOne(query, 'hybrid-search', options);
     await recordInteractiveResources(options);
     res.json(result.results['hybrid-search']);
   } catch (error) {
@@ -115,7 +115,7 @@ router.post('/hybrid-search', async (req, res) => {
 router.post('/ai-direct', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['ai-direct'], options);
+    const result = await searchOrchestrator.searchOne(query, 'ai-direct', options);
     await recordInteractiveResources(options);
     res.json(result.results['ai-direct']);
   } catch (error) {
@@ -126,7 +126,7 @@ router.post('/ai-direct', async (req, res) => {
 router.post('/ai-document-chat', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['ai-document-chat'], options);
+    const result = await searchOrchestrator.searchOne(query, 'ai-document-chat', options);
     await recordInteractiveResources(options);
     res.json(result.results['ai-document-chat']);
   } catch (error) {

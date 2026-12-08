@@ -20,6 +20,14 @@ window.responseDisplayCommon = {
     },
 
     renderSearchResultsBody(container, searchResult, collection = null) {
+        if (searchResult && searchResult.error) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'no-results search-error';
+            errorDiv.textContent = `Search failed: ${searchResult.error}`;
+            container.textContent = '';
+            container.appendChild(errorDiv);
+            return;
+        }
         if (!searchResult.results || searchResult.results.length === 0) {
             const noResultsDiv = document.createElement('div');
             noResultsDiv.className = 'no-results';

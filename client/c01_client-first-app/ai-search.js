@@ -163,10 +163,16 @@ async function performAllSearches() {
     const temperatureEl = document.getElementById('temperatureSelect');
     const contextEl = document.getElementById('contextSelect');
     const tokensEl = document.getElementById('tokensSelect');
-    const topK = parseInt(document.getElementById('topKSelect')?.value || '10');
-    const temperature = parseFloat(temperatureEl?.value || '0.3');
-    const contextSize = parseInt(contextEl?.value || '4096');
-    const tokenLimit = DOMSanitizer.sanitizeText(tokensEl?.value || 'No Limit');
+    const topKEl = document.getElementById('topKSelect');
+    // No silent defaults: if a settings list failed to load, say so instead of searching with guesses.
+    if (!topKEl?.value || !temperatureEl?.value || !contextEl?.value || !tokensEl?.value) {
+      window.showUserMessage('Search settings are not loaded. Reload the page.', 'error');
+      return;
+    }
+    const topK = parseInt(topKEl.value);
+    const temperature = parseFloat(temperatureEl.value);
+    const contextSize = parseInt(contextEl.value);
+    const tokenLimit = DOMSanitizer.sanitizeText(tokensEl.value);
 
     if (!query) { window.showUserMessage('Please enter a search query', 'error'); return; }
     if (!collection) { window.showUserMessage('Please select a collection', 'error'); return; }
@@ -289,10 +295,16 @@ async function performAutoSearch() {
     const temperatureEl = document.getElementById('temperatureSelect');
     const contextEl = document.getElementById('contextSelect');
     const tokensEl = document.getElementById('tokensSelect');
-    const topK = parseInt(document.getElementById('topKSelect')?.value || '10');
-    const temperature = parseFloat(temperatureEl?.value || '0.3');
-    const contextSize = parseInt(contextEl?.value || '4096');
-    const tokenLimit = DOMSanitizer.sanitizeText(tokensEl?.value || 'No Limit');
+    const topKEl = document.getElementById('topKSelect');
+    // No silent defaults: if a settings list failed to load, say so instead of searching with guesses.
+    if (!topKEl?.value || !temperatureEl?.value || !contextEl?.value || !tokensEl?.value) {
+      window.showUserMessage('Search settings are not loaded. Reload the page.', 'error');
+      return;
+    }
+    const topK = parseInt(topKEl.value);
+    const temperature = parseFloat(temperatureEl.value);
+    const contextSize = parseInt(contextEl.value);
+    const tokenLimit = DOMSanitizer.sanitizeText(tokensEl.value);
 
     if (!query) { window.showUserMessage('Please enter a search query', 'error'); return; }
     if (!collection) { window.showUserMessage('Please select a collection', 'error'); return; }

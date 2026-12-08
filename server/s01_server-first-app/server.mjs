@@ -7,11 +7,19 @@ const envPaths = [
   '/webs/AIPrivateSearch/.env-aips',          // Ubuntu
   '.env'                                      // Local fallback
 ];
+let envLoadedFrom = null;
 for (const envPath of envPaths) {
-  try {
-    dotenv.config({ path: envPath, quiet: true });
-    if (process.env.API_KEY) break;
-  } catch (e) {}
+  const loaded = dotenv.config({ path: envPath, quiet: true });
+  if (loaded.error) {
+    // A missing file is normal (the list covers several platforms); anything else is not.
+    if (loaded.error.code !== 'ENOENT') console.error(`Could not read ${envPath}: ${loaded.error.message}`);
+    continue;
+  }
+  envLoadedFrom = envPath;
+  if (process.env.API_KEY) break;
+}
+if (!envLoadedFrom) {
+  console.warn(`No .env-aips found (looked in: ${envPaths.join(', ')}). Continuing with the process environment only.`);
 }
 import express from 'express';
 import cors from 'cors';

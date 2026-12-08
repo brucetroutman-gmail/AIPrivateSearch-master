@@ -110,15 +110,19 @@ export class UserManager {
   }
 
   async getTokenTimeout() {
+    // Fail hard: a session must never be issued with a lifetime the configuration did not set.
+    const configPath = '/Users/Shared/AIPrivateSearch/config/app.json';
+    let config;
     try {
-      const configPath = '/Users/Shared/AIPrivateSearch/config/app.json';
-      const configData = await secureFs.readFile(configPath, 'utf8');
-      const config = JSON.parse(configData);
-      return (config['bearer-token-timeout']) * 1000; // Convert seconds to milliseconds
+      config = JSON.parse(await secureFs.readFile(configPath, 'utf8'));
     } catch (error) {
-      console.error('Failed to read token timeout from config:', error.message);
-      return 300 * 1000; // Default 300 seconds if config fails
+      throw new Error(`Cannot read bearer-token-timeout: ${configPath} is unreadable or invalid (${error.message})`);
     }
+    const seconds = Number(config['bearer-token-timeout']);
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      throw new Error(`Invalid or missing "bearer-token-timeout" in ${configPath} (expected seconds > 0)`);
+    }
+    return seconds * 1000; // Convert seconds to milliseconds
   }
 
   async createSession(userId) {

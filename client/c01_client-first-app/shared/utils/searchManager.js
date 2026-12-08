@@ -93,7 +93,8 @@ class SearchManager {
       return { ...result, time: Date.now() - startTime, method: searchType };
     } catch (error) {
       console.error(`${searchType} search error:`, error);
-      return { results: [], time: Date.now() - startTime, method: searchType };
+      // Carry the failure to the page so it is shown as an error, not as "No results found".
+      return { results: [], error: error.message || String(error), time: Date.now() - startTime, method: searchType };
     }
   }
 

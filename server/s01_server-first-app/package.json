@@ -1,6 +1,6 @@
 {
   "name": "ai-search-score-server",
-  "version": "21.83",
+  "version": "21.84",
   "type": "module",
   "scripts": {
     "start": "node server.mjs"

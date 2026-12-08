@@ -148,7 +148,7 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
     if (collection && searchType) {
       // Use SearchOrchestrator for document searches
       const startTime = Date.now();
-      const searchResult = await searchOrchestrator.search(query, [searchType], {
+      const searchResult = await searchOrchestrator.searchOne(query, searchType, {
         collection,
         model,
         temperature,
@@ -395,7 +395,7 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
 router.post('/line-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.search(query, ['line-search'], options);
+    const result = await searchOrchestrator.searchOne(query, 'line-search', options);
     res.json(result.results['line-search']);
   } catch (error) {
     res.status(500).json({ error: error.message });

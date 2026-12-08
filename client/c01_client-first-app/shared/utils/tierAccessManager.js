@@ -20,13 +20,10 @@ class TierAccessManager {
       this.config = data.content ? JSON.parse(data.content) : data;
       return this.config;
     } catch (error) {
+      // Fail closed. The old fallback set enabled:false, which makes checkFeatureAccess allow
+      // every feature to every user whenever this file failed to load.
       console.error('Failed to load tier-access.json:', error);
-      // Return minimal fallback config
-      this.config = {
-        config: { enabled: false },
-        userTypes: { 'standard-searcher': { tier: 1, tierName: 'standard', role: 'searcher' } }
-      };
-      return this.config;
+      throw new Error(`Access control configuration could not be loaded (${error.message})`);
     }
   }
 
@@ -174,7 +171,21 @@ class TierAccessManager {
   async applyAccessControl() {
     const userInfo = await this.getCurrentUserInfo();
     console.log('🔐 TIER ACCESS: Applying access control for user:', userInfo);
-    await this.applyCSSClasses(userInfo.tier, userInfo.role);
+    try {
+      await this.applyCSSClasses(userInfo.tier, userInfo.role);
+    } catch (error) {
+      this.showConfigError(error.message);
+      throw error;
+    }
+  }
+
+  showConfigError(message) {
+    if (typeof document === 'undefined' || document.getElementById('tier-access-error')) return;
+    const banner = document.createElement('div');
+    banner.id = 'tier-access-error';
+    banner.style.cssText = 'background:#b00020;color:#fff;padding:0.5rem 1rem;text-align:center;font-size:0.9rem;';
+    banner.textContent = `${message}. Reload the page; if this continues, check config/tier-access.json.`;
+    document.body.insertBefore(banner, document.body.firstChild);
   }
 }
 

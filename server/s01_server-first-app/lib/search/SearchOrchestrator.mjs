@@ -46,6 +46,18 @@ export class SearchOrchestrator {
     return { results, timing };
   }
 
+  // Run ONE method and fail loudly. search() records a method's exception as { error } so a
+  // multi-method run can still return the other methods' results; a single-method caller has
+  // nothing else to return, so a failure there must surface as an error, not as "no results".
+  async searchOne(query, method, options = {}) {
+    const result = await this.search(query, [method], options);
+    const methodResult = result.results[method];
+    if (methodResult && methodResult.error) {
+      throw new Error(`${method} failed: ${methodResult.error}`);
+    }
+    return result;
+  }
+
   async searchAll(query, options = {}) {
     const allMethods = Object.keys(this.searchMethods);
     return this.search(query, allMethods, options);
