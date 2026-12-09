@@ -52,7 +52,9 @@
   <script>
     async function loadOptions() {
       try {
-        const res = await fetch(`${window.API_BASE_URL}/api/database/searches-filter-options`);
+        const res = await fetch(`${window.API_BASE_URL}/api/database/searches-filter-options`, {
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('sessionId')}` }
+        });
         const data = await res.json();
         if (!data.success) throw new Error(data.error);
 

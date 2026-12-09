@@ -18,7 +18,7 @@ setInterval(() => {
 }, 300000);
 
 // Rate limiting middleware
-function rateLimit(maxRequests = 100, windowMs = 60000) {
+export function rateLimit(maxRequests = 100, windowMs = 60000) {
   return (req, res, next) => {
     const clientIP = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();

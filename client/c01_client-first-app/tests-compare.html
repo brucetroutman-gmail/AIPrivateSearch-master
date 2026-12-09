@@ -165,7 +165,7 @@
 
         const response = await fetch(`${window.API_BASE_URL}/api/database/tests`, {
           method: 'GET',
-          headers: { 'Content-Type': 'application/json', 'X-User-Email': userEmail }
+          headers: { 'Content-Type': 'application/json', 'X-User-Email': userEmail, 'Authorization': `Bearer ${localStorage.getItem('sessionId')}` }
         });
         const data = await response.json();
         if (data.success) {

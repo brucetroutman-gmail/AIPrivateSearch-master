@@ -46,6 +46,8 @@ import cookieParser from 'cookie-parser';
 import { errorHandler } from './middleware/errorHandler.mjs';
 import { generateCSRFToken, validateCSRFToken } from './middleware/csrf.mjs';
 import { validateOrigin } from './middleware/auth.mjs';
+import { requireAuth as requireSession, requireTester } from './middleware/authMiddleware.mjs';
+import { ensureTesterAccount } from './lib/auth/testerAccount.mjs';
 
 // Debug wrapper for validateOrigin
 const debugValidateOrigin = (req, res, next) => {
@@ -181,7 +183,8 @@ app.delete('/api/error-log', (req, res) => {
 app.use('/api/search', validateOrigin, validateCSRFToken, searchRouter);
 app.use('/api/multi-search', validateOrigin, multiSearchRouter);
 app.use('/api/models', validateOrigin, validateCSRFToken, modelsRouter);
-app.use('/api/database', validateOrigin, validateCSRFToken, databaseRouter);
+// Remote test DB: tester login only (session + role 'tester').
+app.use('/api/database', validateOrigin, validateCSRFToken, requireSession, requireTester, databaseRouter);
 app.use('/api/documents', validateOrigin, documentsRouter);
 app.use('/api/config', validateOrigin, configRouter);
 app.use('/api/sentence-transformers', sentenceTransformersRouter);
@@ -219,6 +222,12 @@ const PORT = process.env.PORT || AppConfig.getPorts().backend;
 const LISTEN_HOST = '127.0.0.1';
 const server = app.listen(PORT, LISTEN_HOST, async () => {
   logger.log(`Server running on ${LISTEN_HOST}:${PORT}`);
+  try {
+    const tester = await ensureTesterAccount();
+    logger.log(tester.message);
+  } catch (error) {
+    logger.error('Tester account setup failed:', error.message);
+  }
   logger.log('Device-based licensing system ready');
 });
 

@@ -701,7 +701,7 @@ async function exportToDatabase(result, testCategory = null, testDescription = n
   try {
     const response = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/database/save`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('sessionId')}` },
       body: JSON.stringify(dbData)
     });
     

@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import loggerPkg from '../../../shared/utils/logger.mjs';
 const { logger } = loggerPkg;
-import { requireAuthWithRateLimit } from '../middleware/auth.mjs';
+import { rateLimit } from '../middleware/auth.mjs';
 import { getPool } from '../lib/db.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,7 +13,7 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
-router.post('/save', requireAuthWithRateLimit(50, 60000), async (req, res) => {
+router.post('/save', rateLimit(50, 60000), async (req, res) => {
   let connection;
   let retries = 3;
   
@@ -132,7 +132,7 @@ router.post('/save', requireAuthWithRateLimit(50, 60000), async (req, res) => {
 });
 
 // Get all test data for analysis
-router.get('/tests', requireAuthWithRateLimit(20, 60000), async (req, res) => {
+router.get('/tests', rateLimit(20, 60000), async (req, res) => {
   let connection;
   let retries = 3;
   while (retries > 0) {
@@ -162,7 +162,7 @@ router.get('/tests', requireAuthWithRateLimit(20, 60000), async (req, res) => {
 });
 
 // Get distinct TestCategory + PcCode combos from searches
-router.get('/searches-filter-options', requireAuthWithRateLimit(20, 60000), async (req, res) => {
+router.get('/searches-filter-options', rateLimit(20, 60000), async (req, res) => {
   let connection;
   try {
     if (!getPool()) return res.status(500).json({ success: false, error: 'Database not configured' });
@@ -179,7 +179,7 @@ router.get('/searches-filter-options', requireAuthWithRateLimit(20, 60000), asyn
 });
 
 // Transfer searches → searches-testresults for a given TestCategory + PcCode
-router.post('/transfer-to-testresults', requireAuthWithRateLimit(10, 60000), async (req, res) => {
+router.post('/transfer-to-testresults', rateLimit(10, 60000), async (req, res) => {
   let connection;
   try {
     if (!getPool()) return res.status(500).json({ success: false, error: 'Database not configured' });
