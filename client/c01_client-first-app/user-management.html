@@ -232,6 +232,7 @@
                         // Store user role information for tier access manager
                         localStorage.setItem('userRole', data.user.subscriptionTier);
                         localStorage.setItem('userUserRole', data.user.userRole);
+                        localStorage.setItem('userIsTester', data.user.tester === true ? 'true' : 'false');
                         localStorage.setItem('userEmail', data.user.email);
                         // Don't redirect - just show dashboard
                         this.showDashboard();
@@ -275,6 +276,7 @@
                         // Store user role information for tier access manager
                         localStorage.setItem('userRole', data.user.subscriptionTier);
                         localStorage.setItem('userUserRole', data.user.userRole);
+                        localStorage.setItem('userIsTester', data.user.tester === true ? 'true' : 'false');
                         localStorage.setItem('userEmail', data.user.email);
                         
                         // Update license system with new tier if needed
@@ -336,6 +338,7 @@
                     localStorage.removeItem('sessionId');
                     localStorage.removeItem('userRole');
                     localStorage.removeItem('userUserRole');
+                    localStorage.removeItem('userIsTester');
                     localStorage.removeItem('userEmail');
                     this.currentUser = null;
                     this.showLogin();
@@ -672,6 +675,7 @@
             localStorage.removeItem('userEmail');
             localStorage.removeItem('userRole');
             localStorage.removeItem('userUserRole');
+            localStorage.removeItem('userIsTester');
             showMessage('Session cleared. Please login again.', 'info');
             window.location.reload();
         }
@@ -691,6 +695,7 @@
                     // Store user data for compatibility
                     localStorage.setItem('userRole', user.subscriptionTier);
                     localStorage.setItem('userUserRole', user.userRole);
+                    localStorage.setItem('userIsTester', user.tester === true ? 'true' : 'false');
                     localStorage.setItem('userEmail', user.email);
                 }
             } catch (error) {

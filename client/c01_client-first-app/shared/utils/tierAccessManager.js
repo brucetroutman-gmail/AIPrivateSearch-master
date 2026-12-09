@@ -34,18 +34,6 @@ class TierAccessManager {
 
   async getUserTypeInfo(tier, role) {
     const config = await this.loadConfig();
-    if (role === 'tester') {
-      // The shared tester account sees everything an administrator sees except the
-      // administrator-only items, whatever the license tier is.
-      const base = config.userTypes['professional-admin'];
-      if (!base) throw new Error('tier-access.json has no "professional-admin" entry to base the tester role on');
-      const adminOnly = ['.admin-only', '.menu-user-management'];
-      return {
-        ...base,
-        cssShow: (base.cssShow || []).filter(c => !adminOnly.includes(c)),
-        cssHide: [...new Set([...(base.cssHide || []), ...adminOnly])]
-      };
-    }
     const tierNames = { 1: 'standard', 2: 'premium', 3: 'professional' };
     const tierName = tierNames[tier] || 'standard';
     const userTypeKey = `${tierName}-${role}`;
@@ -114,9 +102,10 @@ class TierAccessManager {
       });
     });
 
-    // The Test menu belongs to the tester account only: shown for role 'tester', hidden for
-    // everyone else, whatever their tier. Applied last so it overrides the tier lists above.
-    const isTester = role === 'tester';
+    // The Test menu belongs to the shared tester account only (flag set at login from the
+    // account's tester:true). Shown for it, hidden for everyone else whatever their role or tier.
+    // Applied last so it overrides the tier lists above.
+    const isTester = localStorage.getItem('userIsTester') === 'true';
     document.querySelectorAll('.menu-test, .tester-only').forEach(el => {
       el.classList.toggle('hidden', !isTester);
       if (isTester) el.style.display = '';
@@ -173,6 +162,16 @@ class TierAccessManager {
       console.warn('🔐 TIER ACCESS DEBUG: Could not get tier from license system:', error);
     }
     
+    // The shared tester account is a premium account whatever the machine's license says.
+    if (localStorage.getItem('userIsTester') === 'true') {
+      const accountTierName = localStorage.getItem('userRole');
+      const accountTier = { standard: 1, premium: 2, professional: 3 }[accountTierName];
+      if (accountTier) {
+        tier = accountTier;
+        tierName = accountTierName;
+      }
+    }
+
     // Get role from localStorage (this should be set during login)
     const userUserRole = localStorage.getItem('userUserRole') || 'searcher';
     console.log('🔐 TIER ACCESS DEBUG: Got role from localStorage:', userUserRole);

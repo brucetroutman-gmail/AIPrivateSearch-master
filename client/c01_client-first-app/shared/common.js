@@ -524,6 +524,7 @@ async function handleLogout() {
   localStorage.removeItem('sessionId');
   localStorage.removeItem('userEmail');
   localStorage.removeItem('userUserRole');
+  localStorage.removeItem('userIsTester');
   localStorage.removeItem('userRole');
   window.location.href = './user-management.html';
 }
@@ -905,6 +906,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       localStorage.removeItem('userEmail');
       localStorage.removeItem('userRole');
       localStorage.removeItem('userUserRole');
+      localStorage.removeItem('userIsTester');
       sessionStorage.setItem('loginReturnUrl', window.location.href);
       logger.crumb('session_timeout', { page: window.location.pathname.split('/').pop() });
       window.location.href = './user-management.html';
@@ -915,6 +917,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     setUserRole(user.subscriptionTier);
     // Store user role (admin/searcher)
     localStorage.setItem('userUserRole', user.userRole);
+    localStorage.setItem('userIsTester', user.tester === true ? 'true' : 'false');
     // Store email for compatibility
     localStorage.setItem('userEmail', user.email);
     // Apply role-based restrictions (but wait for header to load)
@@ -946,6 +949,7 @@ document.addEventListener('DOMContentLoaded', async function() {
           // Set role from authenticated user
           setUserRole(user.subscriptionTier);
           localStorage.setItem('userUserRole', user.userRole);
+          localStorage.setItem('userIsTester', user.tester === true ? 'true' : 'false');
           localStorage.setItem('userEmail', user.email);
         }
       }

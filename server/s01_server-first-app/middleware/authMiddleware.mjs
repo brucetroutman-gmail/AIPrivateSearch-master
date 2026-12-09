@@ -54,10 +54,11 @@ export function requireRole(roles) {
 }
 
 // Access to the remote test database is limited to the shared tester account. The session must
-// be valid (requireAuth) and belong to a user whose role is 'tester'. Anyone else, including an
-// admin on the same machine, is refused, so the DB is only reachable when logged in as the tester.
+// be valid (requireAuth) and belong to the account flagged tester:true, which only
+// ensureTesterAccount() sets. Anyone else, including other admins on the same machine, is
+// refused, so the DB is only reachable when logged in as the tester account.
 export function requireTester(req, res, next) {
-  if (!req.user || req.user.userRole !== 'tester') {
+  if (!req.user || req.user.tester !== true) {
     return res.status(403).json({
       success: false,
       error: 'The test database is only available when logged in as the tester account'

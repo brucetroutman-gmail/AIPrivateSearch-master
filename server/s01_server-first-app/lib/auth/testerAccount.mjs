@@ -1,27 +1,34 @@
 // The shared tester account.
 //
-// Testers all log in as one account. Its presence is driven by .env-aips so one switch turns
-// tester access on or off for a machine (see tools/testdb.sh):
+// Testers all log in as ONE account: an administrator on the premium tier that also carries the
+// tester flag (adm-prem-test). The flag, and nothing else, unlocks the Test menu and the remote
+// test DB (routes/database.mjs is gated on it). Other accounts, admins included, never get them.
 //
-//   TESTER_EMAIL / TESTER_PASSWORD   set    -> the account exists locally, active, role 'tester'
-//   either one missing                      -> every tester account is deactivated
+// The account is driven by .env-aips so one switch turns tester access on or off for a machine
+// (see tools/testdb.sh):
 //
-// Logging in as that account is what makes the Test menu visible and the remote DB reachable
-// (routes/database.mjs is gated on role 'tester'). This is a convenience gate for a trusted
-// group, not a security boundary: the DB_* settings still sit in the same .env-aips.
+//   TESTER_EMAIL and TESTER_PASSWORD set  -> the account exists locally, active, admin + premium
+//                                            + tester, with that password
+//   either one missing                    -> every tester account is deactivated
+//
+// The flag cannot be set through the HTTP API: only this module writes it. This is a convenience
+// gate for a trusted group, not a security boundary: the DB_* settings still sit in the same
+// .env-aips.
 
 import { UserManager } from './userManager.mjs';
 import { verifyPassword } from './passwordHasher.mjs';
 
-const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const TESTER_ROLE = 'tester';
+export const TESTER_USER_ROLE = 'admin';
+export const TESTER_TIER = 'premium';
+
+const isTesterAccount = (u) => u.tester === true || u.userRole === 'tester'; // 'tester' role: v21.91 accounts
 
 export async function ensureTesterAccount(env = process.env, userManager = new UserManager()) {
   const email = env.TESTER_EMAIL;
   const password = env.TESTER_PASSWORD;
   const users = await userManager.loadUsers();
-  const testers = users.filter(u => u.userRole === TESTER_ROLE);
+  const testers = users.filter(isTesterAccount);
 
   const deactivate = async (list) => {
     let count = 0;
@@ -42,9 +49,9 @@ export async function ensureTesterAccount(env = process.env, userManager = new U
     await deactivate(testers);
     return { enabled: false, message: 'Tester access is off: set BOTH TESTER_EMAIL and TESTER_PASSWORD' };
   }
-  if (!EMAIL_PATTERN.test(email) || password.length < MIN_PASSWORD_LENGTH) {
+  if (!EMAIL_PATTERN.test(email)) {
     await deactivate(testers);
-    return { enabled: false, message: `Tester access is off: TESTER_EMAIL must be an email address and TESTER_PASSWORD at least ${MIN_PASSWORD_LENGTH} characters` };
+    return { enabled: false, message: 'Tester access is off: TESTER_EMAIL must be an email address' };
   }
 
   // Any tester account under a different email is stale (the shared account was changed).
@@ -52,16 +59,20 @@ export async function ensureTesterAccount(env = process.env, userManager = new U
 
   const existing = users.find(u => u.email === email);
   if (!existing) {
-    await userManager.createUser(email, password, 'professional', TESTER_ROLE);
+    await userManager.createUser(email, password, TESTER_TIER, TESTER_USER_ROLE, true);
     return { enabled: true, message: `Tester account created for ${email}` };
   }
-  if (existing.userRole !== TESTER_ROLE) {
+  if (!isTesterAccount(existing)) {
     // Never turn a real user's account into the shared one.
-    return { enabled: false, message: `Tester access is off: ${email} is already a ${existing.userRole} account; use a different TESTER_EMAIL` };
+    return { enabled: false, message: `Tester access is off: ${email} is already a regular ${existing.userRole} account; use a different TESTER_EMAIL or remove that account` };
   }
 
+  // Keep the account exactly as defined, even if it was edited through User Management.
   const updates = {};
   if (!existing.active) updates.isActive = true;
+  if (existing.tester !== true) updates.tester = true;
+  if (existing.userRole !== TESTER_USER_ROLE) updates.userRole = TESTER_USER_ROLE;
+  if (existing.subscriptionTier !== TESTER_TIER) updates.subscriptionTier = TESTER_TIER;
   if (!(await verifyPassword(password, existing.passwordHash))) updates.password = password;
   if (Object.keys(updates).length) await userManager.updateUser(existing.id, updates);
   return { enabled: true, message: `Tester account ready for ${email}${Object.keys(updates).length ? ' (updated)' : ''}` };
