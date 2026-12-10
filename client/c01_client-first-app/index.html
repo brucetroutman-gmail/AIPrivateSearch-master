@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="page-title">AI Private Search - AI Private Searching Platform</title>
+  <title id="page-title">AI Private Search</title>
   <link rel="stylesheet" href="shared/styles.css">
+  <script src="./shared/utils/apiConfig.js"></script>
   <script src="csrf.js"></script>
   <script type="module" src="shared/common.js"></script>
   <script src="shared/license-checker.js"></script>
-  <script src="shared/startup-license-check.js"></script>
   <script>
     // Load theme immediately to prevent flash
     (function() {
@@ -20,152 +20,144 @@
       }
     })();
   </script>
-  <script>
-    console.log('🏠 HOME PAGE: Starting page load sequence');
-    
-    // Load app config and update title/heading
-    console.log('🏠 HOME PAGE: Step 1 - Loading app config');
-    fetch('./config/app.json')
-      .then(response => {
-        console.log('🏠 HOME PAGE: Step 1a - App config response received');
-        return response.json();
-      })
-      .then(config => {
-        console.log('🏠 HOME PAGE: Step 1b - App config loaded:', config);
-        document.getElementById('page-title').textContent = config['app-name'] + ' - AI Private Searching Platform';
-        document.title = config['app-name'] + ' - AI Private Searching Platform';
-        document.querySelector('.hero h1').textContent = config['app-name'];
-        console.log('🏠 HOME PAGE: Step 1c - Page title updated');
-        
-      })
-      .catch(error => {
-        console.error('🏠 HOME PAGE: Step 1 ERROR - Failed to load app config:', error);
-      });
-    
-    // Function to check authentication status and show appropriate content
-    function checkAuthAndDevice() {
-      // First check if user is already authenticated
-      const sessionId = localStorage.getItem('sessionId');
-      
-      if (sessionId) {
-        // User has session, verify it's valid
-        fetch(`${window.API_BASE_URL}/api/auth/me`, {
-          headers: { 'Authorization': `Bearer ${sessionId}` }
-        })
-        .then(response => {
-          if (response.ok) {
-            showAppInterface();
-          } else {
-            checkDeviceRegistration();
-          }
-        })
-        .catch(error => {
-          checkDeviceRegistration();
-        });
-      } else {
-        checkDeviceRegistration();
-      }
-    }
-    
-    function checkDeviceRegistration() {
-      const licenseEmail = localStorage.getItem('licenseEmail');
-      
-      if (licenseEmail) {
-      fetch(`${window.API_BASE_URL}/api/licensing/status?email=${encodeURIComponent(licenseEmail)}`)
-          .then(response => response.json())
-          .then(data => {
-            if (data.valid) {
-              window.location.href = './user-management.html';
-            } else {
-              showLandingPage();
-            }
-          })
-          .catch(error => {
-            showLandingPage();
-          });
-      } else {
-        showLandingPage();
-      }
-    }
-    
-    function showLandingPage() {
-      // Landing page is already visible by default
-    }
-    
-    function showAppInterface() {
-      // Show navigation menu for authenticated users but keep landing page content
-      document.getElementById('navMenu').style.display = 'flex';
-      // Hide Get Started button for authenticated users
-      const getStartedBtn = document.querySelector('a[href="./license-activation.html"]');
-      if (getStartedBtn) {
-        getStartedBtn.style.display = 'none';
-      }
-    }
-    
-    // Check device registration when page loads
-    document.addEventListener('DOMContentLoaded', function() {
-      checkAuthAndDevice();
-    });
-  </script>
 </head>
 <body>
   <div id="header-placeholder"></div>
-  <!-- Main Content -->
+
   <main class="main-content home-page">
     <section class="hero">
-      <img src="./assets/AIPrivateSearch-Sherlock.png" alt="AI Private Search" class="hero-icon-left">
-      <img src="./assets/AIPrivateSearch-Sherlock.png" alt="AI Private Search" class="hero-icon-right">
-      <h1>AI Private Search</h1>
-      <p>AI-powered document search where your files never leave your computer. Not to us. Not to anyone.</p>
-      <div class="cta-buttons" id="ctaButtons">
-        <a href="./license-activation.html" class="btn btn-primary">Start Free 60-Day Trial</a>
-        <a href="./videos.html" class="btn btn-secondary">Watch Videos</a>
+      <img src="./assets/AIPrivateSearch-Sherlock.png" alt="" class="hero-icon-left">
+      <img src="./assets/AIPrivateSearch-Sherlock.png" alt="" class="hero-icon-right">
+      <h1 id="homeTitle">AI Private Search</h1>
+      <p>Search and ask questions about your own documents with AI that runs on this computer.
+         Your documents and searches stay here.</p>
+      <div id="homeStatus" class="home-status">Checking status…</div>
+      <div class="cta-buttons" id="homeActions"></div>
+      <div id="homeTesterNote" class="home-tester-note hidden">
+        You are logged in as the tester account. Test runs are in the <strong>Test</strong> menu
+        and their results are saved to the test database.
       </div>
+    </section>
 
+    <section class="home-section">
+      <h2>Getting started</h2>
+      <ol class="home-steps">
+        <li><strong>Create a collection.</strong> Manage → Collections. A collection is a folder of related documents.</li>
+        <li><strong>Add documents.</strong> Open the collection and upload PDF, Word, text or Markdown files.</li>
+        <li><strong>Process the source files.</strong> This converts the documents and builds the search index. Run it again after adding documents.</li>
+        <li><strong>Benchmark (optional).</strong> Scores the installed models on the collection so AI Search can recommend the best ones and their settings.</li>
+        <li><strong>Search.</strong> Use AI Search to ask questions, or Exact Search to find exact words and phrases.</li>
+      </ol>
     </section>
 
     <section class="features">
       <div class="feature">
-        <h3>🔒 Your Files Never Leave Your Computer</h3>
-        <p>Every other AI search tool uploads your documents to a cloud server. AIPrivateSearch does not. The AI runs entirely on your own machine — no cloud upload, no data exposure, no exceptions.</p>
+        <h3>AI Search</h3>
+        <p>Ask a question in plain language. The answer is written by a local AI model from your documents, with links to the sources it used.</p>
       </div>
       <div class="feature">
-        <h3>🏥 Built for Medical Practices</h3>
-        <p>Your patient records, clinical notes, and treatment histories are some of the most sensitive documents that exist. Search them with AI — and nothing ever leaves your office.</p>
+        <h3>Exact Search</h3>
+        <p>Find exact words or phrases by line, by document, or through the document index. No AI model is needed.</p>
       </div>
       <div class="feature">
-        <h3>⚖️ Built for Law Firms</h3>
-        <p>Client files, case notes, contracts — your clients trust you to keep them confidential. AI-powered search that runs entirely on your own hardware. Your files stay in your office, period.</p>
+        <h3>Collections</h3>
+        <p>Add and remove documents, process them for searching, and benchmark models for each collection.</p>
       </div>
       <div class="feature">
-        <h3>👨‍👩‍👧‍👦 Built for Families</h3>
-        <p>Your financial records, medical history, family documents — they're yours. Search them with AI without handing them to a tech company. Everything stays on your computer.</p>
+        <h3>Models and settings</h3>
+        <p>Choose the AI models used for answering and scoring, and adjust search settings (premium tiers).</p>
       </div>
       <div class="feature">
-        <h3>🧠 Powerful AI Search</h3>
-        <p>Seven search methods — from exact phrase matching to AI-powered semantic search that understands what you're asking, even if you don't use the exact words in the document.</p>
+        <h3>View Logs</h3>
+        <p>Review past searches. Administrators can also read the application's system logs.</p>
       </div>
       <div class="feature">
-        <h3>💰 No Per-Query Fees</h3>
-        <p>Cloud AI tools charge you every time you search. AIPrivateSearch uses local open-source models via Ollama — no API fees, no usage limits, no ongoing cloud costs.</p>
-      </div>
-      <div class="feature">
-        <h3>📵 Works Offline</h3>
-        <p>No internet required once installed. Your search capability does not depend on someone else's server being up. It runs on your machine, on your schedule.</p>
-      </div>
-      <div class="feature">
-        <h3>📊 AI Response Scoring</h3>
-        <p>Automatically evaluate AI response quality — Accuracy, Relevance, and Organization — using a second local model. Compare results across models to find what works best for your documents.</p>
-      </div>
-      <div class="feature">
-        <h3>🚀 60-Day Free Trial</h3>
-        <p>Search your own documents before you pay anything. Three plans starting at $49 a year. No credit card required to get started.</p>
+        <h3>Guides</h3>
+        <p>Step-by-step help for each part of the app.</p>
       </div>
     </section>
   </main>
 
   <div id="footer-placeholder"></div>
 
+  <script>
+    // Home page: never redirects. It shows the machine's state and the one next step:
+    //   not activated -> Activate, activated but logged out -> Log In, logged in -> open the app.
+    function addAction(label, href, primary) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.className = primary ? 'btn btn-primary' : 'btn btn-secondary';
+      link.textContent = label;
+      document.getElementById('homeActions').appendChild(link);
+    }
 
+    function setStatus(text) {
+      document.getElementById('homeStatus').textContent = text;
+    }
+
+    async function currentUser() {
+      const sessionId = localStorage.getItem('sessionId');
+      if (!sessionId || !window.API_BASE_URL) return null;
+      try {
+        const response = await fetch(`${window.API_BASE_URL}/api/auth/me`, {
+          headers: { 'Authorization': `Bearer ${sessionId}` }
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        return data.user || null;
+      } catch (error) {
+        console.error('Home page: session check failed:', error);
+        return null;
+      }
+    }
+
+    async function showHomeState() {
+      try {
+        const response = await fetch('./config/app.json');
+        const config = await response.json();
+        if (config['app-name']) {
+          document.getElementById('homeTitle').textContent = config['app-name'];
+          document.title = config['app-name'];
+        }
+      } catch (error) {
+        console.error('Home page: could not load app.json:', error);
+      }
+
+      let license = null;
+      try {
+        license = await window.licenseChecker.checkLicenseStatus();
+      } catch (error) {
+        console.error('Home page: licence check failed:', error);
+      }
+
+      if (license && license.requiresActivation) {
+        setStatus('This computer is not activated yet.');
+        addAction('Activate (60-day free trial)', './license-activation.html', true);
+        return;
+      }
+      if (!license || license.fallback) {
+        setStatus('The AIPrivateSearch server is not responding. Start it with Start App, then reload this page.');
+        return;
+      }
+
+      const user = await currentUser();
+      if (!user) {
+        setStatus('You are not logged in.');
+        addAction('Log In', './user-management.html', true);
+        return;
+      }
+
+      const role = user.userRole === 'admin' ? 'administrator' : user.userRole;
+      setStatus(`Logged in as ${user.email} (${role}, ${user.subscriptionTier}).`);
+      addAction('Open AI Search', './ai-search.html', true);
+      addAction('Exact Search', './exact-search.html', false);
+      addAction('Collections', './collections.html', false);
+      if (user.tester === true) {
+        document.getElementById('homeTesterNote').classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', showHomeState);
+  </script>
 </body>
 </html>

@@ -45,7 +45,7 @@
                 <h2>Welcome, <span id="currentUserEmail"></span></h2>
                 <p>Role: <span id="currentUserRole"></span></p>
                 <div class="um-dashboard-actions">
-                    <button onclick="window.location.href='exact-search.html'" class="um-btn-goto">Go to Application</button>
+                    <button onclick="window.location.href='index.html'" class="um-btn-goto">Go to Application</button>
                     <button id="logoutBtn">Logout</button>
                 </div>
             </div>
@@ -288,7 +288,7 @@
                         if (window.logger) window.logger.crumb('login_success', { user: data.user.email });
                         const returnUrl = sessionStorage.getItem('loginReturnUrl');
                         sessionStorage.removeItem('loginReturnUrl');
-                        window.location.href = returnUrl || 'exact-search.html';
+                        window.location.href = returnUrl || 'index.html';
                     } else {
                         showMessage(data.error || 'Login failed');
                     }
