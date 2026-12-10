@@ -4,9 +4,18 @@ import express from 'express';
 import { UserManager } from '../lib/auth/userManager.mjs';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.mjs';
 import { USER_DEFAULTS, VALID_SUBSCRIPTION_TIERS, VALID_USER_ROLES } from '../lib/auth/userDefaults.mjs';
+import { checkTesterLicense } from '../lib/licensing/testerLicense.mjs';
 
 const router = express.Router();
 const userManager = new UserManager();
+
+// The shared tester account only works on a machine licensed to the tester customer account.
+// Returns an error message when this user must not get a session, otherwise null.
+async function testerLoginBlocked(user) {
+  if (user.tester !== true) return null;
+  const license = await checkTesterLicense();
+  return license.ok ? null : `The tester account cannot be used here: ${license.reason}`;
+}
 
 // Minimum length of the admin password chosen at license activation.
 const MIN_ADMIN_PASSWORD_LENGTH = 8;
@@ -48,6 +57,8 @@ router.post('/login', async (req, res) => {
     }
 
     const user = await userManager.authenticateUser(email, password);
+    const blocked = await testerLoginBlocked(user);
+    if (blocked) return res.status(403).json({ error: blocked });
     const sessionId = await userManager.createSession(user.id);
     
     res.json({ success: true, user, sessionId });
@@ -190,6 +201,8 @@ router.post('/create-and-login-admin', async (req, res) => {
       } catch {
         return res.status(401).json({ success: false, error: 'Invalid credentials' });
       }
+      const blocked = await testerLoginBlocked(adminUser);
+      if (blocked) return res.status(403).json({ success: false, error: blocked });
     } else {
       adminUser = await userManager.createUser(email, password, subscriptionTier, 'admin');
     }

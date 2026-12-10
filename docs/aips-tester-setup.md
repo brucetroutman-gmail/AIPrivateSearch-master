@@ -6,6 +6,12 @@ premium features **plus** the **Test** menu and the remote test database. Logged
 else, including other admins, the Test menu is hidden and every `/api/database/*` call is refused
 (HTTP 403).
 
+The account is tied to one customer account, `bonnie.troutman@gmail.com`. It works only on a
+machine whose device licence is registered to that customer (validated with custmgr, the same
+check the rest of the app uses). On a machine licensed to anyone else, login as the tester
+account is refused and the remote DB stays unavailable, even if the tester settings are present.
+Each tester machine must therefore be registered under that customer account in custmgr.
+
 This is a convenience gate for a trusted group, not a security boundary: the database settings
 sit in `.env-aips` on each tester's machine, and each tester is the administrator of their own
 install.
@@ -50,6 +56,15 @@ retires the old tester account or updates its password. If the account is edited
 Management (role or tier), the next start restores admin + premium.
 
 To use your own account again, log out and log in as yourself. The Test menu disappears.
+
+## Licence check
+
+- Checked at login, on activation, and on every request for the remote test DB (the status is
+  cached for 5 minutes, so this adds no delay).
+- If custmgr cannot be reached, a machine that passed the check within the last hour keeps working.
+  A refusal from custmgr (device not registered, other customer) is never excused.
+- A refused login says why, for example `this machine is not licensed to the tester customer account`.
+- The customer email is a constant in `server/s01_server-first-app/lib/licensing/testerLicense.mjs`.
 
 ## Notes
 

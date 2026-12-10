@@ -1,6 +1,7 @@
  
  
 import { UserManager } from '../lib/auth/userManager.mjs';
+import { checkTesterLicense } from '../lib/licensing/testerLicense.mjs';
 
 const userManager = new UserManager();
 
@@ -53,16 +54,28 @@ export function requireRole(roles) {
   };
 }
 
-// Access to the remote test database is limited to the shared tester account. The session must
-// be valid (requireAuth) and belong to the account flagged tester:true, which only
-// ensureTesterAccount() sets. Anyone else, including other admins on the same machine, is
-// refused, so the DB is only reachable when logged in as the tester account.
-export function requireTester(req, res, next) {
+// Access to the remote test database is limited to the shared tester account, on a machine that
+// is licensed to the tester customer account. The session must be valid (requireAuth), belong to
+// the account flagged tester:true (only ensureTesterAccount() sets that flag), and the licence
+// check must pass. Anyone else, including other admins on the same machine, is refused.
+export async function requireTester(req, res, next) {
   if (!req.user || req.user.tester !== true) {
     return res.status(403).json({
       success: false,
       error: 'The test database is only available when logged in as the tester account'
     });
   }
-  next();
+  try {
+    const license = await checkTesterLicense();
+    if (!license.ok) {
+      return res.status(403).json({
+        success: false,
+        error: `The test database is not available: ${license.reason}`
+      });
+    }
+    next();
+  } catch (error) {
+    console.error('Tester licence check failed:', error.message);
+    res.status(500).json({ success: false, error: 'Tester licence check failed' });
+  }
 }

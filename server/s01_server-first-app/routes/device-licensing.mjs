@@ -1,27 +1,10 @@
 import express from 'express';
 import { publicIpv4 } from 'public-ip';
-import { DeviceLicenseClient } from '../lib/licensing/device-license-client.mjs';
+import { getLicenseClient } from '../lib/licensing/licenseClientProvider.mjs';
 
 const router = express.Router();
-let deviceLicenseClient;
-
-// Initialize device license client
-async function initializeLicenseClient() {
-  if (!deviceLicenseClient) {
-    try {
-      const fs = await import('fs/promises');
-      const appConfig = JSON.parse(await fs.readFile('../../client/c01_client-first-app/config/app.json', 'utf8'));
-      
-      deviceLicenseClient = new DeviceLicenseClient();
-      await deviceLicenseClient.initialize(appConfig.custmgr);
-      console.log('Device license client initialized successfully');
-    } catch (error) {
-      console.error('Failed to initialize device license client:', error);
-      throw error;
-    }
-  }
-  return deviceLicenseClient;
-}
+// Shared with the tester gate so both use one client and one status cache.
+const initializeLicenseClient = getLicenseClient;
 
 // Get license status
 router.get('/status', async (req, res) => {
