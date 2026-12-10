@@ -4,8 +4,9 @@
 // tester flag (adm-prem-test). The flag, and nothing else, unlocks the Test menu and the remote
 // test DB (routes/database.mjs is gated on it). Other accounts, admins included, never get them.
 //
-// The account email is also the email the machine is licensed under (testers activate with it), so
-// an account that license activation already created for that email is adopted rather than refused.
+// It is a user under the tester customer account: tester machines are licensed to that customer
+// (see lib/licensing/testerLicense.mjs), and login is refused on any other machine. If an account
+// with the tester email already exists on the machine, it is adopted as the tester account.
 //
 // The account is driven by .env-aips so one switch turns tester access on or off for a machine
 // (see tools/testdb.sh):
@@ -65,8 +66,8 @@ export async function ensureTesterAccount(env = process.env, userManager = new U
     await userManager.createUser(email, password, TESTER_TIER, TESTER_USER_ROLE, true);
     return { enabled: true, message: `Tester account created for ${email}` };
   }
-  // The tester email is the one the machine is licensed under, so license activation may already
-  // have created a plain account for it. That account is adopted as the tester account.
+  // A plain account with the tester email (for example added in User Management) is adopted as the
+  // tester account.
   const adopted = !isTesterAccount(existing);
 
   // Keep the account exactly as defined, even if it was edited through User Management.
