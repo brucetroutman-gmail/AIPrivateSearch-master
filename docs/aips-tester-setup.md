@@ -6,11 +6,13 @@ premium features **plus** the **Test** menu and the remote test database. Logged
 else, including other admins, the Test menu is hidden and every `/api/database/*` call is refused
 (HTTP 403).
 
-The account is tied to one customer account, `bonnie.troutman@gmail.com`. It works only on a
-machine whose device licence is registered to that customer (validated with custmgr, the same
-check the rest of the app uses). On a machine licensed to anyone else, login as the tester
-account is refused and the remote DB stays unavailable, even if the tester settings are present.
-Each tester machine must therefore be registered under that customer account in custmgr.
+The tester email is also the email each tester machine is **licensed under**. In custmgr,
+`adm-prem-test@a.com` is registered and assigned to the `bonnie.troutman@gmail.com` customer
+account, which is where its tier and device allowance are managed. The tester account works only
+on a machine whose device licence is registered under that email (validated with custmgr, the
+same check the rest of the app uses). On a machine licensed under any other email, login as the
+tester account is refused and the remote DB stays unavailable, even if the tester settings are
+present.
 
 This is a convenience gate for a trusted group, not a security boundary: the database settings
 sit in `.env-aips` on each tester's machine, and each tester is the administrator of their own
@@ -57,19 +59,27 @@ Management (role or tier), the next start restores admin + premium.
 
 To use your own account again, log out and log in as yourself. The Test menu disappears.
 
+## First-time activation on a tester machine
+
+1. Put the tester settings in place (`tools/testdb.sh on tester.env`) before or after activation.
+2. On the activation page enter `adm-prem-test@a.com` as the customer email, and the shared tester
+   password as the admin password (it must match `TESTER_PASSWORD`).
+3. Restart with Start App. The server flags the account as the tester account.
+
 ## Licence check
 
 - Checked at login, on activation, and on every request for the remote test DB (the status is
   cached for 5 minutes, so this adds no delay).
 - If custmgr cannot be reached, a machine that passed the check within the last hour keeps working.
-  A refusal from custmgr (device not registered, other customer) is never excused.
-- A refused login says why, for example `this machine is not licensed to the tester customer account`.
-- The customer email is a constant in `server/s01_server-first-app/lib/licensing/testerLicense.mjs`.
+  A refusal from custmgr (device not registered, other email) is never excused.
+- A refused login says why, for example `this machine is not licensed under the tester email`.
+- The expected email is `TESTER_EMAIL`; nothing is hard-coded.
+- custmgr must have a device slot for each tester machine under that registration.
 
 ## Notes
 
-- The tester email must not already belong to a regular account on that machine. The server
-  refuses to convert one and logs why. Remove or rename that account first.
+- If license activation already created a plain account for the tester email, the server adopts
+  it as the tester account (admin, premium, tester flag, shared password) at the next start.
 - The tester flag cannot be set through the app's HTTP API. Only the server's startup step writes it.
 - The tester account is an admin, so it also sees the admin-only **Transfer to Test Results**
   link, which deletes rows from `searches` after copying them.

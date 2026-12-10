@@ -4,6 +4,9 @@
 // tester flag (adm-prem-test). The flag, and nothing else, unlocks the Test menu and the remote
 // test DB (routes/database.mjs is gated on it). Other accounts, admins included, never get them.
 //
+// The account email is also the email the machine is licensed under (testers activate with it), so
+// an account that license activation already created for that email is adopted rather than refused.
+//
 // The account is driven by .env-aips so one switch turns tester access on or off for a machine
 // (see tools/testdb.sh):
 //
@@ -62,10 +65,9 @@ export async function ensureTesterAccount(env = process.env, userManager = new U
     await userManager.createUser(email, password, TESTER_TIER, TESTER_USER_ROLE, true);
     return { enabled: true, message: `Tester account created for ${email}` };
   }
-  if (!isTesterAccount(existing)) {
-    // Never turn a real user's account into the shared one.
-    return { enabled: false, message: `Tester access is off: ${email} is already a regular ${existing.userRole} account; use a different TESTER_EMAIL or remove that account` };
-  }
+  // The tester email is the one the machine is licensed under, so license activation may already
+  // have created a plain account for it. That account is adopted as the tester account.
+  const adopted = !isTesterAccount(existing);
 
   // Keep the account exactly as defined, even if it was edited through User Management.
   const updates = {};
@@ -75,5 +77,6 @@ export async function ensureTesterAccount(env = process.env, userManager = new U
   if (existing.subscriptionTier !== TESTER_TIER) updates.subscriptionTier = TESTER_TIER;
   if (!(await verifyPassword(password, existing.passwordHash))) updates.password = password;
   if (Object.keys(updates).length) await userManager.updateUser(existing.id, updates);
-  return { enabled: true, message: `Tester account ready for ${email}${Object.keys(updates).length ? ' (updated)' : ''}` };
+  const note = adopted ? ' (existing account adopted)' : Object.keys(updates).length ? ' (updated)' : '';
+  return { enabled: true, message: `Tester account ready for ${email}${note}` };
 }

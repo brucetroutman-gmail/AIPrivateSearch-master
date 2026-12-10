@@ -1,11 +1,11 @@
-// The tester account is tied to ONE customer account. It only works on a machine whose device
-// licence is registered to that customer (checked with custmgr, the same validation the rest of
-// the app uses), so a copy of the tester settings on a machine licensed to anyone else does
-// nothing. Checked at login and on every request for the remote test DB.
+// The tester account only works on a machine whose device licence is registered under the
+// tester email (TESTER_EMAIL, adm-prem-test@a.com). That email is registered in custmgr and
+// assigned to the tester customer account there, which is where its tier and device allowance
+// are managed. Validation is custmgr's own (the same check the rest of the app uses), so a copy
+// of the tester settings on a machine licensed under any other email does nothing. Checked at
+// login and on every request for the remote test DB.
 
 import { getLicenseClient } from './licenseClientProvider.mjs';
-
-export const TESTER_CUSTOMER_EMAIL = 'bonnie.troutman@gmail.com';
 
 // A failed validation call (custmgr unreachable, 1 s timeout) is not the same as a refusal.
 // After a successful check the result is trusted for this long if only the network fails.
@@ -15,13 +15,16 @@ const sameEmail = (a, b) => typeof a === 'string' && typeof b === 'string' && a.
 
 export function createTesterLicenseGate({
   getClient = getLicenseClient,
-  allowedEmail = TESTER_CUSTOMER_EMAIL,
+  getAllowedEmail = () => process.env.TESTER_EMAIL,
   graceMs = NETWORK_GRACE_MS,
   now = () => Date.now()
 } = {}) {
   let lastGoodAt = 0;
 
   return async function checkTesterLicense() {
+    const allowedEmail = getAllowedEmail();
+    if (!allowedEmail) return { ok: false, reason: 'tester access is not configured (TESTER_EMAIL is not set)' };
+
     let status;
     try {
       status = await (await getClient()).checkLicenseStatus();
@@ -34,7 +37,7 @@ export function createTesterLicenseGate({
         lastGoodAt = now();
         return { ok: true };
       }
-      return { ok: false, reason: 'this machine is not licensed to the tester customer account' };
+      return { ok: false, reason: 'this machine is not licensed under the tester email' };
     }
 
     const reason = (status && status.reason) || 'licence is not valid';
