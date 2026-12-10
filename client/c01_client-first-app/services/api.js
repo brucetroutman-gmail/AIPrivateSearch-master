@@ -1,6 +1,11 @@
 import { logger } from '../shared/logger.js';
 
-const API_ROOT = window.API_BASE_URL || 'http://localhost:3001';
+// Set by shared/utils/apiConfig.js from config/app.json. Every page that uses this module must load
+// apiConfig.js first; without it the old fallback silently sent requests to a wrong port.
+const API_ROOT = window.API_BASE_URL;
+if (!API_ROOT) {
+  throw new Error('API_BASE_URL is not set: load shared/utils/apiConfig.js before services/api.js');
+}
 
 // Helper function for API response handling
 async function handleApiResponse(res) {

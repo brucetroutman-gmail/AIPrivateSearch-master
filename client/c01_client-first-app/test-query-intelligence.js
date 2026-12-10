@@ -18,7 +18,8 @@ const SAMPLE_QUERIES = [
 ];
 
 function apiBase() {
-  return window.API_BASE_URL || 'http://localhost:3001';
+  if (!window.API_BASE_URL) throw new Error('API_BASE_URL is not set: load shared/utils/apiConfig.js first');
+  return window.API_BASE_URL;
 }
 
 // Analyze a single query against the backend endpoint
