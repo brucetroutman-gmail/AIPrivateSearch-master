@@ -193,11 +193,33 @@ async function loadAppConfig() {
 
 
 // Load shared header and footer
-async function loadSharedComponents() {
+// Fetch a shared fragment, retrying briefly: right after Start App the frontend server can still
+// be coming up, and a single failed fetch used to leave the page without its header or footer.
+async function fetchFragment(url, attempts = 5) {
+  let lastError;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const response = await fetch(url, { cache: 'no-cache' });
+      if (response.ok) return await response.text();
+      lastError = new Error(`HTTP ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 500 * (i + 1)));
+  }
+  throw new Error(`Could not load ${url}: ${lastError && lastError.message}`);
+}
+
+let sharedComponentsPromise = null;
+function loadSharedComponents() {
+  if (!sharedComponentsPromise) sharedComponentsPromise = loadSharedComponentsOnce();
+  return sharedComponentsPromise;
+}
+
+async function loadSharedComponentsOnce() {
   try {
     // Load header
-    const headerResponse = await fetch('./shared/header.html');
-    const headerHTML = await headerResponse.text();
+    const headerHTML = await fetchFragment('./shared/header.html');
     const headerEl = document.getElementById('header-placeholder');
     if (headerEl) {
       // Safe HTML parsing to prevent XSS
@@ -216,8 +238,7 @@ async function loadSharedComponents() {
     }
     
     // Load footer
-    const footerResponse = await fetch('./shared/footer.html');
-    const footerHTML = await footerResponse.text();
+    const footerHTML = await fetchFragment('./shared/footer.html');
     const footerEl = document.getElementById('footer-placeholder');
     if (footerEl) {
       // Safe HTML parsing to prevent XSS
@@ -850,6 +871,10 @@ export { loadScoreModels, exportToDatabase, recordLocalRun };
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', async function() {
   console.log('🚀 COMMON.JS: DOMContentLoaded fired');
+  // Header and footer first, independent of the licence and login checks below, so a slow or
+  // failing check can never leave the page without them. Menu items start hidden and are
+  // revealed by access control once the user is known.
+  const sharedComponentsReady = loadSharedComponents();
   DebugUtils.logFullState('DOMContentLoaded start');
   
   // Load tier access manager
@@ -968,7 +993,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   
-  loadSharedComponents().then(async () => {
+  sharedComponentsReady.then(async () => {
     setupLoginIcon();
     // Apply tier access after header is loaded
     if (window.tierAccessManager) {

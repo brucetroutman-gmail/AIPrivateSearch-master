@@ -111,11 +111,26 @@
             // Theme already loaded above
         }
         
+        // Fetch a shared fragment, retrying briefly while the frontend server comes up.
+        async function fetchFragment(url, attempts = 5) {
+            let lastError;
+            for (let i = 0; i < attempts; i++) {
+                try {
+                    const response = await fetch(url, { cache: 'no-cache' });
+                    if (response.ok) return await response.text();
+                    lastError = new Error(`HTTP ${response.status}`);
+                } catch (error) {
+                    lastError = error;
+                }
+                await new Promise(resolve => setTimeout(resolve, 500 * (i + 1)));
+            }
+            throw new Error(`Could not load ${url}: ${lastError && lastError.message}`);
+        }
+
         // Load shared components
         async function loadSharedComponents() {
             try {
-                const headerResponse = await fetch('./shared/header.html');
-                const headerHTML = await headerResponse.text();
+                const headerHTML = await fetchFragment('./shared/header.html');
                 const headerEl = document.getElementById('header-placeholder');
                 if (headerEl) {
                     const parser = new DOMParser();
@@ -126,8 +141,7 @@
                     }
                 }
                 
-                const footerResponse = await fetch('./shared/footer.html');
-                const footerHTML = await footerResponse.text();
+                const footerHTML = await fetchFragment('./shared/footer.html');
                 const footerEl = document.getElementById('footer-placeholder');
                 if (footerEl) {
                     const parser = new DOMParser();
