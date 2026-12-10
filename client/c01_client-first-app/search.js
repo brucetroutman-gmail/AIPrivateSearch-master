@@ -17,14 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tokens: 'tokens',
     topk: 'topk'
   });
-  
-  // Initialize mode toggle handlers
-  if (modeAutoRadio && modeManualRadio) {
-    modeAutoRadio.addEventListener('change', handleModeChange);
-    modeManualRadio.addEventListener('change', handleModeChange);
-    // Initialize to Auto mode
-    handleModeChange();
-  }
 });
 
 const form       = document.getElementById('searchForm');
@@ -50,9 +42,6 @@ const vectorDBSection = document.getElementById('vectorDBSection');
 const addMetaPromptEl = document.getElementById('addMetaPrompt');
 
 // Query Intelligence Layer elements
-const modeAutoRadio = document.getElementById('modeAuto');
-const modeManualRadio = document.getElementById('modeManual');
-const manualControlsSection = document.getElementById('manualControlsSection');
 const smartSearchInfo = document.getElementById('smartSearchInfo');
 const detectedTypeEl = document.getElementById('detectedType');
 const selectedMethodEl = document.getElementById('selectedMethod');
@@ -65,22 +54,6 @@ let visibilityConfig = null;
 // Utility function to format CreatedAt timestamps
 function formatCreatedAt(timestamp) {
   return timestamp ? new Date(timestamp).toISOString().slice(0, 19).replace('T', ' ') : null;
-}
-
-// Handle search mode toggle (Auto vs Advanced)
-function handleModeChange() {
-  const isAutoMode = modeAutoRadio && modeAutoRadio.checked;
-  
-  // Show/hide manual controls based on mode
-  if (manualControlsSection) {
-    if (isAutoMode) {
-      manualControlsSection.classList.add('hidden');
-    } else {
-      manualControlsSection.classList.remove('hidden');
-    }
-  }
-  
-  logger.log(`[Mode] Switched to ${isAutoMode ? 'Auto' : 'Advanced'} mode`);
 }
 
 // Display query intelligence metadata
@@ -1273,17 +1246,12 @@ form.addEventListener('submit', async (e) => {
     // Generate TestCode
     const testCode = generateTestCode();
     
-    // Determine search mode and type
-    const isAutoMode = modeAutoRadio && modeAutoRadio.checked;
-    
     // Get collection and search type if Local Documents source type is selected
     const collection = (sourceTypeEl.value.includes('Docu')) ? collectionEl.value : null;
     let searchType = null;
     
     if (sourceTypeEl.value.includes('Docu')) {
-      // If Auto mode, send 'auto' to let backend decide
-      // If Advanced mode, use selected search type
-      searchType = isAutoMode ? 'auto' : searchTypeEl.value;
+      searchType = searchTypeEl.value;
     }
     
     const showChunks = document.getElementById('showChunksToggle').checked;
@@ -1304,8 +1272,7 @@ form.addEventListener('submit', async (e) => {
     window._lastSearchQuery = trimmedQuery;
     
     let result;
-    // Note: In auto mode, searchType will be 'auto' initially, but backend returns the actual selected method
-    const actualSearchType = isAutoMode ? null : searchType; // Only use for routing if not auto mode
+    const actualSearchType = searchType;
     
     if (actualSearchType === 'document-search') {
       // Use same endpoint as multi-mode for document-search searches
@@ -1367,9 +1334,8 @@ form.addEventListener('submit', async (e) => {
           }
         }
       };
-    } else if (actualSearchType === 'ai-document-chat' || isAutoMode) {
-      // Use main search endpoint for AI Document Chat or Auto mode
-      // Auto mode sends 'auto' and backend will select the appropriate method
+    } else if (actualSearchType === 'ai-document-chat') {
+      // Use main search endpoint for AI Document Chat
       result = await search(trimmedQuery, scoreTglEl.checked, modelEl.value, parseFloat(temperatureEl.value), parseFloat(contextEl.value), systemPrompt, systemPromptName, tokenLimit, sourceTypeEl.value, testCode, collection, showChunks, scoreModel, addMetaPrompt, searchType, topK);
     } else if (actualSearchType === 'document-index') {
       // Use metadata search common utility

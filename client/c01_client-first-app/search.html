@@ -45,27 +45,7 @@
     <div class="layout-container">
       <div class="form-column">
         <form id="searchForm">
-          <!-- Search Mode Section -->
-          <fieldset id="searchModeSection" class="form-group">
-            <legend>🎯 Search Mode</legend>
-            <div class="mode-toggle">
-              <input type="radio" id="modeAuto" name="searchMode" value="auto" checked>
-              <label for="modeAuto">
-                <div class="mode-icon">🤖</div>
-                <div class="mode-title">Auto</div>
-                <div class="mode-desc">AI selects the best search method for your query</div>
-              </label>
-              
-              <input type="radio" id="modeManual" name="searchMode" value="manual">
-              <label for="modeManual">
-                <div class="mode-icon">⚙️</div>
-                <div class="mode-title">Advanced</div>
-                <div class="mode-desc">Choose search method and parameters manually</div>
-              </label>
-            </div>
-          </fieldset>
-
-          <!-- Manual Controls Section (hidden in Auto mode) -->
+          <!-- Search controls (always shown; the Auto/Advanced mode toggle was removed) -->
           <div id="manualControlsSection">
           <!-- Source & Model Section -->
           <fieldset class="form-group">
