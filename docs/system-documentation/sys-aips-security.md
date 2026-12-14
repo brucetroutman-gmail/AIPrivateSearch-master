@@ -1,6 +1,6 @@
 # AIPrivateSearch Security Guide
 
-**Version**: 22.01
+**Version**: 22.02
 
 ---
 
@@ -10,7 +10,7 @@ AIPrivateSearch is a single-machine, local-first application. Search, embedding 
 
 What leaves the machine is listed in `sys-aips-licensing.md` (licence calls to custmgr) and `sys-aips-hipaa.md`. In short: licence validation calls, and the optional remote test database for the tester account.
 
-Because the app is built around the loopback boundary, several local API routes have no per-request session check (see [Known gaps](#known-gaps)). Do not expose the ports to a network, for example by adding a reverse proxy, without first closing those gaps.
+Since v22.02 almost every API route needs a session, a CSRF token for state-changing methods, and an allowed origin. A few routes remain open by design (see [Request protection](#request-protection) and [Known gaps](#known-gaps)). Do not expose the ports to a network, for example by adding a reverse proxy, without first closing those gaps.
 
 ---
 
@@ -18,10 +18,10 @@ Because the app is built around the loopback boundary, several local API routes 
 
 ### Accounts and passwords
 - Users are stored in `/Users/Shared/AIPrivateSearch/data/users.json`; sessions in `/Users/Shared/AIPrivateSearch/data/sessions.json`.
-- Login is email + password (`POST /api/auth/login`).
+- Login is email + password (`POST /api/auth/login`). After 5 failed logins for one email within 15 minutes, further attempts for that email get HTTP 429 until the window passes (see [Login throttle](#login-throttle)).
 - Passwords are hashed with **scrypt** (N=16384, r=8, p=1, random 16-byte salt per password). The stored value carries its parameters: `scrypt$N$r$p$<salt>$<hash>` (`lib/auth/passwordHasher.mjs`). Comparison is timing-safe.
 - Accounts created before v21.87 hold an unsalted SHA-256 digest. It is still accepted at login and rewritten as scrypt on the first successful login.
-- Session lifetime comes from `bearer-token-timeout` (seconds) in `config/app.json`. If the value is missing or invalid, session creation fails with an error; there is no default.
+- Session lifetime comes from `bearer-token-timeout` (seconds) in `config/app.json`. If the value is missing or invalid, session creation fails with an error; there is no default. The timeout is an idle timeout: `validateSession` extends a session to a full timeout once less than half remains, so long runs (Benchmark All) keep working, while unused sessions still expire.
 
 ### First admin (activation)
 - There is no built-in default admin account. The old default account was removed.
@@ -38,7 +38,7 @@ Because the app is built around the loopback boundary, several local API routes 
 
 ### Server-side session middleware
 `middleware/authMiddleware.mjs` provides:
-- `requireAuth`: reads the Bearer token, calls `userManager.validateSession`, sets `req.user`. Returns 401 for a missing, unknown or expired session.
+- `requireAuth` (imported as `requireSession` in `server.mjs` and the route files): reads the Bearer token, calls `userManager.validateSession`, sets `req.user`. Returns 401 for a missing, unknown or expired session.
 - `requireRole([...])`: 403 unless `req.user.userRole` or `subscriptionTier` matches.
 - `requireTester`: 403 unless `req.user.tester === true` and the tester licence check passes (see Tester account).
 
@@ -46,12 +46,32 @@ Because the app is built around the loopback boundary, several local API routes 
 | Route | Protection |
 |-------|------------|
 | `/api/auth/register`, `/logout`, `/me`, `/users` (list, update, delete) | session (`requireAuth`); admin checks inside the handler |
-| `/api/auth/login`, `/create-and-login-admin` | public; the second is loopback-only |
+| `/api/auth/login`, `/create-and-login-admin` | public; login throttle applies; the second is loopback-only |
 | `/api/system-logs/*` | session + admin role |
 | `/api/database/*` | CSRF + session + tester (`requireTester`) |
 | `/api/subscription/*`, `/api/tier-access/check-access`, `/access-matrix` | session |
-| `/api/search`, `/api/models`, `/api/recommender/record` | CSRF validation plus the API-key `requireAuth` from `middleware/auth.mjs` (see gaps) |
-| `/api/documents`, `/api/config`, `/api/multi-search` | none beyond origin check (see gaps) |
+| `/api/search`, `/api/models`, `/api/recommender/*`, `/api/search-feedback` | origin + CSRF (state-changing) + session (`requireAuth` in `middleware/auth.mjs`) |
+| `/api/multi-search/*`, `/api/sentence-transformers/*`, `/api/search-logs`, `GET /api/error-log`, `/api/documents/*`, `GET /api/breadcrumbs` and `/download`, `POST /api/save-test-results`, `GET /api/test-results` | session (`documents`: except the two GET document routes below) |
+| `DELETE /api/error-log`, `DELETE /api/breadcrumbs`, `PUT /api/config/:filename` | session + admin role (`requireRole(['admin'])`) |
+| `POST /api/config/subscription-tier` | session; only the logged-in user's own tier is accepted (403 otherwise) |
+| `GET /api/documents/:collection/:filename` and `/view` | no session (links open in a new tab and cannot send headers); loopback only |
+| `GET /api/config/*`, `GET /api/tier-access/config`, `/api/licensing/*`, `/api/device-licensing/*`, `POST /api/breadcrumbs/crumb` and `/report`, `GET /api/csrf-token`, `/api/version`, `/api/system-info` | open by design (needed before login or by the server's own flows) |
+
+---
+
+## Request protection
+
+Applied to every `/api` request through `app.use('/api', validateOrigin, validateCSRFToken)` in `server.mjs`. Nothing depends on `NODE_ENV`; there are no development-mode bypasses.
+
+| Control | Behaviour |
+|---------|-----------|
+| Origin check (`validateOrigin`, `middleware/auth.mjs`) | Allows `http://localhost` and `http://127.0.0.1` on the frontend and backend ports from `app.json`. A request with no `Origin` header is allowed. Others get 403 "Forbidden origin". |
+| CSRF (`middleware/csrf.mjs`) | Required on POST/PUT/PATCH/DELETE. Token from `GET /api/csrf-token`, sent in `X-CSRF-Token` (or body `_csrf`). Every issued token is valid 1 hour (several tabs work); at most 5000 are kept. Missing, unknown or expired gives 403 "CSRF token missing", "invalid" or "expired". Not keyed by IP. |
+| Session | `requireAuth` / `requireAdminAuth` need `Authorization: Bearer <sessionId>`; admin also needs `userRole` admin. `x-api-key`, `API_KEY` and `ADMIN_KEY` are no longer used. |
+| Client | `shared/utils/apiConfig.js` wraps `window.fetch` on every page: calls to `API_BASE_URL/api/` get `Authorization` (when logged in) and, for state-changing methods, `X-CSRF-Token`. A 403 "CSRF token..." is retried once with a fresh token. |
+
+### Login throttle
+`lib/auth/loginThrottle.mjs`: 5 failed logins for one email within 15 minutes, further attempts for that email are refused with HTTP 429 "Too many failed logins for this account. Try again in N minute(s)." until the window passes. A successful login clears the count. State is in memory (cleared on server restart). Applies to `POST /api/auth/login` and the existing-account branch of `create-and-login-admin`.
 
 ---
 
@@ -101,7 +121,7 @@ Silent fallbacks were replaced with hard errors where a fallback could weaken a 
 - Request bodies: JSON limit 10 MB.
 
 ### HTTP headers
-The server sets a Content-Security-Policy (`default-src 'self'`, `script-src 'self' 'unsafe-inline'`, `connect-src` limited to self, `localhost:11434` and `iodd.com`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy`. CORS allows only `localhost` / `127.0.0.1` on the configured frontend and backend ports. `validateOrigin` enforces an origin allow-list only when `NODE_ENV=production`.
+The server sets a Content-Security-Policy (`default-src 'self'`, `script-src 'self' 'unsafe-inline'`, `connect-src` limited to self, `localhost:11434` and `iodd.com`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy`. CORS allows only `localhost` / `127.0.0.1` on the configured frontend and backend ports. `validateOrigin` enforces the origin allow-list on every `/api` request.
 
 ---
 
@@ -118,14 +138,14 @@ In-memory, per client IP and route (`middleware/auth.mjs`).
 | `GET /api/database/tests`, `/searches-filter-options` | 20 req / 60 s |
 | `POST /api/database/transfer-to-testresults` | 10 req / 60 s |
 
-There is no login rate limit or account lockout.
+Failed logins are throttled per email (see [Login throttle](#login-throttle)); this is separate from the table above.
 
 ---
 
 ## Logging and secrets
 
 - Session tokens are no longer logged. The **System Logs** viewer (`/api/system-logs`, admin only, read-only, tail of files in `/Users/Shared/AIPrivateSearch/logs`) redacts Bearer tokens, session IDs, passwords/hashes, API keys and tokens before returning lines (v21.89). Redaction is pattern-based; older log lines may contain other sensitive text.
-- `userManager.validateSession` still logs user emails and session expiry times to the server log.
+- Session lookups (`userManager.validateSession`) no longer log user emails or ids (v22.02).
 - `.env-aips` lives at `/Users/Shared/AIPrivateSearch/.env-aips`, outside the repo. `.gitignore` excludes `.env` and `.env-aips`.
 - The installer no longer writes database or default-admin credentials into `.env-aips`. Database settings are added by hand, only for tester machines (`tools/testdb.sh`).
 - No credentials are hardcoded in source.
@@ -146,19 +166,19 @@ npm run lint:security                  # run on demand
 
 ## Known gaps
 
-These are open. They are mitigated mainly by the loopback-only binding.
+These are open. They are mitigated mainly by the loopback-only binding. Closed in v22.02: `NODE_ENV=development` bypasses, unauthenticated config/documents/search-logs/error-log/breadcrumbs/multi-search/sentence-transformers routes, and unauthenticated tier change.
 
 | Gap | Detail |
 |-----|--------|
-| `NODE_ENV=development` disables checks | It is the installer/`start.sh` default. In that mode the API-key `requireAuth` and `requireAdminAuth` in `middleware/auth.mjs` call `next()` for every request, and every CSRF failure branch (missing, unknown, expired, mismatched token) in `middleware/csrf.mjs` passes. `/api/search`, `/api/models` and `/api/recommender/record` depend on these. |
-| No session or CSRF checks on some routes | `/api/documents`, `/api/config` and `/api/multi-search` have no session or CSRF check. `/api/config/:filename` (GET/PUT) can read and write config files; `/api/search-logs`, `/api/error-log`, `/api/breadcrumbs`, `/api/sentence-transformers` and `/api/licensing` are also unauthenticated. |
-| Unauthenticated tier change | `POST /api/config/subscription-tier` writes the tier to `app.json` with no authentication. |
+| Document view/raw GET routes | `GET /api/documents/:collection/:filename` and `/view` need no session (links open in a new tab). Any local process can read documents through them. Loopback only. |
+| Unauthenticated breadcrumb write | `POST /api/breadcrumbs/crumb` has no session check (origin + CSRF only). |
 | Tester gate is not a boundary | See Tester account. |
-| Seed accounts in the repo | The tracked `data/users.json` still contains five sample accounts (including `adm-std@a.com`, an admin) whose legacy SHA-256 hashes match a trivially short password. `start.sh` copies the file to `/Users/Shared/AIPrivateSearch/data/` when no `users.json` exists there. Whether the installer ships or seeds this file was not verified; delete these accounts on any machine where they exist. |
+| Sample accounts in the repo (owner decision) | The tracked `data/users.json` contains five sample accounts (including `adm-std@a.com`, an admin) with password `123`, kept deliberately during testing. Remove them before release to customers. `start.sh` copies the file to `/Users/Shared/AIPrivateSearch/data/` when no `users.json` exists there. Whether the installer ships or seeds this file was not verified. |
 | Sessions in a flat JSON file | Not suitable for concurrent multi-user use. |
-| CSRF tokens in memory, keyed by IP | `req.sessionID` is not set (no session middleware), so the key is the client IP. |
+| CSRF tokens and login throttle in memory | Cleared on server restart. |
 | CSP allows `'unsafe-inline'` scripts | Required by current pages. |
-| No login throttling, MFA or password reset | |
+| No MFA or password reset | |
+| Dev script `test-query-intelligence.mjs` | `server/s01_server-first-app/test-query-intelligence.mjs` calls `/api/search` and no longer works without a session and CSRF token. |
 
 ---
 

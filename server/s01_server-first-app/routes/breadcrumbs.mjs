@@ -1,6 +1,7 @@
 import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
+import { requireAuth as requireSession, requireRole } from '../middleware/authMiddleware.mjs';
 
 const router = express.Router();
 const LOGS_DIR = '/Users/Shared/AIPrivateSearch/logs';
@@ -42,7 +43,9 @@ router.post('/report', async (req, res) => {
 });
 
 // GET /api/breadcrumbs — returns parsed entries, optional ?user=&action=&from=&to=
-router.get('/', async (req, res) => {
+// Reading the activity log needs a session; clearing it needs an admin. Writing crumbs stays open
+// (it also records events before login), behind the app-wide origin and CSRF checks.
+router.get('/', requireSession, async (req, res) => {
   try {
     const content = await fs.readFile(LOG_FILE, 'utf8');
     let entries = content.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
@@ -59,7 +62,7 @@ router.get('/', async (req, res) => {
 });
 
 // DELETE /api/breadcrumbs — clears the log file
-router.delete('/', async (req, res) => {
+router.delete('/', requireSession, requireRole(['admin']), async (req, res) => {
   try {
     await fs.writeFile(LOG_FILE, '', 'utf8');
     res.json({ success: true });
@@ -69,7 +72,7 @@ router.delete('/', async (req, res) => {
 });
 
 // GET /api/breadcrumbs/download
-router.get('/download', async (req, res) => {
+router.get('/download', requireSession, async (req, res) => {
   try {
     const content = await fs.readFile(LOG_FILE, 'utf8');
     res.setHeader('Content-Type', 'text/plain');

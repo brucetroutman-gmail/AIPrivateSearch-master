@@ -6,21 +6,25 @@
 
 ## Authentication model
 
-Authentication differs by route group. The table lists what the code enforces.
+Every `/api` request gets the origin check; every POST/PUT/PATCH/DELETE also needs a CSRF token. Nothing depends on `NODE_ENV` (since v22.02).
 
 | Routes | Enforcement |
 |--------|-------------|
-| `/api/auth/*` | Login and `create-and-login-admin` are open; the rest need a session (`Authorization: Bearer <sessionId>`) |
+| All `/api/*` | Origin check: `http://localhost` / `http://127.0.0.1` on the frontend and backend ports from `app.json`; requests without an `Origin` header pass; otherwise `403 "Forbidden origin"` |
+| All `/api/*` POST/PUT/PATCH/DELETE | CSRF token in `X-CSRF-Token` (or body `_csrf`) from `GET /api/csrf-token`; valid 1 hour; `403 "CSRF token missing|invalid|expired"` |
+| `/api/auth/*` | Login and `create-and-login-admin` (loopback only) are open, with a per-email login throttle (`429`); the rest need a session (`Authorization: Bearer <sessionId>`) |
 | `/api/subscription/*`, `/api/tier-access/check-access`, `/api/tier-access/access-matrix` | Session |
 | `/api/system-logs/*` | Session + `admin` role |
-| `/api/database/*` | Session + tester session + tester licence check (+ CSRF) |
-| `POST /api/search`, `GET /api/models`, `POST /api/recommender/record`, `/api/search-feedback/*` | API key (`x-api-key` header vs `API_KEY`) |
-| `/api/search`, `/api/models`, `/api/database`, `/api/recommender` | CSRF token (`x-csrf-token`) on non-GET methods; token from `GET /api/csrf-token` |
-| `/api/documents`, `/api/config`, `/api/multi-search`, `/api/search-logs`, `/api/error-log`, `/api/licensing`, `/api/recommender` (GET) | No session or API-key check |
+| `/api/database/*` | Session + tester session + tester licence check |
+| `POST /api/search`, `GET /api/models`, `/api/recommender/*`, `/api/search-feedback/*`, `/api/multi-search/*`, `/api/sentence-transformers/*`, `/api/search-logs`, `GET /api/error-log`, `GET /api/breadcrumbs` and `/download`, `POST /api/save-test-results`, `GET /api/test-results` | Session |
+| `/api/documents/*` | Session, except `GET /api/documents/:collection/:filename` and `/view` (opened as links in a new tab; loopback only) |
+| `DELETE /api/error-log`, `DELETE /api/breadcrumbs`, `PUT /api/config/:filename` | Session + `admin` role |
+| `POST /api/config/subscription-tier` | Session; only the caller's own tier is accepted (`403` otherwise) |
+| `GET /api/config/*`, `GET /api/tier-access/config`, `/api/licensing/*`, `/api/device-licensing/*`, `POST /api/breadcrumbs/crumb` and `/report`, `GET /api/csrf-token`, `/api/version`, `/api/system-info` | No session (needed before login or by the server's own flows); origin check applies, POSTs need CSRF |
 
-**Known gap:** when `NODE_ENV=development` (the value the installer writes to `.env-aips`), the API-key check and all CSRF failure paths pass. The browser client sends no API key, so the API-key routes rely on this. Access is limited by the loopback-only listener.
+`x-api-key`, `API_KEY` and `ADMIN_KEY` are no longer used for authentication. Sessions expire after `bearer-token-timeout` seconds of inactivity (`app.json`); a session with less than half its time left is extended to the full timeout on use. A `401 "Authentication required"` means the session is missing, expired or logged out.
 
-Sessions expire after `bearer-token-timeout` seconds (`app.json`). A `401` from a session route means the session is missing or expired.
+**Client:** `shared/utils/apiConfig.js` wraps `window.fetch` on every page. Requests to `API_BASE_URL/api/` get `Authorization` automatically when logged in and, for state-changing methods, `X-CSRF-Token`. A `403 "CSRF token..."` is retried once with a fresh token. Other callers (scripts, `curl`) must do both themselves.
 
 ---
 
@@ -34,7 +38,7 @@ Sessions expire after `bearer-token-timeout` seconds (`app.json`). A `401` from 
 // Response
 { "success": true, "sessionId": "...", "user": { "id": "...", "email": "...", "userRole": "admin", "subscriptionTier": "premium" } }
 ```
-Errors: `400` missing email/password, `401` invalid credentials, `403` tester account on a machine not licensed to the tester customer. The tester account (`adm-prem-test@a.com`) returns `userRole: "admin"`, `subscriptionTier: "premium"`, `tester: true`.
+Errors: `400` missing email/password, `401` invalid credentials, `429` `Too many failed logins for this account. Try again in N minute(s).` (5 failed logins for the email within 15 minutes; a successful login clears the count; in memory, cleared on server restart), `403` tester account on a machine not licensed to the tester customer. The tester account (`adm-prem-test@a.com`) returns `userRole: "admin"`, `subscriptionTier: "premium"`, `tester: true`.
 
 ### POST `/api/auth/logout`
 End the session (session required).
@@ -59,7 +63,7 @@ Used once by license activation. Loopback requests only (`403` otherwise).
 ```json
 { "email": "admin@example.com", "password": "at least 8 characters", "subscriptionTier": "standard | premium | professional" }
 ```
-`400` for an invalid email, a password shorter than 8, or an invalid tier. If the email already exists, the password must match (`401` otherwise). Returns `{ success, user, sessionId }`.
+`400` for an invalid email, a password shorter than 8, or an invalid tier. If the email already exists, the password must match (`401` otherwise); the same login throttle applies (`429`). Returns `{ success, user, sessionId }`.
 
 ---
 
@@ -134,7 +138,7 @@ Primary search with optional AI scoring.
 - `testCode` present means test mode: flagged in `queryMetadata.testMode`, but the intelligence layer still runs. Any `searchType`, `temperature`, `topK`, `context` and `systemPrompt` supplied by the test are kept; auto-selection and auto-configuration fill in only missing values. Send `useIntelligence: false` to run a test with the layer off.
 - If the layer itself fails, the request fails with `500` (no silent fallback).
 
-**Rate limit**: 30 requests / 60s. **Auth**: API key + CSRF (see above).
+**Rate limit**: 30 requests / 60s. **Auth**: session + CSRF (see above).
 
 ---
 
@@ -204,6 +208,8 @@ Available document collections.
 
 ## Documents
 
+All `/api/documents/*` routes need a session except the two document GET routes under Files.
+
 ### Collections
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -219,8 +225,8 @@ Available document collections.
 | POST | `/api/documents/collections/:collection/upload` | Upload file (FormData, field `file`) |
 | POST | `/api/documents/convert-selected` | Convert uploaded files to Markdown — body: `{ collection, files: [...] }` |
 | DELETE | `/api/documents/collections/:collection/files/:filename` | Delete file |
-| GET | `/api/documents/:collection/:filename` | Serve file |
-| GET | `/api/documents/:collection/:filename/view` | View document with highlighting — query: `?search=term&line=N` |
+| GET | `/api/documents/:collection/:filename` | Serve file (no session; loopback only) |
+| GET | `/api/documents/:collection/:filename/view` | View document with highlighting — query: `?search=term&line=N` (no session; loopback only) |
 
 ### Embeddings (per-collection `embeddings.db`)
 | Method | Endpoint | Description |
@@ -253,10 +259,10 @@ Models installed in Ollama (embedding model `nomic-embed-text` excluded, sorted)
 ```json
 { "models": ["gemma4:12b", "llama3.1:8b", "..."] }
 ```
-**Rate limit**: 10 requests / 60s. **Auth**: API key.
+**Rate limit**: 10 requests / 60s. **Auth**: session.
 
 ### Sentence transformers
-`GET /api/sentence-transformers/models`, `POST /api/sentence-transformers/embed` (`{ text, model }`), `POST /api/sentence-transformers/compare` (`{ text1, text2, model }`). No auth.
+`GET /api/sentence-transformers/models`, `POST /api/sentence-transformers/embed` (`{ text, model }`), `POST /api/sentence-transformers/compare` (`{ text1, text2, model }`). Session required.
 
 ---
 
@@ -276,7 +282,7 @@ Without `collection`: a list with one entry per collection.
 
 ### POST `/api/recommender/record`
 Records one run in the local store. Body: `{ model, collection?, digest?, loadedContext?, residentMB?, score?, contextSize?, topK?, temperature?, tokenLimit? }`. The server validates and bounds every field. `400` if there is nothing usable (a model plus resource data or a collection score), `500` if the write fails.
-**Rate limit**: 120 requests / 60s. **Auth**: API key + CSRF.
+**Rate limit**: 120 requests / 60s. **Auth**: session + CSRF. All `/api/recommender/*` routes (GET and POST) need a session.
 
 Settings for a collection resolve as: benchmark-stored settings, then `searchSettings` computed by Process Source Files, then defaults. The computed context size is capped at 16384.
 
@@ -285,7 +291,7 @@ Settings for a collection resolve as: benchmark-stored settings, then `searchSet
 ## Logs
 
 ### GET `/api/search-logs`
-Search log entries from `/Users/Shared/AIPrivateSearch/logs/*-log.json`, newest first. Query: `startDate`, `endDate` (`YYYY-MM-DD`), `searchType`. No auth. (`GET /api/search-logs/test` returns a status message.)
+Search log entries from `/Users/Shared/AIPrivateSearch/logs/*-log.json`, newest first. Query: `startDate`, `endDate` (`YYYY-MM-DD`), `searchType`. Session required. (`GET /api/search-logs/test` returns a status message.)
 
 ### GET `/api/system-logs`
 Admin only. Lists `.log`, `.json` and `.txt` files in the logs directory: `{ files: [{ name, size, modified }] }`, newest first.
@@ -297,10 +303,10 @@ Admin only. Returns the last `lines` lines (default 500, max 5000) of a listed f
 ```
 
 ### GET / DELETE `/api/error-log`
-Central error log (`logs/error-log.json`). GET query: `limit` (default 200, max 5000), returns `{ entries }`. DELETE clears it. No auth.
+Central error log (`logs/error-log.json`). GET query: `limit` (default 200, max 5000), returns `{ entries }`. DELETE clears it and needs an admin session; GET needs a session.
 
 ### Search feedback
-`POST /api/search-feedback` (`{ feedbackToken, rating: 0|1, query, collection, model, ... }`) and `GET /api/search-feedback/stats`. API key.
+`POST /api/search-feedback` (`{ feedbackToken, rating: 0|1, query, collection, model, ... }`) and `GET /api/search-feedback/stats`. Session.
 
 ---
 
@@ -319,7 +325,7 @@ Remote MySQL, optional. Every `/api/database/*` route needs a session logged in 
 
 ## Config
 
-No session check on these routes.
+`GET` routes need no session. `PUT /api/config/:filename` needs an admin session; `POST /api/config/subscription-tier` needs a session.
 
 ### GET `/api/config/files`
 List `.json` files in the config directory.
@@ -328,10 +334,10 @@ List `.json` files in the config directory.
 Returns the parsed JSON file directly (not wrapped). Non-JSON content is returned as `{ content: "..." }`. Filenames must end in `.json` and contain no path separators.
 
 ### PUT `/api/config/:filename`
-Update config file. Body: `{ content: ... }`.
+Update config file (admin session). Body: `{ content: ... }`.
 
 ### GET / POST `/api/config/subscription-tier`
-Read or set `subscription-tier` (1, 2 or 3) in `app.json`.
+Read (open) or set (session) `subscription-tier` (1, 2 or 3) in `app.json`. The POST accepts only the logged-in user's own tier, else `403`.
 
 ---
 
@@ -339,15 +345,15 @@ Read or set `subscription-tier` (1, 2 or 3) in `app.json`.
 
 | Endpoint | Description |
 |----------|-------------|
-| GET `/api/csrf-token` | Issue a CSRF token (`{ csrfToken }`) |
+| GET `/api/csrf-token` | Issue a CSRF token (`{ csrfToken }`); valid 1 hour, up to 5000 kept |
 | GET `/api/version` | `{ version }` from the root `package.json` |
 | GET `/api/system-info` | Chip, graphics, RAM, OS and PC code |
 | GET `/api/licensing/status`, POST `/api/licensing/activate` (`{ email }`), GET `/api/licensing/system-info`, POST `/api/licensing/refresh` | Device licence. Also mounted at `/api/device-licensing/*` |
-| GET `/api/tier-access/config` | Tier access configuration (no auth) |
+| GET `/api/tier-access/config` | Tier access configuration (no session) |
 | POST `/api/tier-access/check-access`, GET `/api/tier-access/access-matrix` | Session |
 | GET `/api/subscription/info`, GET `/api/subscription/feature/:featureName` | Session |
-| `/api/breadcrumbs` | `POST /crumb`, `POST /report`, `GET /`, `DELETE /`, `GET /download` |
-| `POST /api/save-test-results`, `GET /api/test-results` | Local test result files in the repo `test-results/` directory |
+| `/api/breadcrumbs` | `POST /crumb`, `POST /report`, `GET /` and `GET /download` (session), `DELETE /` (admin); `POST /crumb` and `/report` need no session |
+| `POST /api/save-test-results`, `GET /api/test-results` | Local test result files in the repo `test-results/` directory (session) |
 
 Unmatched `/api/*` paths return `404 { error: "API endpoint not found", path }`.
 
@@ -379,4 +385,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.01 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.02 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

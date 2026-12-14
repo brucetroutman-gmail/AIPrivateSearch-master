@@ -2,7 +2,7 @@
 class LicenseChecker {
     constructor() {
         this.licenseStatus = null;
-        this.apiBaseUrl = 'http://localhost:3001';
+        this.apiBaseUrl = null; // set from apiConfig.js / config/app.json in initialize()
         this.initialized = false;
         this.lastCheck = 0;
         this.cacheTimeout = 72 * 60 * 60 * 1000; // 72 hours cache
@@ -11,17 +11,25 @@ class LicenseChecker {
     async initialize() {
         if (this.initialized) return;
         
-        try {
-            // Load API configuration
-            const response = await fetch('./config/app.json');
-            const config = await response.json();
-            if (config.ports && config.ports.backend) {
-                this.apiBaseUrl = `http://localhost:${config.ports.backend}`;
+        if (window.API_BASE_URL) {
+            this.apiBaseUrl = window.API_BASE_URL;
+        } else {
+            try {
+                const response = await fetch('./config/app.json');
+                const config = await response.json();
+                if (config.ports && config.ports.backend) {
+                    this.apiBaseUrl = `http://localhost:${config.ports.backend}`;
+                }
+            } catch (error) {
+                console.error('License checker: could not load config/app.json:', error);
             }
-            console.log('License checker using API URL:', this.apiBaseUrl);
-        } catch (error) {
-            console.warn('Could not load API config, using default:', this.apiBaseUrl);
         }
+        if (!this.apiBaseUrl) {
+            // Leave initialized false so the next call tries again.
+            console.error('License checker: backend address unknown (apiConfig.js not loaded and app.json unreadable)');
+            return;
+        }
+        console.log('License checker using API URL:', this.apiBaseUrl);
 
         this.initialized = true;
     }
@@ -55,17 +63,16 @@ class LicenseChecker {
             // console.log('🔐 LICENSE DEBUG: Fresh license status received:', data);
             return data;
         } catch (error) {
-            console.warn('🔐 LICENSE DEBUG: License status check failed:', error.message);
-            // Fallback: allow app to run in degraded mode
-            this.licenseStatus = { 
-                valid: true, 
-                tier: 1, 
-                email: 'local-user@localhost', 
+            // The backend did not answer. That is not a licence: report it as such and do not
+            // cache it, so the next check asks again. (This used to return valid:true, tier 1 and
+            // keep it for 72 hours.) Callers treat fallback:true as "server not responding".
+            console.error('🔐 LICENSE: status check failed, server not responding:', error.message);
+            return {
+                valid: false,
                 requiresActivation: false,
-                fallback: true 
+                fallback: true,
+                reason: 'Server not responding'
             };
-            // console.log('🔐 LICENSE DEBUG: Using fallback status:', this.licenseStatus);
-            return this.licenseStatus;
         }
     }
 

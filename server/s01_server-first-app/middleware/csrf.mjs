@@ -1,92 +1,60 @@
- 
- 
 import crypto from 'crypto';
 import { secureLog } from '../../../shared/utils/logger.mjs';
 
-// Store CSRF tokens in memory (in production, use Redis or database)
-const csrfTokens = new Map();
+// CSRF protection for state-changing requests (POST, PUT, PATCH, DELETE).
+//
+// A page gets a token from GET /api/csrf-token and sends it back in the X-CSRF-Token header
+// (shared/utils/apiConfig.js does this for every API call). A page on another site cannot read the
+// token (CORS blocks the response), so it cannot forge a request that passes this check.
+//
+// Every issued token stays valid until it expires, so several open tabs each keep working. There
+// is no development-mode bypass: a missing, unknown or expired token is always refused.
 
-// Generate a secure random token
+const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
+const MAX_TOKENS = 5000;             // bound memory; oldest tokens are dropped first
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+const csrfTokens = new Map(); // token -> expiry time
+
 function generateToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-// Generate and store CSRF token
 export function generateCSRFToken(req, res, next) {
   const token = generateToken();
-  const sessionId = req.sessionID || req.ip; // Use session ID or IP as fallback
-  
-  // Store token with expiration (1 hour)
-  csrfTokens.set(sessionId, {
-    token,
-    expires: Date.now() + 3600000 // 1 hour
-  });
-  
+  csrfTokens.set(token, Date.now() + TOKEN_TTL_MS);
+  while (csrfTokens.size > MAX_TOKENS) {
+    csrfTokens.delete(csrfTokens.keys().next().value);
+  }
   req.csrfToken = token;
   next();
 }
 
-// Validate CSRF token
 export function validateCSRFToken(req, res, next) {
-  // Skip validation for safe methods
-  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-    return next();
-  }
-  
-  const sessionId = req.sessionID || req.ip;
-  const submittedToken = req.headers['x-csrf-token'] || req.body._csrf;
-  
-  // In development, allow requests without CSRF token with warning
-  if (!submittedToken) {
-    // secureLog sanitizes all inputs to prevent log injection
-    secureLog.error('CSRF token missing for method:', req.method);
-    if (process.env.NODE_ENV === 'development') {
-      return next();
-    }
+  if (SAFE_METHODS.has(req.method)) return next();
+
+  const submitted = req.headers['x-csrf-token'] || (req.body && req.body._csrf);
+  if (!submitted || typeof submitted !== 'string') {
+    secureLog.error('CSRF token missing for', req.method, req.originalUrl);
     return res.status(403).json({ error: 'CSRF token missing' });
   }
-  
-  const storedTokenData = csrfTokens.get(sessionId);
-  
-  if (!storedTokenData) {
-    // secureLog sanitizes all inputs to prevent log injection
-    secureLog.error('CSRF token invalid for method:', req.method);
-    if (process.env.NODE_ENV === 'development') {
-      return next();
-    }
+  const expires = csrfTokens.get(submitted);
+  if (!expires) {
+    secureLog.error('CSRF token invalid for', req.method, req.originalUrl);
     return res.status(403).json({ error: 'CSRF token invalid' });
   }
-  
-  // Check if token expired
-  if (Date.now() > storedTokenData.expires) {
-    csrfTokens.delete(sessionId);
-    // secureLog sanitizes all inputs to prevent log injection
-    secureLog.error('CSRF token expired for method:', req.method);
-    if (process.env.NODE_ENV === 'development') {
-      return next();
-    }
+  if (Date.now() > expires) {
+    csrfTokens.delete(submitted);
+    secureLog.error('CSRF token expired for', req.method, req.originalUrl);
     return res.status(403).json({ error: 'CSRF token expired' });
   }
-  
-  // Validate token
-  if (storedTokenData.token !== submittedToken) {
-    // secureLog sanitizes all inputs to prevent log injection
-    secureLog.error('CSRF token mismatch for method:', req.method);
-    if (process.env.NODE_ENV === 'development') {
-      return next();
-    }
-    return res.status(403).json({ error: 'CSRF token invalid' });
-  }
-  
   next();
 }
 
-// Cleanup expired tokens periodically
+// Drop expired tokens every 5 minutes.
 setInterval(() => {
   const now = Date.now();
-  for (const [sessionId, tokenData] of csrfTokens.entries()) {
-    if (now > tokenData.expires) {
-      csrfTokens.delete(sessionId);
-    }
+  for (const [token, expires] of csrfTokens) {
+    if (now > expires) csrfTokens.delete(token);
   }
-}, 300000); // Clean up every 5 minutes
+}, 5 * 60 * 1000).unref();

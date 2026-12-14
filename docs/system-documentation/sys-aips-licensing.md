@@ -1,6 +1,6 @@
 # AIPrivateSearch Licensing System
 
-**Version**: 22.01
+**Version**: 22.02
 
 ---
 
@@ -65,7 +65,7 @@ If registration succeeds but the admin account cannot be created, the page shows
 - Result is `{ valid, email, tier }` on success, or `{ valid: false, reason }`. A failed network call returns reason `Validation failed: ...`.
 - The server caches a valid status for 5 minutes. The browser (`license-checker.js`) caches the status it receives for 72 hours.
 - If the status endpoint itself fails, the server returns `{ valid: false, fallback: true }` and the home page tells the user the server is not responding.
-- If the browser cannot reach the backend at all, `license-checker.js` substitutes `{ valid: true, tier: 1, fallback: true }`. That is a silent fallback. The home page detects `fallback` and shows the "server is not responding" message instead.
+- If the browser cannot reach the backend at all, `license-checker.js` (since v22.02) returns `{ valid: false, fallback: true, reason: 'Server not responding' }` and does not cache it, so the next check asks again. It used to return `valid: true`, tier 1 and cache that for 72 hours. The home page detects `fallback` and shows the "server is not responding" message. The base URL comes from `window.API_BASE_URL` (no `localhost:3001` default); `license-activation.html` loads `apiConfig.js` and uses it too.
 - There is no multi-day offline grace period for the app as a whole. The only grace period is the tester gate's 1 hour (below).
 
 ### Other licence endpoints
@@ -86,7 +86,7 @@ If registration succeeds but the admin account cannot be created, the page shows
 - At activation, the tier returned by custmgr is stored on the first admin account.
 - Users added later in User Management get the creating admin's tier.
 - I found no code that updates existing accounts when the customer's tier changes in custmgr (unverified for any external process).
-- `subscription-tier` (1/2/3) in `app.json` is a separate server-side value used by `/api/subscription/*` and `AppConfig`. `POST /api/config/subscription-tier` can change it without authentication (see `sys-aips-security.md`).
+- `subscription-tier` (1/2/3) in `app.json` is a separate server-side value used by `/api/subscription/*` and `AppConfig`. `POST /api/config/subscription-tier` needs a session and accepts only the logged-in user's own tier (403 otherwise). `/api/licensing/*` and `/api/device-licensing/*` stay open (needed before login) but get the origin check, and the POSTs need a CSRF token (see `sys-aips-security.md`).
 
 ### Client-side (UX only)
 `tier-access.json` defines, per user type, which CSS classes to show or hide:

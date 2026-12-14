@@ -1,6 +1,6 @@
 # AIPrivateSearch HIPAA & PII Posture
 
-**Version**: 22.01
+**Version**: 22.02
 
 ---
 
@@ -61,8 +61,8 @@ Do not run the tester account, or the remote test database, with PHI.
 Users can delete collections and documents in the app. There is no single "delete all my data" flow, and the logs above are not deleted with a collection.
 
 ### Access control
-- Email + password login; session token in `localStorage`; sessions expire after `bearer-token-timeout` (3600 s in the shipped config). There is no idle timeout or screen lock.
-- Roles (admin, searcher) and tiers hide menu items in the browser. Most data routes (`/api/documents`, `/api/config`, `/api/multi-search`, `/api/search-logs`) do not check a session, and in `NODE_ENV=development` (the installer default) the API-key check and CSRF failures are skipped. See `sys-aips-security.md` for the full list. In practice any local process or any local user of the machine can call these endpoints.
+- Email + password login (salted scrypt hashes; 5 failed attempts per email lock that email for 15 minutes); session token in `localStorage`. Sessions are an idle timeout of `bearer-token-timeout` (3600 s in the shipped config): unused sessions expire, active ones are extended. There is no screen lock.
+- Roles (admin, searcher) and tiers hide menu items in the browser. Since v22.02 the data routes require a logged-in session, state-changing requests need a CSRF token, and requests from other web origins are refused, whatever `NODE_ENV` is. Exceptions: opening a document (`GET /api/documents/:collection/:filename[/view]`) needs no session, so any process on the machine can read a document if it knows the collection and file name; see `sys-aips-security.md` for the full list.
 - Search activity is logged with user email, but there is no audit log of document views, uploads or deletions.
 
 ### Not present

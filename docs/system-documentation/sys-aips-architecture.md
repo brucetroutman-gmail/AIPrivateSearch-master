@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.01
+**Version**: 22.02
 
 ## System Overview
 
@@ -89,11 +89,11 @@ aiprivatesearch/
 │   │   └── database.mjs, testResults.mjs, members.mjs (empty router)
 │   ├── middleware/
 │   │   ├── authMiddleware.mjs      # Session auth: requireAuth, requireRole, requireTester
-│   │   ├── auth.mjs                # API-key auth, rateLimit, validateOrigin
+│   │   ├── auth.mjs                # Session-based requireAuth/requireAdminAuth, rateLimit, validateOrigin
 │   │   ├── csrf.mjs, errorHandler.mjs, subscriptionMiddleware.mjs
 │   └── lib/
 │       ├── db.mjs                  # Lazy MySQL pool (null when DB_* missing)
-│       ├── auth/                   # userManager, passwordHasher, testerAccount, subscriptionManager
+│       ├── auth/                   # userManager, passwordHasher, loginThrottle, testerAccount, subscriptionManager
 │       ├── licensing/              # device-license-client, licenseClientProvider, testerLicense
 │       ├── search/                 # LineSearch, DocumentIndex, DocumentSearch, SmartSearch,
 │       │                           # HybridSearch, AIDirectSearch, AIDocumentChat,
@@ -125,7 +125,7 @@ Runtime data lives outside the repo, under `/Users/Shared/AIPrivateSearch/`. The
 | `data/users.json`, `data/sessions.json` | Local users and sessions |
 | `logs/` | Server, startup, search (`<date>-log.json`), error (`error-log.json`), Ollama and installer logs |
 | `recommender/recommender-<PcCode>.json` | Local model recommender store |
-| `.env-aips` | Environment settings (`NODE_ENV`, optional `DB_*`); read by `server.mjs` and `lib/db.mjs` |
+| `.env-aips` | Environment settings (optional `DB_*`; `NODE_ENV` has no effect on auth or CSRF); read by `server.mjs` and `lib/db.mjs` |
 
 - Repo `client/c01_client-first-app/config/` is the template. The release process rsyncs the runtime `config/`, `sources/` and `data/` into the repo.
 - Embeddings are stored per collection in a SQLite file (`embeddings.db`, accessed through `sql.js`), not in a separate vector database. The embedding model is the `embed` entry in `models-list.json` (currently `nomic-embed-text`).
@@ -173,10 +173,11 @@ The recommender is local and never uses the remote DB:
 ## Authentication & Authorization
 
 - Email + password login (`POST /api/auth/login`). Passwords are stored as salted scrypt hashes (`lib/auth/passwordHasher.mjs`); legacy unsalted SHA-256 hashes are upgraded on the next successful login.
-- Sessions are stored in `data/sessions.json`. The client sends `Authorization: Bearer <sessionId>`. Lifetime comes from `bearer-token-timeout` (seconds) in `app.json`; a missing or invalid value makes session creation throw.
+- Sessions are stored in `data/sessions.json`. The client sends `Authorization: Bearer <sessionId>`. Lifetime comes from `bearer-token-timeout` (seconds) in `app.json`; a missing or invalid value makes session creation throw. It is an idle timeout: `validateSession` extends a session to a full timeout once less than half remains.
+- Login throttle (`lib/auth/loginThrottle.mjs`): 5 failed logins per email in 15 minutes give HTTP 429 until the window passes; in memory.
 - Users are stored in `data/users.json`. Tiers: `standard`, `premium`, `professional`. Roles: `admin`, `searcher`.
 - Menu visibility is controlled by `tier-access.json` CSS show/hide rules, applied client-side by `tierAccessManager.js`. If the file fails to load, a red banner is shown at the top of the page.
-- Server-side session checks (`middleware/authMiddleware.mjs`) cover `/api/auth/*` (except login and `create-and-login-admin`), `/api/subscription/*`, parts of `/api/tier-access`, `/api/system-logs` (admin) and `/api/database/*` (tester).
+- Server-side session checks cover `/api/auth/*` (except login and `create-and-login-admin`), `/api/subscription/*`, parts of `/api/tier-access`, `/api/system-logs` (admin), `/api/database/*` (tester), and since v22.02 `/api/search`, `/api/models`, `/api/multi-search`, `/api/sentence-transformers`, `/api/recommender`, `/api/search-logs`, `/api/documents` (except the two document GET links), `/api/breadcrumbs` reads, test results, and admin-only `DELETE /api/error-log`, `DELETE /api/breadcrumbs`, `PUT /api/config/:filename`. Open by design: `GET /api/config/*`, `/api/licensing/*`, `/api/device-licensing/*`, `GET /api/tier-access/config`, `POST /api/breadcrumbs/crumb` and `/report`, `/api/csrf-token`, `/api/version`, `/api/system-info`. See `sys-aips-security.md`.
 - First admin: `POST /api/auth/create-and-login-admin`, called by license activation. It accepts loopback requests only and requires a valid email, a password of at least 8 characters and a valid `subscriptionTier`. An existing account must authenticate.
 
 ### Tester account
@@ -187,16 +188,19 @@ Being the tester is decided at login from the email `adm-prem-test@a.com` (`lib/
 | Middleware | File | Behaviour |
 |------------|------|-----------|
 | Session auth (`requireAuth`, `requireRole`, `requireTester`) | `authMiddleware.mjs` | Bearer session, role/tier check, tester + licence check |
-| API-key auth (`requireAuth`, `requireAuthWithRateLimit`) | `auth.mjs` | `x-api-key` vs `API_KEY`; used by `POST /api/search`, `GET /api/models`, `POST /api/recommender/record`, feedback |
+| Session auth in `auth.mjs` (`requireAuth`, `requireAdminAuth`, `requireAuthWithRateLimit`) | `auth.mjs` | Wraps the Bearer session check; admin variant also needs `userRole` admin. Used by `POST /api/search`, `GET /api/models`, `POST /api/recommender/record`, feedback. No API key, no `NODE_ENV` branch |
 | `rateLimit` | `auth.mjs` | In-memory, per IP and route |
-| `validateOrigin` | `auth.mjs` | Origin allow-list enforced only when `NODE_ENV=production` |
-| CSRF | `csrf.mjs` | `x-csrf-token`, applied to `/api/search`, `/api/models`, `/api/database`, `/api/recommender` |
+| `validateOrigin` | `auth.mjs` | Applied to every `/api` request: allows `http://localhost` / `http://127.0.0.1` on the `app.json` frontend and backend ports; requests without `Origin` pass |
+| CSRF | `csrf.mjs` | Applied to every `/api` POST/PUT/PATCH/DELETE (`app.use('/api', validateOrigin, validateCSRFToken)`); `X-CSRF-Token` or body `_csrf`; each token valid 1 hour, max 5000 kept, in memory |
+
+The client wraps `window.fetch` in `shared/utils/apiConfig.js`: calls to `API_BASE_URL/api/` get `Authorization` (when logged in) and `X-CSRF-Token` (state-changing methods), with one retry on a CSRF 403. The client licence checker (`shared/license-checker.js`) returns `{ valid: false, fallback: true, reason: 'Server not responding' }` when the backend does not answer, and does not cache it.
 
 ### Known gaps
-- `NODE_ENV=development` (written to `.env-aips` by the installer) makes the API-key `requireAuth`, `requireAdminAuth` and every CSRF failure path pass. The client sends no API key, so the API-key routes depend on this setting.
-- `/api/documents`, `/api/config` and `/api/multi-search` are mounted without CSRF or session checks. `/api/search-logs` and `/api/error-log` have no auth either.
+- `GET /api/documents/:collection/:filename` and `/view` need no session (opened in a new tab); loopback only.
+- `POST /api/breadcrumbs/crumb` has no session check (origin + CSRF only).
+- CSRF tokens and the login throttle are in memory.
+- No MFA or password reset.
 - Mitigation: both servers bind to loopback only (since v21.88).
-- `validateOrigin` allows only ports 3000/3001, which do not match the configured ports; it has no effect unless `NODE_ENV=production`.
 
 ---
 

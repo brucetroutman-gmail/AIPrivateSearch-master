@@ -4,6 +4,9 @@ import express from 'express';
 import { secureFs } from '../lib/utils/secureFileOps.mjs';
 import { AppConfig } from '../lib/utils/appConfig.mjs';
 import path from 'path';
+import { requireAuth as requireSession, requireRole } from '../middleware/authMiddleware.mjs';
+
+const TIER_NUMBERS = { standard: 1, premium: 2, professional: 3 };
 
 const router = express.Router();
 
@@ -17,12 +20,16 @@ router.get('/subscription-tier', async (req, res) => {
   }
 });
 
-// Update subscription tier
-router.post('/subscription-tier', async (req, res) => {
+// Update subscription tier. The pages call this after login to record the logged-in user's tier,
+// so it requires a session and only accepts that user's own tier (no self-promotion).
+router.post('/subscription-tier', requireSession, async (req, res) => {
   try {
     const { tier } = req.body;
     if (![1, 2, 3].includes(tier)) {
       return res.status(400).json({ error: 'Invalid tier' });
+    }
+    if (tier !== TIER_NUMBERS[req.user.subscriptionTier]) {
+      return res.status(403).json({ error: 'You can only set your own subscription tier' });
     }
 
     const configLocation = AppConfig.getConfigLocation();
@@ -83,7 +90,8 @@ router.get('/:filename', async (req, res) => {
 });
 
 // Update specific config file
-router.put('/:filename', async (req, res) => {
+// Writing config files: administrators only.
+router.put('/:filename', requireSession, requireRole(['admin']), async (req, res) => {
   try {
     const { filename } = req.params;
     const { content } = req.body;

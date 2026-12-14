@@ -148,24 +148,23 @@ export class UserManager {
     const sessions = await this.loadSessions();
     const session = sessions[sessionId];
     
-    console.log('Session lookup:', session ? 'found' : 'not found');
-    if (session) {
-      console.log('Session expires at:', session.expiresAt);
-      console.log('Current time:', new Date().toISOString());
-      console.log('Session expired?', new Date(session.expiresAt) < new Date());
-    }
-    
     if (!session || new Date(session.expiresAt) < new Date()) {
       return null;
     }
 
+    // Idle timeout rather than a fixed lifetime: a session in use is extended to a full
+    // bearer-token-timeout again once less than half of it is left, so long runs (Benchmark All)
+    // keep working and an unused session still expires. Written at most once per half-period.
+    const timeoutMs = await this.getTokenTimeout();
+    const remainingMs = new Date(session.expiresAt).getTime() - Date.now();
+    if (remainingMs < timeoutMs / 2) {
+      session.expiresAt = new Date(Date.now() + timeoutMs).toISOString();
+      await this.saveSessions(sessions);
+    }
+
     const users = await this.loadUsers();
-    console.log('Looking for userId:', session.userId);
-    console.log('Available users:', users.map(u => ({ id: u.id, email: u.email, active: u.active })));
     
     const user = users.find(u => u.id === session.userId && u.active);
-    
-    console.log('User found for session:', user ? user.email : 'not found');
     
     if (!user) {
       const userById = users.find(u => u.id === session.userId);

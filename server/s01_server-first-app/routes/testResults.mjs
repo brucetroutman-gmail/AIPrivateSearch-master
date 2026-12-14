@@ -5,6 +5,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
+import { requireAuth as requireSession } from '../middleware/authMiddleware.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,7 +33,7 @@ router.get('/system-info', async (req, res) => {
 });
 
 // Save test results
-router.post('/save-test-results', async (req, res) => {
+router.post('/save-test-results', requireSession, async (req, res) => {
     try {
         await ensureResultsDir();
         const { fileName, data } = req.body;
@@ -45,7 +46,7 @@ router.post('/save-test-results', async (req, res) => {
 });
 
 // Get all test results
-router.get('/test-results', async (req, res) => {
+router.get('/test-results', requireSession, async (req, res) => {
     try {
         await ensureResultsDir();
         const files = await fs.readdir(RESULTS_DIR);

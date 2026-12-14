@@ -1,6 +1,6 @@
 # AIPrivateSearch Executive Summary
 
-**Version**: 22.01 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
+**Version**: 22.02 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
 
 ---
 
@@ -108,17 +108,17 @@ Most AI search tools send your documents to cloud servers for processing. For me
 ✅ Document collections with processing, embedding and per-collection benchmark
 ✅ Model/PC-aware recommender
 ✅ Role-based access control (tier + role), session authentication
-✅ Hardened local install: loopback-only listeners, scrypt password hashing, no default admin
+✅ Hardened local install: loopback-only listeners, scrypt password hashing, no default admin, session + CSRF + origin checks on API routes, login throttle
 ✅ Database optional (app runs fully without it)
 ✅ Remote Mac deployment via `aiprivatesearch.app`
 
-Known open items (see `sys-aips-todo.md`): development-mode security bypasses (`NODE_ENV=development` is the installer default), some API routes without CSRF/session checks, and a licence device-limit gap in the customer manager.
+Known open items (see `sys-aips-todo.md`): sample accounts to remove before customer release, no MFA or password reset, and a licence device-limit gap in the customer manager.
 
 ---
 
 ## Near-Term Roadmap
 
-- Security hardening: remove development-mode bypasses, add session and CSRF checks to remaining API routes
+- Security: remove sample accounts before customer release; consider MFA and password reset
 - Benchmark quality: real prompt token counts, a scorer model separate from the answering model
 - Installer: release the launcher wait-for-servers change and rebuild the DMG
 - Documentation clean-up: archive stale historical docs

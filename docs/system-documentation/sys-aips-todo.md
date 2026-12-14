@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.01 | Active task tracking
+**Version**: 22.02 | Active task tracking
 
 ---
 
@@ -10,18 +10,18 @@ touch ups:
 
 ---
 
-## OPEN ITEMS (v22.00)
+## OPEN ITEMS (v22.02)
 
-### O-001 — Development-Mode Bypass
-`NODE_ENV=development` (the installer default) makes API-key `requireAuth` and CSRF checks pass.
-- [ ] Gather CSRF log data
-- [ ] Remove dev bypasses in `csrf.mjs`
-- [ ] Replace API-key `requireAuth` with session auth
-- [ ] Make `validateOrigin` read ports from `app.json`
+### O-001 — Development-Mode Bypass ✅ v22.02
+`NODE_ENV=development` used to make API-key `requireAuth` and CSRF checks pass.
+- [x] Gather CSRF log data (not needed; bypass removed outright)
+- [x] Remove dev bypasses in `csrf.mjs` (no `NODE_ENV` branches anywhere)
+- [x] Replace API-key `requireAuth` with session auth (`requireAuth` / `requireAdminAuth` need a session; `x-api-key`, `API_KEY`, `ADMIN_KEY` unused)
+- [x] Make `validateOrigin` read ports from `app.json` (applied to every `/api` request)
 
-### O-002 — Routes Without CSRF/Session Checks
-- [ ] Add CSRF/session checks to `/api/documents`, `/api/config`, `/api/multi-search`
-- [ ] Require authentication on `POST /api/config/subscription-tier` (currently unauthenticated)
+### O-002 — Routes Without CSRF/Session Checks ✅ v22.02
+- [x] Add CSRF/session checks to `/api/documents`, `/api/config`, `/api/multi-search` (plus sentence-transformers, recommender, search-logs, error-log, breadcrumbs, test results)
+- [x] Require authentication on `POST /api/config/subscription-tier` (session; own tier only)
 
 ### O-003 — Transfer to Test Results Visible to Tester Account
 It deletes rows from `searches` after copying.
@@ -48,6 +48,27 @@ It deletes rows from `searches` after copying.
 
 ### O-009 — ESLint Warnings
 - [ ] Clear the 2 harmless warnings in `security/eslint.security.config.mjs`
+
+### O-010 — Sample Accounts Shipped with Password 123
+`data/users.json` holds five sample accounts (including admin `adm-std@a.com`) with password `123`. Kept deliberately while testing (owner decision).
+- [ ] Remove the sample accounts (and the seeding in `start.sh`) before release to customers
+
+### O-011 — Document View/Raw GET Routes Open to Local Processes
+`GET /api/documents/:collection/:filename` and `/view` need no session (links open in a new tab and cannot send headers). Loopback only.
+- [ ] Decide on a session-bound alternative (for example a short-lived link token)
+
+### O-012 — Unauthenticated Breadcrumb Write
+- [ ] `POST /api/breadcrumbs/crumb` has no session check (CSRF + origin only); decide whether to require a session
+
+### O-013 — Account Security Gaps
+- [ ] No MFA
+- [ ] No password reset
+- [ ] CSRF tokens and the login throttle are in memory (cleared on server restart)
+- [ ] Tester gate is a convenience gate, not a security boundary
+
+### O-014 — Dev Script `test-query-intelligence.mjs`
+`server/s01_server-first-app/test-query-intelligence.mjs` calls `/api/search` and no longer works without a session and CSRF token.
+- [ ] Update it to log in and send `X-CSRF-Token`, or retire it
 
 ---
 
@@ -304,6 +325,9 @@ For structured record collections (Medical, HR, Law), build a simple entity inde
 ---
 
 ## RECENTLY COMPLETED
+
+### v22.02
+- Security fixes: no `NODE_ENV` bypasses; origin check on every `/api` request; CSRF on all state-changing requests; API-key auth replaced by session auth; sessions required on previously open routes (O-001, O-002); client `apiConfig.js` adds `Authorization` and `X-CSRF-Token`; idle session timeout; per-email login throttle; licence checker no longer caches a "server not responding" result
 
 ### v21.91 – v22.00
 - v22.00: tester access decided at login from the tester email; no `TESTER_*` settings

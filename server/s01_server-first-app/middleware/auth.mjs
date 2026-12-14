@@ -1,8 +1,9 @@
  
  
-import crypto from 'crypto';
 import loggerPkg from '../../../shared/utils/logger.mjs';
 const { secureLog } = loggerPkg;
+import { requireAuth as requireSession } from './authMiddleware.mjs';
+import { AppConfig } from '../lib/utils/appConfig.mjs';
 
 // Rate limiting store
 const rateLimitStore = new Map();
@@ -43,50 +44,19 @@ export function rateLimit(maxRequests = 100, windowMs = 60000) {
   };
 }
 
-// Authorization middleware
+// Authentication. These used to check an x-api-key header that no client sends, and passed every
+// request when NODE_ENV=development (the installed default). They now require a logged-in session
+// (Authorization: Bearer <sessionId>), whatever NODE_ENV is.
 export function requireAuth(req, res, next) {
-  // TEMPORARY: Allow all requests in development mode for testing
-  if (process.env.NODE_ENV === 'development') {
-    return next();
-  }
-  
-  const apiKey = req.headers['x-api-key'];
-  const clientIP = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress || 'unknown';
-  
-  // Check for valid API key using timing-safe comparison
-  if (process.env.API_KEY && apiKey && crypto.timingSafeEqual(
-    Buffer.from(apiKey, 'utf8'),
-    Buffer.from(process.env.API_KEY, 'utf8')
-  )) {
-    secureLog.log('Authorized request from IP:', clientIP);
-    return next();
-  }
-  
-  // secureLog sanitizes all inputs to prevent log injection
-  secureLog.error('Unauthorized access attempt from IP:', clientIP, 'API Key provided:', !!apiKey);
-  return res.status(401).json({ error: 'Unauthorized' });
+  return requireSession(req, res, next);
 }
 
 export function requireAdminAuth(req, res, next) {
-  // TEMPORARY: Allow admin operations in development mode
-  if (process.env.NODE_ENV === 'development') {
-    return next();
-  }
-  
-  const adminKey = req.headers['x-admin-key'];
-  const clientIP = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress || 'unknown';
-  
-  if (process.env.ADMIN_KEY && adminKey && crypto.timingSafeEqual(
-    Buffer.from(adminKey, 'utf8'),
-    Buffer.from(process.env.ADMIN_KEY, 'utf8')
-  )) {
-    secureLog.log('Admin authorized from IP:', clientIP);
-    return next();
-  }
-  
-  // secureLog sanitizes all inputs to prevent log injection
-  secureLog.error('Admin access denied for IP:', clientIP);
-  return res.status(403).json({ error: 'Admin access required' });
+  return requireSession(req, res, () => {
+    if (req.user && req.user.userRole === 'admin') return next();
+    secureLog.error('Admin access denied for user:', req.user?.email || 'unknown');
+    return res.status(403).json({ error: 'Admin access required' });
+  });
 }
 
 // Combined auth with rate limiting
@@ -98,21 +68,27 @@ export function requireAdminAuthWithRateLimit(maxRequests = 50, windowMs = 60000
   return [rateLimit(maxRequests, windowMs), requireAdminAuth];
 }
 
-// Middleware to validate request origin
+// Origins of this app: the frontend and backend ports from app.json, on localhost and 127.0.0.1.
+let allowedOriginsCache = null;
+export function getAllowedOrigins() {
+  if (!allowedOriginsCache) {
+    const { frontend, backend } = AppConfig.getPorts();
+    allowedOriginsCache = new Set([frontend, backend].flatMap(port => [
+      `http://localhost:${port}`,
+      `http://127.0.0.1:${port}`
+    ]));
+  }
+  return allowedOriginsCache;
+}
+
+// Refuse requests sent by pages from any other origin. Always enforced (it used to run only when
+// NODE_ENV=production, with ports 3000/3001 that the app does not use). Requests without an Origin
+// header (same-origin GETs, opening a document link, curl on this machine) are allowed.
 export function validateOrigin(req, res, next) {
   const origin = req.headers.origin;
-  const allowedOrigins = [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:3001',
-    'http://127.0.0.1:3001'
-  ];
-  
-  if (process.env.NODE_ENV === 'production' && origin && !allowedOrigins.includes(origin)) {
-    // secureLog sanitizes all inputs to prevent log injection
+  if (origin && !getAllowedOrigins().has(origin)) {
     secureLog.error('Invalid origin:', origin);
     return res.status(403).json({ error: 'Forbidden origin' });
   }
-  
   next();
 }

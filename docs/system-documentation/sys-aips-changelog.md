@@ -5,7 +5,17 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.01 (current)
+## v22.02 (current)
+- Security: no `NODE_ENV` bypasses; `NODE_ENV` no longer affects auth or CSRF. `validateOrigin` runs on every `/api` request (`http://localhost` / `http://127.0.0.1` on the `app.json` ports; no `Origin` header allowed) and CSRF on every POST/PUT/PATCH/DELETE (tokens valid 1 hour, max 5000, not keyed by IP)
+- API-key auth removed: `requireAuth` / `requireAdminAuth` require a login session (`requireAdminAuth` also admin role); `x-api-key`, `API_KEY`, `ADMIN_KEY` unused
+- Session now required on multi-search, sentence-transformers, recommender, search-logs, error-log, documents (except the document GET/view links), breadcrumbs reads, test results. Admin required for `DELETE /api/error-log`, `DELETE /api/breadcrumbs`, `PUT /api/config/:filename`. `POST /api/config/subscription-tier` accepts only the caller's own tier
+- Client: `apiConfig.js` wraps `fetch` to add `Authorization` and `X-CSRF-Token` (one retry on a CSRF 403); `license-activation.html` uses `window.API_BASE_URL`; activity log download in `options.html` uses fetch + blob
+- Sessions: idle timeout (extended to a full timeout once less than half remains); session lookups no longer log emails or ids
+- Login throttle: 5 failed logins per email in 15 minutes give HTTP 429 (in memory)
+- Licence checker returns `{ valid: false, fallback: true, reason: 'Server not responding' }` and no longer caches it for 72 hours; no `localhost:3001` default
+- System documentation updated to v22.02 (security, API, architecture, troubleshooting, deployment, licensing, todo, roadmap, executive summary)
+
+## v22.01
 - Fixed Bulk Operations "Process All Collections" and "Process AND Benchmark All Collections": the file list is manifest entries, not strings, so the first collection failed; bulk benchmark now uses the same settings precedence as the editor (benchmark-stored, then `searchSettings`); collection and file names are URL-encoded
 - System documentation updated to v22.01 (architecture, API, deployment, troubleshooting, security, licensing, HIPAA, user guide, collections, scoring, search methods, executive summaries, roadmap, todo, contributing, README)
 

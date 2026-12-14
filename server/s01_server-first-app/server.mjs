@@ -46,7 +46,7 @@ import cookieParser from 'cookie-parser';
 import { errorHandler } from './middleware/errorHandler.mjs';
 import { generateCSRFToken, validateCSRFToken } from './middleware/csrf.mjs';
 import { validateOrigin } from './middleware/auth.mjs';
-import { requireAuth as requireSession, requireTester } from './middleware/authMiddleware.mjs';
+import { requireAuth as requireSession, requireRole, requireTester } from './middleware/authMiddleware.mjs';
 
 // Debug wrapper for validateOrigin
 const debugValidateOrigin = (req, res, next) => {
@@ -120,6 +120,10 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 
+// Every API request: refuse other origins, then require a CSRF token on state-changing methods.
+// No NODE_ENV exceptions.
+app.use('/api', validateOrigin, validateCSRFToken);
+
 // Serve static files from client
 app.use(express.static(path.join(process.cwd(), '../../client/c01_client-first-app')));
 
@@ -168,36 +172,36 @@ app.get('/api/search-logs-direct', (req, res) => {
   res.json({ message: 'Direct search logs working', timestamp: new Date().toISOString() });
 });
 
-// Central error log endpoints (no auth — local diagnostic tool)
-app.get('/api/error-log', (req, res) => {
+// Central error log endpoints: reading needs a session, clearing needs an admin.
+app.get('/api/error-log', requireSession, (req, res) => {
   const limit = Math.min(parseInt(req.query.limit, 10) || 200, 5000);
   res.json({ entries: ErrorLogger.getRecent(limit) });
 });
-app.delete('/api/error-log', (req, res) => {
+app.delete('/api/error-log', requireSession, requireRole(['admin']), (req, res) => {
   const ok = ErrorLogger.clear();
   res.status(ok ? 200 : 500).json({ success: ok });
 });
 
 // Apply routes with specific middleware
 app.use('/api/search', validateOrigin, validateCSRFToken, searchRouter);
-app.use('/api/multi-search', validateOrigin, multiSearchRouter);
+app.use('/api/multi-search', validateOrigin, requireSession, multiSearchRouter);
 app.use('/api/models', validateOrigin, validateCSRFToken, modelsRouter);
 // Remote test DB: only for a session of the tester account on a machine licensed to the tester customer.
 app.use('/api/database', validateOrigin, validateCSRFToken, requireSession, requireTester, databaseRouter);
 app.use('/api/documents', validateOrigin, documentsRouter);
 app.use('/api/config', validateOrigin, configRouter);
-app.use('/api/sentence-transformers', sentenceTransformersRouter);
+app.use('/api/sentence-transformers', requireSession, sentenceTransformersRouter);
 app.use('/api/auth', validateOrigin, authRouter);
 app.use('/api/subscription', subscriptionRouter);
 app.use('/api/tier-access', validateOrigin, tierAccessRouter);
-// Simplified search-logs route (no middleware)
-app.use('/api/search-logs', searchLogsRouter);
+// Search logs hold full queries and answers: session required.
+app.use('/api/search-logs', requireSession, searchLogsRouter);
 app.use('/api/system-logs', validateOrigin, systemLogsRouter);
 app.use('/api/licensing', licensingRouter);
 app.use('/api/device-licensing', licensingRouter);
 app.use('/api/breadcrumbs', breadcrumbsRouter);
 app.use('/api/search-feedback', validateOrigin, feedbackRouter);
-app.use('/api/recommender', validateOrigin, validateCSRFToken, recommenderRouter);
+app.use('/api/recommender', validateOrigin, validateCSRFToken, requireSession, recommenderRouter);
 app.use('/api', membersRouter);
 app.use('/api', testResultsRouter);
 

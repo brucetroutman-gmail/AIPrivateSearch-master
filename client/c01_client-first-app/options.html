@@ -141,8 +141,25 @@
             loadLog();
         }
 
-        function downloadLog() {
-            window.location.href = `${window.API_BASE_URL}/api/breadcrumbs/download`;
+        // Fetched (not navigated to) so the request carries the login session the server requires.
+        async function downloadLog() {
+            try {
+                const res = await fetch(`${window.API_BASE_URL}/api/breadcrumbs/download`);
+                if (!res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    throw new Error(data.error || `HTTP ${res.status}`);
+                }
+                const url = URL.createObjectURL(await res.blob());
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'breadcrumbs.log';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                if (window.showUserMessage) window.showUserMessage(`Could not download the log: ${error.message}`, 'error');
+            }
         }
 
         async function deleteLog() {

@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.01
+**Version**: 22.02
 
 ---
 
@@ -56,8 +56,10 @@ curl http://localhost:11434/api/tags
 | "Authentication required" / "Invalid or expired session" API errors | `sessionId` missing from localStorage, or session expired | Clear localStorage, log in again |
 | `Invalid credentials` | Wrong email or password, or the user is inactive | Check the account in User Management |
 | Menu shows wrong items | Stale `tier-access.json` | Update the file in `/Users/Shared/AIPrivateSearch/config/`, restart, hard refresh |
-| `Unauthorized` (401) on search or models calls | `NODE_ENV` is not `development` in `.env-aips`, so the server requires an API key that the browser does not send | Set `NODE_ENV=development` in `/Users/Shared/AIPrivateSearch/.env-aips` and restart |
-| `CSRF token missing` / `CSRF token invalid` (403) | Same cause as above (`NODE_ENV` not `development`) or an expired token | Reload the page; check `NODE_ENV` |
+| `Authentication required` (401) | Session expired or logged out | Log in again |
+| `CSRF token missing` / `invalid` / `expired` (403) | Token missing, unknown or older than 1 hour (for example after a server restart) | Reload the page; the client retries once automatically. If it keeps failing, the page did not load `shared/utils/apiConfig.js` |
+| `Forbidden origin` (403) | The page was opened from an origin other than `http://localhost` or `http://127.0.0.1` on the configured ports | Open the app at `http://localhost:56305` |
+| `Too many failed logins for this account. Try again in N minute(s).` (429) | 5 failed logins for that email within 15 minutes | Wait the stated minutes, or restart the server (the count is in memory) |
 
 ### Tester account
 | Symptom | Cause | Fix |
@@ -197,8 +199,10 @@ The remote MySQL database is optional and used only by the tester test pages. No
 | `Error loading shared components: Could not load ./shared/header.html` | Fragment fetch failed after 5 attempts | Reload; confirm the frontend server is running |
 | `CRITICAL: Cannot load app.json configuration` | `apiConfig.js` could not read `./config/app.json` | Check the file and the frontend server |
 | `Cannot read properties of null` | Element not found in DOM | Check HTML has expected element IDs |
-| `401 Unauthorized` | Session invalid, or API key required (see Login) | Log in again; check `NODE_ENV` |
+| `401 Authentication required` | Session expired or logged out | Log in again |
+| `403 CSRF token ...` / `403 Forbidden origin` | See Login | Reload; open the app at `http://localhost:56305` |
 | `429 Too Many Requests` | Rate limit hit | Wait 60 seconds and retry |
+| `429 Too many failed logins ...` | Login throttle | Wait the stated minutes or restart the server |
 
 ---
 

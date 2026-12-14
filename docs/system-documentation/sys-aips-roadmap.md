@@ -1,6 +1,6 @@
 # AIPrivateSearch Product Roadmap
 
-**Version**: 22.01 | **Last Updated**: v22.01
+**Version**: 22.02 | **Last Updated**: v22.02
 
 ---
 
@@ -10,7 +10,7 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 
 ---
 
-## Current State (v22.00)
+## Current State (v22.02)
 
 ✅ 7 search methods (exact + AI); Hybrid Search is chunk-level and acts as a RAG method
 ✅ Focused pages: Exact Search, AI Search (Models checkbox list, recommender, Query Intelligence)
@@ -19,6 +19,7 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 ✅ Model/PC-aware recommender (machine-local store)
 ✅ Role-based access control (tier + role), session authentication, scrypt password hashing, no default admin
 ✅ Loopback-only listeners; admin System Logs tab
+✅ Session, origin and CSRF checks on API routes; no `NODE_ENV` bypasses; per-email login throttle
 ✅ Remote MySQL DB optional (test-harness pages, tester account only)
 ✅ Remote Mac deployment via `aiprivatesearch.app`
 ✅ Multi-app suite (search, custmgr, web)
@@ -28,8 +29,10 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 ## Near-Term (v22.x) — Open Items
 
 ### Security
-- Development-mode bypass: `NODE_ENV=development` (installer default) makes API-key `requireAuth` and CSRF checks pass. Plan: gather CSRF log data, remove dev bypasses in `csrf.mjs`, replace API-key `requireAuth` with session auth, make `validateOrigin` read ports from `app.json`
-- `/api/documents`, `/api/config` and `/api/multi-search` lack CSRF/session checks; `POST /api/config/subscription-tier` is unauthenticated
+- Sample accounts in `data/users.json` (password `123`) are kept while testing; remove before release to customers
+- Document view/raw GET routes and `POST /api/breadcrumbs/crumb` have no session check (loopback only)
+- No MFA or password reset; CSRF and login-throttle state is in memory
+- Dev script `test-query-intelligence.mjs` needs a session and CSRF token
 - Transfer to Test Results is visible to the tester account (it deletes rows from `searches` after copying)
 - 2 harmless ESLint warnings in `security/eslint.security.config.mjs`
 
@@ -103,6 +106,7 @@ Hybrid retrieval (semantic + keyword) is done. Remaining:
 
 | Version | Key Achievement |
 |---------|----------------|
+| v22.02 | Security fixes: no `NODE_ENV` bypasses, origin + CSRF on every `/api` request, session auth on previously open routes, login throttle |
 | v22.00 | Tester access decided at login from the tester email; no `TESTER_*` settings |
 | v21.99 | Search page drops Auto/Advanced toggle |
 | v21.93 | Tester login and `/api/database/*` require a valid device licence |

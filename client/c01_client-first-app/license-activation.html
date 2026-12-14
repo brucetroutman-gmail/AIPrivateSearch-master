@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Device Activation Required - AI Private Search</title>
     <link rel="stylesheet" href="shared/styles.css">
+    <script src="./shared/utils/apiConfig.js"></script>
     <script>
         // Load theme immediately to prevent flash
         (function() {
@@ -109,7 +110,7 @@
 
             try {
                 // Use local backend for device registration
-                const response = await fetch('http://localhost:56306/api/licensing/activate', {
+                const response = await fetch(`${window.API_BASE_URL}/api/licensing/activate`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -127,7 +128,7 @@
                     
                     // Create admin account and auto-login
                     try {
-                        const createResponse = await fetch('http://localhost:56306/api/auth/create-and-login-admin', {
+                        const createResponse = await fetch(`${window.API_BASE_URL}/api/auth/create-and-login-admin`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({

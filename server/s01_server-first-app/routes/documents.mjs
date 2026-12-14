@@ -1,5 +1,6 @@
  
  
+import { requireAuth as requireSession } from '../middleware/authMiddleware.mjs';
 import express from 'express';
 import multer from 'multer';
 import { secureFs } from '../lib/utils/secureFileOps.mjs';
@@ -11,6 +12,14 @@ import path from 'path';
 import XLSX from 'xlsx';
 
 const router = express.Router();
+
+// Session required for every documents route except opening a document (GET /:collection/:filename
+// and /:collection/:filename/view). Those are opened as links in a new tab, which cannot send the
+// Authorization header; the server only listens on 127.0.0.1.
+router.use((req, res, next) => {
+  const isDocumentLink = req.method === 'GET' && !req.path.startsWith('/collections');
+  return isDocumentLink ? next() : requireSession(req, res, next);
+});
 const embeddingService = new UnifiedEmbeddingService();
 const documentProcessor = new DocumentProcessor();
 

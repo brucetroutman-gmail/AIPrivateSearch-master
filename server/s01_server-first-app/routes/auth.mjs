@@ -5,6 +5,7 @@ import { UserManager } from '../lib/auth/userManager.mjs';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.mjs';
 import { USER_DEFAULTS, VALID_SUBSCRIPTION_TIERS, VALID_USER_ROLES } from '../lib/auth/userDefaults.mjs';
 import { checkTesterLicense } from '../lib/licensing/testerLicense.mjs';
+import { loginThrottle } from '../lib/auth/loginThrottle.mjs';
 
 const router = express.Router();
 const userManager = new UserManager();
@@ -56,7 +57,18 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password required' });
     }
 
-    const user = await userManager.authenticateUser(email, password);
+    const waitMinutes = loginThrottle.blockedFor(email);
+    if (waitMinutes) {
+      return res.status(429).json({ error: `Too many failed logins for this account. Try again in ${waitMinutes} minute(s).` });
+    }
+    let user;
+    try {
+      user = await userManager.authenticateUser(email, password);
+    } catch (error) {
+      loginThrottle.recordFailure(email);
+      throw error;
+    }
+    loginThrottle.recordSuccess(email);
     const blocked = await testerLoginBlocked(user);
     if (blocked) return res.status(403).json({ error: blocked });
     const sessionId = await userManager.createSession(user.id);
@@ -196,11 +208,17 @@ router.post('/create-and-login-admin', async (req, res) => {
     const existingUsers = await userManager.getAllUsers();
     let adminUser;
     if (existingUsers.some(user => user.email === email)) {
+      const waitMinutes = loginThrottle.blockedFor(email);
+      if (waitMinutes) {
+        return res.status(429).json({ success: false, error: `Too many failed logins for this account. Try again in ${waitMinutes} minute(s).` });
+      }
       try {
         adminUser = await userManager.authenticateUser(email, password);
       } catch {
+        loginThrottle.recordFailure(email);
         return res.status(401).json({ success: false, error: 'Invalid credentials' });
       }
+      loginThrottle.recordSuccess(email);
       const blocked = await testerLoginBlocked(adminUser);
       if (blocked) return res.status(403).json({ success: false, error: blocked });
     } else {
