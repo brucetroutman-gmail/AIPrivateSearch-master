@@ -1,21 +1,42 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 20.22
+**Version**: 22.01
 
 ---
 
 ## Overview
 
-The scoring system evaluates AI response quality using a second local Ollama model. It is optional — searches run without scoring, and scoring is added when you want to measure or compare response quality.
+The scoring system rates an AI answer with a second local Ollama model (the **judge**). It is optional. Scores are used in two places:
+
+- The **Search** page, when **Generate scores** is checked.
+- The collection **Benchmark** (Collections editor and Bulk Operations), which scores every run and feeds the model recommender.
+
+The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs`, called from `routes/search.mjs`.
 
 ---
 
 ## How It Works
 
-1. A search query runs and produces a response from the search model
-2. The scoring model receives: the original query + the response
-3. The scoring model evaluates on 3 criteria and returns scores
-4. Scores are weighted and converted to a percentage
+1. A search runs through `POST /api/search` and produces an answer from the search model.
+2. If scoring is on and a score model is given, `ScoringService.score()` sends the judge the query, the answer and (when available) the retrieved source chunks.
+3. The judge returns three numbers, one per line: Accuracy, Relevance, Organization (each 1 to 3). Settings: temperature 0.1, `num_predict` 200, thinking off.
+4. The service parses the numbers, applies a deterministic refusal guard, and computes a weighted percentage.
+
+### What the judge sees
+| Part | Detail |
+|------|--------|
+| Query | The query as searched (after any query improvement) |
+| Source chunks | Up to 12 retrieved chunks, with display markup removed. When chunks are present the judge context is fixed at 8192; otherwise it is the requested context (2048 from the search route) |
+| Answer | See below |
+| Rules in the prompt | Under 15 words, or a non-answer: Accuracy = 1 and Relevance = 1. An answer that says information is unavailable when the sources contain it: Accuracy = 1 |
+
+### Which text is scored
+| Search type | Text scored |
+|-------------|-------------|
+| Hybrid Search, AI Document Chat (RAG) | **Only the model's answer.** The server-appended source links and truncation notes are excluded (`answerOnly`), so a long list of links cannot make a non-answer look substantial |
+| Line Search, Document Search, AI Direct, direct model answer | The full response text |
+
+Chunks are passed to the judge for RAG methods. For other document methods the first 8 result excerpts are used as chunks.
 
 ---
 
@@ -23,129 +44,139 @@ The scoring system evaluates AI response quality using a second local Ollama mod
 
 | Criterion | Weight | Scale | What it measures |
 |-----------|--------|-------|-----------------|
-| Accuracy | 3x | 1-3 | Factual correctness and verifiability |
-| Relevance | 2x | 1-3 | How directly the response addresses the query |
-| Organization | 1x | 1-3 | Clarity, structure, and logical flow |
+| Accuracy | 4 | 1-3 | Factual correctness; whether the answer matches the sources |
+| Relevance | 3 | 1-3 | How directly the answer addresses the query |
+| Organization | 1 | 1-3 | Clarity and structure |
 
-### Score definitions
-
-**Accuracy**
-- 3 — Entirely accurate, all information verifiable
-- 2 — Generally accurate with minor errors
-- 1 — Predominantly inaccurate or contains major errors
-
-**Relevance**
-- 3 — Fully addresses the query, minimal unnecessary content
-- 2 — Mostly addresses the query with some gaps or tangents
-- 1 — Barely addresses or misses the query entirely
-
-**Organization**
-- 3 — Exceptionally clear, perfect logical flow
-- 2 — Generally clear with minor structural issues
-- 1 — Disorganized, hard to follow
+Scale: 1 = poor or incorrect, 2 = adequate or mostly correct, 3 = excellent or completely correct.
 
 ---
 
 ## Weighted Score Calculation
 
 ```
-Weighted Score % = (accuracy×3 + relevance×2 + organization×1) / 18 × 100
+Weighted Score % = round((accuracy×4 + relevance×3 + organization×1) / 24 × 100)
 ```
 
-### Score range examples
+Maximum is 24 points (100%). Minimum is 8 points (33%).
 
 | Accuracy | Relevance | Organization | Weighted % |
 |----------|-----------|--------------|------------|
 | 3 | 3 | 3 | 100% |
+| 3 | 3 | 1 | 92% |
+| 3 | 1 | 3 | 75% |
 | 2 | 2 | 2 | 67% |
+| 1 | 3 | 1 | 58% |
+| 1 | 1 | 3 | 42% |
 | 1 | 1 | 1 | 33% |
-| 3 | 1 | 3 | 61% |
-| 3 | 3 | 1 | 89% |
-| 1 | 3 | 1 | 44% |
 
-Maximum = 18 points = 100%
-Minimum = 6 points = 33%
+> Earlier versions of this document and the User Guide gave weights 3/2/1 over 18. The code uses 4/3/1 over 24.
+
+---
+
+## Parsing
+
+`parseScores()` is tolerant of judge formatting:
+
+- Looks for lines containing `accuracy`, `relevance`, `organization` and takes the first digit 1-3 after the colon, ignoring trailing "out of 3" or "/3".
+- Skips scale-legend lines such as `1 = Poor`.
+- If labels are missing, uses the first digit 1-3 on each of the first three non-legend lines.
+- If three scores cannot be found, the scores stay `null` and `total` is `null`. If the call itself fails, the result carries the error text in `overallComments` and `error`. The search result is still returned; there is no substitute score.
+
+---
+
+## Refusal guard
+
+The judge sometimes rates "there is no information" answers highly even when the sources contain the answer. `applyRefusalGuard()` enforces the rule without the model. It sets Accuracy = 1 and Relevance = 1 (and recalculates the total) when all of these hold:
+
+1. Source chunks were supplied.
+2. The answer (without the source-link footer) is 400 characters or shorter.
+3. The answer matches a refusal pattern ("there is no information", "does not contain", "cannot find", "not specified", and similar).
+4. At least 60% of the query's significant words (3+ letters, stop words removed) appear in the chunks.
+
+Organization is left as the judge gave it. A comment is added to `overallComments`. Long answers that open with a hedge and then answer are not clamped.
 
 ---
 
 ## Enabling Scoring
 
-1. Go to **AI Search**
-2. Check **Generate scores**
-3. Select a **Score Model** (separate from search model)
-4. Run your search — scores appear below the response
+1. Open **Search**.
+2. Check **Generate scores**.
+3. Pick a **Score Model** (separate from the search model). Premium users can also set the judge's temperature, context and tokens.
+4. Submit. Scores appear with the result.
+
+Score models are the entries in `models-list.json` with category `score`.
 
 ---
 
-## Model Selection for Scoring
+## Benchmark and the recommender
 
-The scoring model should be capable of analytical evaluation. Recommended models:
+The Benchmark runs each of a collection's prompts on each chosen model through `/api/search` with scoring on and `searchType` set to `auto`, so the Query Intelligence layer picks Hybrid Search (fact queries) or AI Document Chat (analysis and creative queries) for each prompt and may reword the prompt. Results are recorded in the machine-local recommender store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`). It stores running totals only: no prompts, answers or chunks.
 
-| Model | Size | Notes |
-|-------|------|-------|
-| gemma2:2b | ~2GB | Good balance of speed and accuracy |
-| gemma2:9b | ~9GB | Best scoring quality, slower |
-| llama3.2:3b | ~2GB | Good general evaluator |
-| qwen2.5:3b | ~2GB | Fast, reasonable scoring |
+| Stored | Detail |
+|--------|--------|
+| Resource data | Per model digest and loaded context: run count, max and summed resident MB (from Ollama `/api/ps`) |
+| Score data | Per collection and model: run count, summed, min and max weighted score |
+| Settings used | contextSize, topK, temperature, tokenLimit (most recent run wins) |
 
-Avoid very small models (qwen2:0.5b) for scoring — they struggle with structured evaluation output.
+Interactive searches add resource data only. Only the Benchmark adds scores.
+
+### When a model is recommended (`lib/utils/modelRecommender.mjs`)
+A model is eligible for a collection when **both** hold:
+- At least **2 scored runs** on that collection.
+- At least one context **proven to fit**: at least 2 observed runs at that context with a worst-case resident size within **0.65 × this machine's RAM**.
+
+The top 2 eligible models by average score are recommended. Only models Ollama still has installed are considered.
+
+### Cold start
+If a collection has no eligible models, the recommender falls back to a machine-wide ranking: each model's average score across all collections (weighted by run count), filtered to models with a proven-fit context. The AI Search page labels these "top models across all collections". With no data at all, nothing is recommended.
+
+### Context advice
+`GET /api/recommender/context` compares a requested context with the largest proven-fit context for the model. AI Search shows ✓ when it fits and ⚠ when it will be clamped.
 
 ---
 
 ## Use Cases
 
-**Model comparison**
-Run the same query with different search models, score each result, compare weighted percentages to identify which model performs best for your content.
-
-**Response quality baseline**
-Establish a baseline score for a collection + query type. Use it to detect when model updates improve or degrade quality.
-
-**Search method comparison**
-Score results from AI Direct vs AI Document Chat for the same query to determine which method produces better responses for your use case.
-
-**Prompt tuning**
-Test different system prompts or temperatures, score the results, use weighted percentage to guide optimization.
+- **Model comparison**: score the same prompts with different search models and compare the percentages.
+- **Baseline**: record a score for a collection and prompt set, and re-check it after model updates.
+- **Method comparison**: score Hybrid Search against AI Document Chat for the same query.
+- **Prompt tuning**: change system prompts or temperature and compare.
 
 ---
 
-## Scoring in the Database
+## Scoring in the Database (tester only)
 
-When results are saved to MySQL, scoring data is stored alongside search metrics:
+The test harness pages can save results to the remote MySQL test database, which is available only to the tester account. Scoring columns:
 
 | Field | Description |
 |-------|-------------|
 | AccurateScore | 1-3 accuracy score |
 | RelevantScore | 1-3 relevance score |
 | OrganizedScore | 1-3 organization score |
-| WeightedScore-pct | Calculated weighted percentage |
-| ModelName-score | Scoring model used |
-| Duration-score-s | Time taken to score |
-| EvalTokensPerSecond-score | Scoring model throughput |
+| WeightedScore-pct | Weighted percentage |
+| ModelName-score | Judge model |
+| Duration-score-s | Time to score |
+| EvalTokensPerSecond-score | Judge throughput |
+
+End-user searches and the Benchmark never write to this database.
 
 ---
 
 ## Performance Impact
 
-Scoring adds a second AI inference pass. Approximate additional time:
-
-| Score Model | Additional Time |
-|-------------|----------------|
-| gemma2:2b | +5-15s |
-| gemma2:9b | +20-60s |
-| llama3.2:3b | +8-20s |
-
-Use scoring selectively — for evaluation and comparison tasks, not routine searches.
+Scoring adds a second model pass, and may also load the judge model if it is not resident. Time depends on the judge model and hardware. I did not measure it for this version; measure it on your machine.
 
 ---
 
 ## Interpreting Results
 
-| Weighted % | Interpretation |
-|------------|---------------|
-| 90-100% | Excellent — accurate, relevant, well-organized |
-| 75-89% | Good — minor issues in one area |
-| 60-74% | Acceptable — noticeable gaps but usable |
-| 45-59% | Poor — significant accuracy or relevance issues |
-| 33-44% | Very poor — response largely fails the query |
+Scores are the judge model's opinion, and small judges are noisy. Use them to compare models or settings on the same prompts, not as an absolute measure.
 
-Note: Scores reflect the scoring model's evaluation, which itself has limitations. Use scores as a relative guide, not an absolute measure.
+| Weighted % | Rough reading |
+|------------|---------------|
+| 90-100% | Judge found it accurate, relevant and organized |
+| 75-89% | Minor issues in one area |
+| 60-74% | Gaps but usable |
+| 42-59% | Accuracy or relevance judged poor |
+| 33-41% | Judged to fail the query |

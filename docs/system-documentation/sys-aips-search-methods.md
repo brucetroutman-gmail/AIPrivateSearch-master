@@ -1,17 +1,19 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 21.48
+**Version**: 22.01
 
 ---
 
 ## Overview
 
-AIPrivateSearch provides 7 search methods split into two categories:
+The server implements 7 search methods (`lib/search/`, run by `SearchOrchestrator`):
 
-| Category | Methods | Page |
-|----------|---------|------|
-| Exact | Line Search, Document Search, Document Index Cards | Exact Search |
-| AI | Smart Search, Hybrid Search, AI Direct, AI Document Chat | AI Search |
+| Category | Methods | Where offered in the UI |
+|----------|---------|-------------------------|
+| Exact (no AI model) | Line Search, Document Search, Document Index | **Exact Search**: Line Search and Document Search. Document Index has no page in the current menu (see below) |
+| AI | Smart Search, Hybrid Search, AI Direct, AI Document Chat | **AI Search** (all four). The **Search** page offers Line, Document, Smart, Hybrid, AI Direct, AI Document Chat one at a time |
+
+Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Search** and **AI Document Chat**. Smart Search returns ranked passages with no generated answer.
 
 ---
 
@@ -21,42 +23,49 @@ AIPrivateSearch provides 7 search methods split into two categories:
 |-----------|-------------|
 | Find a specific phrase or name | Line Search |
 | Find which documents cover a topic | Document Search |
-| Browse documents by subject | Document Index Cards |
-| Find conceptually related content | Smart Search |
-| Grounded answer from both exact and conceptual matches | Hybrid Search |
-| General knowledge / reasoning | AI Direct |
-| Answer a question from your documents | AI Document Chat |
+| Find conceptually related passages | Smart Search |
+| Fact question answered from your documents | Hybrid Search |
+| Analysis, comparison or summary from your documents | AI Document Chat |
+| Check which documents mention a topic, using the model | AI Direct |
+| Ask the model without documents | Search page, source type **Local Model Only** |
 
 ---
 
-## Automatic Method Selection (Auto Mode)
+## Page behaviour
 
-The AI Search page supports an **Auto mode** (default) that selects a search method for you using the Query Intelligence Layer. Instead of choosing a method manually, you enter a query and the system:
+| Page | Modes | Query intelligence |
+|------|-------|--------------------|
+| AI Search | **Auto** (default) and **Advanced** | Auto: yes, via `POST /api/search/analyze-query`. Advanced: no, the selected methods run through `/api/multi-search/*` as typed |
+| Search | One search type at a time. No Auto/Advanced toggle (v21.99) | The server applies it (see below) |
+| Exact Search | Line and Document Search | No |
 
-1. **Classifies the query** into one of three types:
-   - `fact` — looking for specific information or facts
-   - `analysis` — asking for summaries, comparisons, or reasoning over documents
-   - `creative` — asking the model to generate or draft content
-2. **Improves the query** if it is vague (e.g. `clients POA` → `Which clients have power of attorney documents?`). The original and improved versions are shown transparently in **Smart Search Details**.
-3. **Selects the method** based on the detected type:
+### Auto mode (AI Search)
+1. A local model (`gemma2:2b`, fixed in `QueryAnalyzer`) classifies the query as `fact`, `analysis` or `creative` and rates its quality. If that model is not installed, analysis fails and the search shows an error instead of continuing.
+2. A vague query may be improved. The improved text is shown in **🧠 Smart Search Details**.
+3. The method is chosen from the type:
 
    | Detected type | Selected method |
    |---------------|-----------------|
    | fact | Hybrid Search |
    | analysis | AI Document Chat |
    | creative | AI Document Chat |
+   | unknown | Hybrid Search |
 
-4. **Configures parameters** (temperature, topK, context, system prompt) tuned for the detected type.
+4. Only that method runs, once per checked model. Your Collection, Temperature, Context, Tokens and Top K selections are used.
 
-> On the AI Search page, if the intelligence layer recommends a non-AI method (e.g. Line Search) for a very literal query, Auto mode falls back to **Hybrid Search** so results stay within AI methods. Use **Exact Search** for purely literal lookups.
+`selectSearchMethod()` never returns a non-AI method, so Auto never falls back to Line Search.
 
-### Overriding Auto Mode
+### Query intelligence on `POST /api/search`
+The Search page, the collection Benchmark and the test pages all call `POST /api/search`. The route applies the Query Intelligence layer to every request unless the body has `useIntelligence: false`, and no page in the client sets that. For these callers the query may be improved. A supplied `searchType` is respected (`auto` or missing means "choose"), and Temperature, Top K, Context and System prompt are filled only when not supplied. If the layer fails, the request fails with an error; it does not continue with defaults.
 
-Switch the toggle at the top of the AI Search page from **Auto** to **Advanced** to choose and compare methods manually. In Advanced mode the query is still analyzed for metadata, but your method selection is always respected (`autoSelectedMethod: false`).
+### Several models at once (AI Search)
+Checked models run **one after another**, never in parallel, so two large models are not resident at the same time. Methods selected in Advanced mode run together for one model. Each model gets its own result section.
 
-### Test Mode
+### Elapsed time
+Results of the AI-backed methods (AI Document Chat, Hybrid Search, AI Direct, Smart Search) show `⏱ Elapsed time: N.Ns` under the results. The value is the browser-measured time for that call.
 
-Automated tests that send a `testCode` **use the intelligence layer** for their prompts — the query is analyzed and may be improved before searching. A test's explicitly chosen method and parameters are still respected; only unspecified values are auto-filled. To run a test with the layer disabled, send `useIntelligence: false`. See the API reference for details.
+### Errors
+A single method that fails returns an error (HTTP 500, `{ error }`), and the page shows `Search failed: <message>`. It is no longer reported as "No results". When several methods run in one `/api/multi-search/multi-method` call, a failing method is returned as `{ error, results: [] }` while the others still return.
 
 ---
 
@@ -64,196 +73,112 @@ Automated tests that send a `testCode` **use the intelligence layer** for their 
 
 ### 1. Line Search
 
-Scans documents line by line for exact text matches.
+Scans the collection's `.md` and `.json` files line by line.
 
-**How it works:**
-- Reads each document file line by line
-- Matches query terms using AND logic (all terms must appear)
-- Wildcards always on: `invest*` matches invest, investing, investment
-- Deduplicates adjacent matches within 4 lines
-- Scores by: full word vs substring, term coverage, line density, position in file
-- Max 50 results
+- Terms are matched by substring; wildcards are always on (`invest` matches investing, investment).
+- Multiple terms are ANDed; Boolean `AND`, `OR`, `NOT` are recognised.
+- Adjacent matches within 4 lines are merged into one result.
+- Scored by whole word vs substring, term coverage, line density and position in the file.
+- Default maximum 50 results.
 
-**Best for:** specific phrases, names, dates, codes, IDs
-
-**Returns:** matching lines with line numbers, document links, highlighted terms
-
-**Speed:** very fast (file I/O only)
-
-**Example queries:**
-- `George Washington` — finds lines containing both words
-- `constitu*` — finds constitution, constitutional, constitutionally
-- `article section` — finds lines with both words
-
----
+**Best for:** phrases, names, dates, codes, IDs. **Returns:** matching lines with line numbers, document links and highlighted terms. **Speed:** very fast (file reads only). **Setup:** none beyond converted files.
 
 ### 2. Document Search
 
-Full-document ranking with relevance scoring and stemming.
+Ranks whole documents with a Lunr full-text index (title field boosted) plus substring matching for wildcard terms.
 
-**How it works:**
-- Indexes all documents in the collection
-- Scores documents by term frequency and relevance
-- Returns ranked document list with excerpts
-- Supports fuzzy matching
+**Best for:** finding which documents cover a topic. **Returns:** ranked documents with excerpts. **Speed:** fast. **Setup:** none beyond converted files.
 
-**Best for:** topic-based searches, finding which documents are most relevant to a subject
+### 3. Document Index (index cards)
 
-**Returns:** ranked documents with relevance scores and excerpts
+Searches AI-generated index cards stored in the collection's `index-cards.db`. A SQL query matches the query terms against title, keywords, topics, entities, summary and content, with weights (title 3, keywords/key phrases/topics 2, summary 1, content 0.5).
 
-**Speed:** fast
+**Requires:** index cards, created by the server with the `document-index` model from `models-list.json`.
 
-**Example queries:**
-- `taxation without representation`
-- `executive branch powers`
-- `freedom of speech`
-
----
-
-### 3. Document Index Cards
-
-Searches AI-generated summaries and metadata for each document.
-
-**How it works:**
-- Each document has an index card: title, summary, key topics, keywords
-- Index cards created by AI during indexing process
-- Search matches against the index card content
-- Much faster than full-text search for topic discovery
-
-**Requires:** collection must be indexed (Collections → Create Doc Indexes)
-
-**Best for:** finding documents by topic when you don't know exact wording, browsing a collection
-
-**Returns:** matching document cards with summaries
-
-**Speed:** very fast (searches metadata, not full documents)
-
-**Example queries:**
-- `military defense`
-- `voting rights`
-- `trade commerce`
+**Availability:** the current collection editor and the Exact Search and AI Search pages have no control for creating or searching index cards. The method is reachable through the API (`/api/multi-search/document-index*`), `multi-mode-search.html` (not in the menu) and the test pages. Treat it as not user-facing in v22.00.
 
 ---
 
 ## AI Methods
 
-All AI methods require an Ollama model to be selected. Processing time varies by model size.
+All AI methods call Ollama on `localhost:11434`. Context size is clamped to the model's native maximum.
 
 ### 4. Smart Search
 
-Semantic similarity search using vector embeddings.
+Semantic similarity over embedded chunks.
 
-**How it works:**
-- Documents pre-processed into vector embeddings stored in LanceDB
-- Query converted to embedding at search time
-- Cosine similarity used to find closest matching chunks
-- Returns most semantically similar document chunks
+- The query is embedded and compared by cosine similarity with every chunk of the collection (chunks and vectors are in the collection's `embeddings.db`, an SQLite file read with sql.js).
+- Returns the top chunks (5 from the AI Search page), each with a match percentage, a short excerpt and a document link.
+- No generated answer.
 
-**Requires:** collection must be embedded (Collections → Embed Source MDs)
+**Requires:** the collection processed (**Process Source Files**). Otherwise it returns a setup message. **Speed:** medium.
 
-**Best for:** conceptual searches, finding related content even with different wording
+### 5. Hybrid Search (RAG)
 
-**Returns:** document chunks ranked by semantic similarity
+Retrieves chunks two ways, merges them, and has the model write an answer.
 
-**Speed:** medium (embedding lookup + similarity calculation)
+1. Keyword score: TF-IDF over the collection's embedded chunks, plus +0.5 for an exact phrase match and +0.2 per query word present. Normalised to 0-1.
+2. Semantic score: cosine similarity over all chunks (0-1).
+3. Combined score = 0.3 × keyword + 0.7 × semantic. Chunks are merged by file and chunk index and re-ranked.
+4. The top `topK` reranked chunks go into a prompt, and the selected model writes an answer that cites source numbers.
+5. Source links are appended to the answer. The saved result includes the chunks and the full prompt.
 
-**Example queries:**
-- `how did early Americans govern themselves` — finds relevant content even without those exact words
-- `rights of citizens` — finds content about civil liberties, freedoms, protections
+If no model is passed (API use), it returns ranked excerpts with a score breakdown instead of an answer.
 
----
-
-### 5. Hybrid Search
-
-Combines keyword matching and semantic similarity, then generates an AI answer from the reranked results (RAG).
-
-**How it works:**
-- Runs both keyword (BM25-style) and semantic (embedding) search
-- Merges and reranks results using weighted scoring
-- Packages the top reranked documents into a prompt and sends them to the Ollama model
-- Model generates an answer grounded in the reranked documents
-
-**Requires:** collection must be embedded; an Ollama model must be selected
-
-**Best for:** fact-finding questions where you want both exact term matching and conceptual relevance feeding a grounded answer
-
-**Returns:** AI-generated answer with source document references (and the full prompt is captured for test records)
-
-**Speed:** slow (hybrid retrieval + AI inference)
-
----
+**Requires:** processed collection and a model. **Speed:** slow (retrieval + generation). **Scored on:** the model's answer only, not the appended source links.
 
 ### 6. AI Direct
 
-Direct AI model response with no document context.
+Asks the model, for each document in the collection, whether that document is about the query.
 
-**How it works:**
-- Query sent directly to Ollama model
-- Model responds from its training knowledge only
-- No document retrieval
+- Reads every `.md` and `.json` file in the collection (or all collections if none is chosen), and sends the **first 800 characters** of each with the prompt "Does this text contain information about <query>?".
+- A document counts as a match when any query word literally appears in its text. If it matches but the model's reply contains "no" or is very short, the reply is replaced with "This document contains: <words>".
+- Matches are listed first, then non-matches marked `(No Match)`. A failed call for one document is shown as `(Error)` for that document.
+- Runs the per-document calls in parallel.
 
-**Best for:** general knowledge questions, reasoning tasks, creative queries, questions not tied to your documents
+It does not use embeddings, and it does not read past the first 800 characters. This is a document-by-document check, not an answer to the question.
 
-**Returns:** AI-generated response with token and timing metrics
+On the Search page with source type **Local Model Only** (no collection), the query goes straight to the model and the model's answer is returned.
 
-**Speed:** slow (AI inference, 5-30s depending on model)
+**Requires:** a model. **Speed:** slow for large collections (one model call per document).
 
-**Model recommendations:**
-- Fast answers: `qwen2:0.5b`, `qwen2.5:3b`
-- Better quality: `llama3.2:3b`, `mistral:7b`, `gemma2:9b`
+### 7. AI Document Chat (RAG)
 
----
+Answers the question from the most relevant chunks.
 
-### 7. AI Document Chat
+1. The query type (fact, analysis, creative, general), detected by a separate TF-IDF and keyword classifier (`queryTypeDetector.mjs`), adjusts topK, temperature, context and token limit.
+2. All chunks are ranked by similarity; those with similarity below 0.1 are dropped.
+3. A keyword filter keeps chunks containing query keywords. In a multi-document collection the keywords are expanded with frequent terms from the top document (pseudo-relevance feedback). In a single-document collection only chunks within 20% of the top similarity are kept.
+4. Diversity: at most 3 chunks per document for fact and general queries; no per-document cap for analysis and creative queries.
+5. The limit is `topK`. For queries such as "list", "find", "which", "all", it is raised to what fits in the context.
+6. The chunks go into a prompt, and the model writes an answer citing source numbers. Source links are appended, and a note is added when more matching chunks existed than were sent.
 
-AI response using relevant document chunks as context (RAG — Retrieval Augmented Generation).
-
-**How it works:**
-1. Query converted to embedding
-2. Most relevant document chunks retrieved from LanceDB
-3. Chunks provided as context to Ollama model
-4. Model generates response grounded in your documents
-
-**Requires:** collection must be embedded
-
-**Best for:** complex questions that need to be answered from your specific documents, synthesis across multiple documents
-
-**Returns:** AI response with source document references
-
-**Speed:** slowest (embedding lookup + AI inference)
-
-**Example queries:**
-- `What were the main arguments for a strong federal government?`
-- `How did the Articles of Confederation differ from the Constitution?`
-- `What rights were guaranteed to citizens?`
+**Requires:** processed collection and a model. **Speed:** slowest. **Scored on:** the model's answer only.
 
 ---
 
 ## Performance Comparison
 
-| Method | Speed | Requires Setup | Uses AI Model | Best Result Type |
-|--------|-------|---------------|---------------|-----------------|
-| Line Search | ⚡⚡⚡ | None | No | Exact lines |
-| Document Search | ⚡⚡⚡ | None | No | Ranked docs |
-| Document Index Cards | ⚡⚡⚡ | Index | No | Doc summaries |
-| Smart Search | ⚡⚡ | Embed | No | Similar chunks |
-| Hybrid Search | ⚡ | Embed | Yes | Grounded AI response |
-| AI Direct | ⚡ | None | Yes | AI response |
-| AI Document Chat | ⚡ | Embed | Yes | Grounded AI response |
-
----
+| Method | Speed | Setup | Uses AI model | Result |
+|--------|-------|-------|---------------|--------|
+| Line Search | Very fast | None | No | Matching lines |
+| Document Search | Fast | None | No | Ranked documents |
+| Document Index | Very fast | Index cards | No | Index cards |
+| Smart Search | Medium | Process | Embedding model only | Similar chunks |
+| Hybrid Search | Slow | Process | Yes | Generated answer + sources |
+| AI Direct | Slow | None | Yes | Per-document yes/no style replies |
+| AI Document Chat | Slowest | Process | Yes | Generated answer + sources |
 
 ## Collection Setup Requirements
 
-| Method | Needs Index | Needs Embed |
-|--------|-------------|-------------|
+| Method | Needs Process Source Files (embeddings) | Needs index cards |
+|--------|----------------------------------------|-------------------|
 | Line Search | No | No |
 | Document Search | No | No |
-| Document Index Cards | Yes | No |
-| Smart Search | No | Yes |
-| Hybrid Search | No | Yes |
+| Document Index | No | Yes |
+| Smart Search | Yes | No |
+| Hybrid Search | Yes | No |
 | AI Direct | No | No |
-| AI Document Chat | No | Yes |
+| AI Document Chat | Yes | No |
 
-**Index** = Collections → Create Doc Indexes (fast, AI-generated summaries)
-**Embed** = Collections → Embed Source MDs (slower, generates vector embeddings)
+Line Search, Document Search and AI Direct read the converted `.md` (and `.json`) files, so the files must be converted. **Process Source Files** does conversion, embedding and search settings in one step (see `sys-aips-collections.md`).

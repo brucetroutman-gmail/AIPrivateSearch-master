@@ -1,7 +1,7 @@
 # AIPS Project Executive Summary
 
 **Project**: AIPrivateSearch (AIPS)
-**Repos**: aiprivatesearch v20.22 | aiprivatesearchcustmgr v2.06 | aiprivatesearchweb v1.60
+**Repos**: aiprivatesearch v22.00 | aiprivatesearchcustmgr v2.06 | aiprivatesearchweb v1.60
 **License**: CC BY-NC-ND | **Website**: AIPrivateSearch.com
 
 ---
@@ -16,7 +16,7 @@ Most professionals know they shouldn't be uploading patient records or client fi
 
 ## The Solution
 
-AIPrivateSearch gives you AI-powered document search that runs entirely on your own computer. Your files never leave your machine. Not to us, not to anyone.
+AIPrivateSearch gives you AI-powered document search that runs entirely on your own computer. Your documents never leave your machine. Not to us, not to anyone.
 
 The AI runs locally using open-source models. There's no cloud upload, no per-query fees, and no privacy trade-offs. You get the same intelligence as cloud AI tools — with zero data exposure.
 
@@ -40,11 +40,11 @@ The AI runs locally using open-source models. There's no cloud upload, no per-qu
 - Exact methods: find specific phrases, rank documents by topic, search AI-generated index cards
 - AI methods: semantic search, hybrid search, direct AI answers, AI document chat
 
-All AI processing runs locally via Ollama. No internet required once installed.
+All AI processing runs locally via Ollama. Internet is needed for installation, model downloads and licence validation.
 
 **AI Scoring** evaluates response quality automatically — Accuracy, Relevance, and Organization — using a second local model. No external scoring service.
 
-**Document Collections** let users organize their files, generate vector embeddings for semantic search, and create AI-generated index cards per document.
+**Document Collections** let users organize their files, generate vector embeddings for semantic search (stored locally), and create AI-generated index cards per document. A per-collection Benchmark records the best context size, topK, temperature and token limit and uses them as that collection's search defaults. A model- and computer-aware recommender suggests which local models to use.
 
 ---
 
@@ -92,7 +92,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 
 - **Your files never leave your computer** — the only AI search tool that can make this claim
 - **No per-query cost** — local models mean no API fees, ever
-- **Works offline** — no internet required after setup
+- **Works offline for search** — documents and AI processing stay on the computer; internet is needed only for install, model downloads and licence validation
 - **Model agnostic** — works with any Ollama-compatible model
 - **7 search methods** — exact and AI methods in one platform
 - **60-day free trial** — low barrier to try, high confidence to buy
@@ -103,7 +103,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 
 | App | Version | Status |
 |-----|---------|--------|
-| aiprivatesearch | v20.22 | Production — all 7 search methods working |
+| aiprivatesearch | v22.00 | Production — all 7 search methods working; security hardening items open (see `sys-aips-todo.md`) |
 | aiprivatesearchcustmgr | v2.06 | Production — Stripe sandbox tested, go-live checklist pending |
 | aiprivatesearchweb | v1.60 | Production — marketing site live |
 
@@ -112,9 +112,11 @@ All tiers include a **60-day free trial** — users can search their own documen
 ## Near-Term Roadmap
 
 - custmgr go-live: Stripe production keys, live customer onboarding
-- RAG upgrade: Level 2 → Level 4 (better semantic accuracy)
+- custmgr: enforce the per-customer device limit at device registration
+- Security hardening: remove development-mode bypasses, add session/CSRF checks to remaining API routes
+- Installer: release the launcher wait-for-servers change and rebuild the DMG
+- Benchmark quality: real prompt token counts, separate scorer model
 - HIPAA compliance hardening (encryption at rest, audit logs)
-- Mobile-responsive design
 
 ---
 
@@ -125,7 +127,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 | Frontend | Vanilla JS, HTML, CSS (no framework) |
 | Backend | Node.js / Express (ES modules) |
 | AI Models | Ollama (local, on-device) |
-| Vector Search | LanceDB |
+| Vector Search | SQLite (`embeddings.db` per collection) |
 | Payments | Stripe |
-| Database | MySQL |
+| Database | MySQL (optional; test-harness pages only) |
 | Platform | macOS (tested on macOS 14+) |

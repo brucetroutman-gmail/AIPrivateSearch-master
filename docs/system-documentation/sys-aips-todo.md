@@ -1,16 +1,55 @@
 # AIPrivateSearch ToDo
 
-**Version**: 20.50 | Active task tracking
+**Version**: 22.01 | Active task tracking
 
 ---
 
 touch ups:
 1. Pccode tooltips are not working
 2. if 3 results in anaswers are shown then another run has 2 result, 3 cards are still showing.
-3. 
 
+---
 
+## OPEN ITEMS (v22.00)
 
+### O-001 — Development-Mode Bypass
+`NODE_ENV=development` (the installer default) makes API-key `requireAuth` and CSRF checks pass.
+- [ ] Gather CSRF log data
+- [ ] Remove dev bypasses in `csrf.mjs`
+- [ ] Replace API-key `requireAuth` with session auth
+- [ ] Make `validateOrigin` read ports from `app.json`
+
+### O-002 — Routes Without CSRF/Session Checks
+- [ ] Add CSRF/session checks to `/api/documents`, `/api/config`, `/api/multi-search`
+- [ ] Require authentication on `POST /api/config/subscription-tier` (currently unauthenticated)
+
+### O-003 — Transfer to Test Results Visible to Tester Account
+It deletes rows from `searches` after copying.
+- [ ] Hide it from the tester account or stop it deleting source rows
+
+### O-004 — Classic Search / AI Search Cleanup
+- [ ] Remove hardcoded parameter fallbacks in classic `search.js`
+- [ ] Decide whether to remove the Auto/Advanced toggle on `ai-search` (removed from the classic Search page in v21.99)
+
+### O-005 — Benchmark Measurement
+- [ ] Capture real `prompt_eval_count` (deferred)
+- [ ] Add a cross-scorer (scorer `gemma4` currently scores its own answers)
+
+### O-006 — Installer (aiprivatesearchweb)
+- [ ] Commit and release the launcher wait-for-servers change in `installer/build-start-app.sh`
+- [ ] Rebuild the DMG
+
+### O-007 — custmgr Device Limit
+- [ ] Enforce the per-customer device limit in `register-device`
+- [ ] Stop tester machines counting as devices on bonnie's licence
+
+### O-008 — Stale Historical Docs
+- [ ] Review `docs/system-documentation` for stale docs (e.g. `aips-test-query-intell-mac-mini-remote.md` describes v21.40 "DB required") and archive them
+
+### O-009 — ESLint Warnings
+- [ ] Clear the 2 harmless warnings in `security/eslint.security.config.mjs`
+
+---
 
 ## IMMEDIATE PRIORITY
 
@@ -265,6 +304,20 @@ For structured record collections (Medical, HR, Law), build a simple entity inde
 ---
 
 ## RECENTLY COMPLETED
+
+### v21.91 – v22.00
+- v22.00: tester access decided at login from the tester email; no `TESTER_*` settings
+- v21.99: Search page drops Auto/Advanced toggle
+- v21.98: `apiConfig.js` loaded on 12 pages that lacked it; `localhost:3001` fallbacks removed
+- v21.97: header/footer load first with retry; v21.96: home page never redirects
+- v21.93 – v21.95: tester login and `/api/database/*` require a valid device licence
+- v21.91 – v21.92: shared tester account; `tools/testdb.sh`
+
+### v21.84 – v21.90
+- Loopback-only listeners, scrypt password hashing, no default admin, debug endpoints removed, System Logs tab, silent fallbacks replaced with hard errors
+
+### v21.60 – v21.83
+- Model/PC-aware recommender, per-collection Benchmark, Bulk Operations, AI Search Models checkbox list, remote DB optional (see `sys-aips-changelog.md`)
 
 ### v20.50
 - Fixed `collection.json` name field mismatch for all 10 Sample_ collections

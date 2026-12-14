@@ -219,12 +219,14 @@
     async function bulkProcessCollection(collection) {
       bulkLog(`\n── Processing: ${collection} ──`, 'processing');
       // Get all source files for this collection
-      const filesResp = await fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/files`);
-      if (!filesResp.ok) { bulkLog(`Failed to list files for ${collection}`, 'error'); return false; }
-      const filesData = await filesResp.json();
-      const sourceFiles = (filesData.files || []).filter(f =>
-        !f.endsWith('.md') && !f.startsWith('DOCIDX_') && f !== 'embeddings.db' && f !== 'index-cards.db'
-      );
+      const filesResp = await fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/files`);
+      const filesData = await filesResp.json().catch(() => ({}));
+      if (!filesResp.ok) { bulkLog(`Failed to list files for ${collection}: ${filesData.error || 'HTTP ' + filesResp.status}`, 'error'); return false; }
+      // The endpoint returns manifest entries ({ name, sourceExt, convertedFile, ... }), the same
+      // list the collection editor shows. Source file = name.sourceExt; converted file = name.md.
+      const docs = (filesData.files || []).filter(d => d && d.name && d.sourceExt);
+      const sourceFiles = docs.map(d => `${d.name}.${d.sourceExt}`);
+      const mdFiles = docs.map(d => d.convertedFile || `${d.name}.md`);
       if (sourceFiles.length === 0) { bulkLog(`No source files in ${collection} — skipping`, 'info'); return true; }
       bulkLog(`${sourceFiles.length} source file(s) to convert`, 'info');
 
@@ -238,12 +240,11 @@
       bulkLog(`Converted ${convertResult.converted} file(s)`, 'success');
 
       // Clear embeddings
-      await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/embeddings`, { method: 'DELETE' });
+      await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/embeddings`, { method: 'DELETE' });
 
       // Embed each converted file
-      const mdFiles = sourceFiles.map(f => f.replace(/\.[^.]+$/, '.md'));
       for (const mdFile of mdFiles) {
-        const embedResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/index/${mdFile}`, {
+        const embedResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/index/${encodeURIComponent(mdFile)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
         });
         const embedResult = await embedResp.json();
@@ -255,7 +256,7 @@
       }
 
       // Calculate search settings
-      const settingsResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${collection}/search-settings`, {
+      const settingsResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/search-settings`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }
       });
       const settingsData = await settingsResp.json();
@@ -304,6 +305,20 @@
           temperature = s.temperature ?? temperature;
         }
       } catch { /* use defaults */ }
+      // Same precedence as the collection editor: settings stored by an earlier benchmark win.
+      try {
+        const rResp = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
+        if (rResp.ok) {
+          const rData = await rResp.json();
+          const b = rData.source === 'collection' ? rData.searchSettings : null;
+          if (b) {
+            contextSize = b.contextSize ?? contextSize;
+            topK = b.topK ?? topK;
+            tokenLimit = b.tokenLimit ?? tokenLimit;
+            temperature = b.temperature ?? temperature;
+          }
+        }
+      } catch { /* best effort */ }
 
       const { search } = await import('./services/api.js');
       const { recordLocalRun } = await import('./shared/common.js');

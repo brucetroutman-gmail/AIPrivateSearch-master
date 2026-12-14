@@ -1,12 +1,12 @@
 # AIPrivateSearch Executive Summary
 
-**Version**: 20.22 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
+**Version**: 22.01 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
 
 ---
 
 ## What It Is
 
-AIPrivateSearch is a local-first AI document search platform. It enables professionals and individuals to search, analyze, and interact with their private documents using AI models that run entirely on their own machine — no data ever leaves the device.
+AIPrivateSearch is a local-first AI document search platform. It enables professionals and individuals to search, analyze, and interact with their private documents using AI models that run entirely on their own machine — no document data leaves the device.
 
 ---
 
@@ -21,6 +21,8 @@ Most AI search tools send your documents to cloud servers for processing. For me
 **7 Search Methods**
 - Exact methods: Line Search, Document Search, Document Index Cards
 - AI methods: Smart Search, Hybrid Search, AI Direct, AI Document Chat
+- Focused pages: Exact Search (non-AI methods) and AI Search (AI methods, with a Models checkbox list; recommended models are pre-checked and starred, and checked models run one after another)
+- Query Intelligence: AI Search can analyze a query, improve vague ones, and pick the search method and parameters
 
 **AI Scoring**
 - Automated response quality evaluation on a 1-3 scale
@@ -29,18 +31,27 @@ Most AI search tools send your documents to cloud servers for processing. For me
 
 **Document Collections**
 - Organize documents into named collections
-- Support for markdown, text, and PDF
-- Vector embeddings for semantic search (LanceDB)
-- AI-generated index cards per document
+- Support for markdown, text, PDF (extracted in pure JavaScript, no system binary), and other formats
+- Vector embeddings for semantic search, stored locally in a per-collection SQLite file
+- Hybrid Search combines semantic and keyword retrieval at chunk level
+- Per-collection Benchmark records the best context size, topK, temperature and token limit, which become that collection's search defaults
+- Bulk Operations: Process All, Benchmark All, or both, run one after another
 
 **Model Flexibility**
-- Works with any Ollama model: qwen2, llama3.2, mistral, gemma2, phi3, and more
+- Works with any Ollama model
 - Choose different models for search vs scoring
+- A model- and computer-aware recommender suggests models from local benchmark history
+
+**Licensing and Access**
+- Device licence activation, which asks for the admin password
+- No built-in default admin account; passwords are stored with salted scrypt hashing
+- Backend and frontend listen on `127.0.0.1` only
+- Admin-only System Logs tab (read-only, secrets redacted)
 
 **Multi-Application Suite**
 - `aiprivatesearch` — main search app
 - `aiprivatesearchcustmgr` — customer and license management
-- `aiprivatesearchweb` — marketing website
+- `aiprivatesearchweb` — marketing website and installer (`aiprivatesearch.app`)
 
 ---
 
@@ -71,10 +82,10 @@ Most AI search tools send your documents to cloud servers for processing. For me
 | Layer | Technology |
 |-------|-----------|
 | Frontend | Vanilla JS, HTML, CSS (no framework) |
-| Backend | Node.js / Express |
+| Backend | Node.js 22+ / Express (ES modules) |
 | AI Models | Ollama (local) |
-| Vector Search | LanceDB |
-| Database | MySQL (required, for test results) |
+| Vector Search | SQLite (`embeddings.db` per collection) |
+| Database | MySQL — optional; used only by the test-harness pages (Test menu) and available only to the tester account |
 | Platform | macOS (tested on macOS 12+) |
 
 ---
@@ -90,34 +101,36 @@ Most AI search tools send your documents to cloud servers for processing. For me
 
 ---
 
-## Current Status (v20.22)
+## Current Status (v22.00)
 
-✅ All 7 search methods implemented and tested
+✅ All 7 search methods implemented
 ✅ Scoring system with weighted percentage output
-✅ Document collections with indexing and embedding
-✅ Role-based access control (tier + role)
-✅ Session authentication
-✅ MySQL result storage
-✅ Focused search pages (Exact Search, AI Search)
-✅ Remote Mac deployment via `aiprivatesearch.app` Start App
+✅ Document collections with processing, embedding and per-collection benchmark
+✅ Model/PC-aware recommender
+✅ Role-based access control (tier + role), session authentication
+✅ Hardened local install: loopback-only listeners, scrypt password hashing, no default admin
+✅ Database optional (app runs fully without it)
+✅ Remote Mac deployment via `aiprivatesearch.app`
+
+Known open items (see `sys-aips-todo.md`): development-mode security bypasses (`NODE_ENV=development` is the installer default), some API routes without CSRF/session checks, and a licence device-limit gap in the customer manager.
 
 ---
 
 ## Near-Term Roadmap
 
-- RAG upgrade: Level 2 → Level 4 (hybrid search + cross-encoder reranking)
-- User prompts by source type and collection
-- Mobile-responsive design improvements
-- Admin analytics dashboard
+- Security hardening: remove development-mode bypasses, add session and CSRF checks to remaining API routes
+- Benchmark quality: real prompt token counts, a scorer model separate from the answering model
+- Installer: release the launcher wait-for-servers change and rebuild the DMG
+- Documentation clean-up: archive stale historical docs
 
 ---
 
 ## Multi-App Architecture
 
 ```
-aiprivatesearchweb          → Public marketing site
+aiprivatesearchweb          → Public marketing site and installer
 aiprivatesearch             → Core search application (this repo)
 aiprivatesearchcustmgr      → Customer registration, licensing, payments
 ```
 
-Config flows: `aiprivatesearchcustmgr` manages licenses → `aiprivatesearch` validates them locally.
+Config flows: `aiprivatesearchcustmgr` manages licenses → `aiprivatesearch` validates them against the customer manager.

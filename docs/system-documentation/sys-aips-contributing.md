@@ -1,6 +1,6 @@
 # AIPrivateSearch Contributing Guide
 
-**Version**: 20.22
+**Version**: 22.01
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Prerequisites
 - macOS 12+
-- Node.js (installed via **aiprivatesearch.app** → Install/Update, or manually)
+- Node.js 22 or later (installed via **aiprivatesearch.app** → Install/Update, or manually)
 - Ollama at `/Users/Shared/AIPrivateSearch/ollama`
 - Git with SSH or HTTPS access to GitHub
 
@@ -16,7 +16,7 @@
 ```bash
 cd /Users/Shared/repos/AIPrivateSearch/repo/aiprivatesearch
 npm install
-./setup-hooks.sh    # install pre-commit ESLint hooks
+./setup-hooks.sh    # install pre-commit ESLint + security hooks
 npm start
 ```
 
@@ -36,23 +36,32 @@ All changes go through a feature/fix branch and are merged to `main` via commit.
 
 ## Release Process
 
-Use the `release` command in Amazon Q chat:
+Use the `release` command in chat:
 
 ```
-release        # minor bump: 20.21 → 20.22
-release 21     # major bump: → 21.00
+release        # minor bump: 22.00 → 22.01
+release 23     # major bump: → 23.00
 ```
 
-This bumps version in `README.md`, both `package.json` files, and `footer.html`, then syncs sources, data, and config from parent → repo.
+The release updates the version in four places:
+1. `README.md` (the `**Version**:` line)
+2. root `package.json`
+3. `server/s01_server-first-app/package.json`
+4. `client/c01_client-first-app/shared/footer.html` (the `app-version` span)
 
-Then commit manually:
+It then syncs from the installed app into the repo with rsync:
+- `/Users/Shared/AIPrivateSearch/sources/` → `sources/`
+- `/Users/Shared/AIPrivateSearch/data/` → `data/`
+- `/Users/Shared/AIPrivateSearch/config/` → `client/c01_client-first-app/config/`
+
+Then commit and push manually (the commit runs the pre-commit checks described below):
 ```bash
 git add -A
-git commit -m "v20.22: description of changes"
-git push
+git commit -m "v22.01: description of changes"
+git push origin HEAD:main
 ```
 
-See `sys-aips-deployment.md` for full release details.
+Add an entry to `sys-aips-changelog.md` with each release. See `sys-aips-deployment.md` for full release details.
 
 ---
 
@@ -126,20 +135,21 @@ res.status(500).json({ error: 'Internal server error' });
 
 ## Pre-commit Hooks
 
-ESLint security checks run automatically before every commit.
+`./setup-hooks.sh` installs `.git/hooks/pre-commit`. On every commit it runs:
+
+1. **ESLint** (`security/lint.sh`) on `client/` and `server/` with `security/eslint.security.config.mjs`
+2. **Banned patterns** (`security/security-check.sh`), searched in `client/c01_client-first-app/*.js|*.mjs`: `innerHTML.*=`, `document.write`, `eval(`, `new Function`, `.html(`
+3. **ESLint security scan** of the client files, with `no-eval`, `no-implied-eval` and `no-new-func` as errors
+4. **Secrets check**: flags any `.js`/`.mjs` line (outside `node_modules`) matching `password.*=.*['"]`, `api_key.*=.*['"]`, `secret.*=.*['"]`, or a quoted string containing `secret`. This also flags harmless lines such as a variable named `password` assigned a string literal; rename the variable or reword the line rather than bypassing the check.
 
 ```bash
-# Install (run once per clone)
-./setup-hooks.sh
-
 # Run manually
-cd security && bash security-check.sh
-
-# Run security lint only
-npm run lint:security
+npm run lint                   # ESLint with the security config
+npm run lint:security          # same config
+bash security/security-check.sh
 ```
 
-If the hook blocks your commit, fix the ESLint errors before committing. Do not bypass hooks with `--no-verify`.
+If the hook blocks your commit, fix the reported problems before committing. Do not bypass hooks with `--no-verify`. `security/eslint.security.config.mjs` currently emits 2 harmless warnings (tracked in `sys-aips-todo.md`).
 
 ---
 
@@ -167,9 +177,10 @@ If the hook blocks your commit, fix the ESLint errors before committing. Do not 
 
 1. Copy `_template-page.html` if one exists, or copy the closest existing page
 2. Include `shared/header.html` and `shared/footer.html` via `#header-placeholder` and `#footer-placeholder`
-3. Load `shared/common.js` — this handles auth, header/footer injection, tier access
-4. Add menu entry to `shared/header.html` and `index.html` (both have hardcoded nav)
-5. Add CSS class to `tier-access.json` `cssShow` arrays for appropriate user types (both repo and parent config)
+3. Load `shared/utils/apiConfig.js` **first**, before any other script. It sets `window.API_BASE_URL`; a page without it has no backend URL and its API calls and dropdowns fail (v21.98 fixed 12 pages that lacked it). Do not add `localhost:<port>` fallbacks
+4. Load `shared/common.js` — this handles auth, header/footer injection, tier access
+5. Add menu entry to `shared/header.html` and `index.html` (both have hardcoded nav)
+6. Add CSS class to `tier-access.json` `cssShow` arrays for appropriate user types (both repo and parent config)
 
 ---
 
@@ -179,8 +190,8 @@ If the hook blocks your commit, fix the ESLint errors before committing. Do not 
 vX.XX: Short description of what changed
 
 # Examples:
-v20.22: Fixed menu display on home page, unified footer across all pages
-v20.21: Reverted nav to inline style approach, updated exact/ai search links
+v22.00: Tester access decided at login from the tester email
+v21.99: Search page drops Auto/Advanced toggle
 ```
 
 For non-release commits during development:
@@ -201,7 +212,8 @@ Before committing:
 - [ ] Error handling implemented — no stack traces to client
 - [ ] Path validation on any file operations
 - [ ] No hardcoded secrets, ports, or URLs (use config/env)
-- [ ] ESLint passes with no errors
+- [ ] `npm run lint` passes with no errors
+- [ ] Every new page loads `shared/utils/apiConfig.js` first
 - [ ] Tested locally on both search pages
 - [ ] Version bumped if this is a release
 

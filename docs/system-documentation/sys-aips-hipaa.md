@@ -1,145 +1,125 @@
-# AIPrivateSearch HIPAA & PII Compliance
+# AIPrivateSearch HIPAA & PII Posture
 
-**Version**: 20.22
+**Version**: 22.01
 
 ---
 
 ## Important Disclaimer
 
-> AIPrivateSearch is **not currently certified as HIPAA-compliant**. This document describes the current compliance posture, what is and isn't covered, and what would be required to achieve full HIPAA compliance. Do not represent the product as "HIPAA-compliant" without completing the steps in this document.
+> AIPrivateSearch is **not certified or assessed as HIPAA-compliant**, and nothing in this document is legal or compliance advice. It lists technical facts about how the software handles data, and gaps that a covered entity or business associate would need to address with its own risk analysis. Do not describe the product as "HIPAA-compliant".
 
 ---
 
 ## What HIPAA Requires
 
-HIPAA applies when your app processes **Protected Health Information (PHI)** for a **Covered Entity** (doctor, hospital, insurer) or their **Business Associate**.
-
-Being local-only does not automatically mean HIPAA-compliant. HIPAA requires:
+HIPAA applies when an organisation handles **Protected Health Information (PHI)** as a **Covered Entity** (provider, health plan, clearinghouse) or **Business Associate**. Using software that runs locally does not by itself make a deployment compliant. The Security Rule expects, among other things:
 
 | Requirement | Description |
 |-------------|-------------|
-| Encryption at rest | PHI stored on disk must be encrypted (AES-256 or equivalent) |
-| Encryption in transit | Any network communication must use TLS |
-| Access controls | Role-based access, session timeouts, auto-lock |
-| Audit logs | Track who viewed/edited PHI and when |
-| Risk analysis | Annual security risk assessment |
-| Business Associate Agreement (BAA) | Required if you are a vendor to a Covered Entity |
-| Breach notification | Process for notifying affected parties if PHI is exposed |
+| Access controls | Unique user IDs, authentication, automatic logoff |
+| Audit controls | Record and review activity in systems that hold PHI |
+| Integrity and transmission security | Protect PHI from improper change; protect it in transit |
+| Encryption (addressable) | Encrypt PHI at rest and in transit, or document an alternative |
+| Risk analysis | Documented, periodic security risk analysis |
+| Business Associate Agreement (BAA) | Required between a Covered Entity and a vendor that handles PHI for it |
+| Breach notification | Documented process for notifying affected parties |
 
 ---
 
-## Current Compliance Posture
+## Technical facts (v22.00)
 
-### What AIPrivateSearch does well
+### Data handling
+- **Local processing.** Document conversion, embedding, retrieval, AI answers and scoring run on the user's machine through Ollama (`http://localhost:11434`) and local embedding models. The embedding service is configured not to download remote models (`allowRemoteModels = false`).
+- **Loopback binding.** The backend and frontend listen on `127.0.0.1` only (v21.88). Other hosts on the network cannot connect to them.
+- **No document or query content is sent to custmgr or any AI service** by the application code I reviewed.
+- Model weights are downloaded from the Ollama registry by `ollama pull` (`start.sh`, Models page). That transfer carries model names, not user content.
 
-✅ **Local processing** — all AI inference runs on-device via Ollama, no document content sent to external services
-✅ **No cloud AI** — Ollama models run entirely offline
-✅ **Role-based access** — tier + role system controls feature access
-✅ **Session authentication** — email-based sessions with server-side validation
-✅ **Rate limiting** — prevents brute force on API endpoints
-✅ **Input validation** — path traversal prevention, query sanitization
-✅ **No telemetry** — no usage data sent externally
+### What leaves the machine
+| Destination | When | Data |
+|-------------|------|------|
+| custmgr (`https://custmgr.aiprivatesearch.com`) | Activation (`register-device`) | Licensed email, device UUID, device name (includes serial number, computer name, hardware model, CPU, RAM, macOS version), PC code, public IP when found |
+| custmgr | Licence status checks (`validate-device`) | Licensed email, device UUID, device name |
+| Remote MySQL test database | Only when logged in as the tester account (`adm-prem-test@a.com`) on a machine licensed to the tester customer, and only when `DB_*` settings exist in `.env-aips` | Test results from the test harness pages: prompts, answers, retrieved chunks, scores, model settings, user email, hardware info (`routes/database.mjs`) |
+| `iodd.com` | Only when the user opens the Group member profile page | The member email in the URL |
+| Ollama registry | When models are pulled | Model names |
 
-### What is missing for full HIPAA compliance
+Interactive searches and the Benchmark use the local store, not the remote database (`docs/aips-tester-setup.md`). The Test menu and `/api/database/*` are refused for any other account. The tester gate is a convenience control, not a security boundary: the database credentials are in `.env-aips` on each tester machine.
 
-❌ **Encryption at rest** — document collections and data files stored as plaintext
-❌ **Audit logs** — no comprehensive log of who accessed which documents and when
-❌ **Session timeout / auto-lock** — sessions last 1 hour but no idle timeout or screen lock
-❌ **Encryption of local database** — MySQL data not encrypted at rest
-❌ **Formal risk assessment** — no documented annual security review
-❌ **BAA process** — no Business Associate Agreement template or signing process
-❌ **Breach notification process** — no documented procedure
+Do not run the tester account, or the remote test database, with PHI.
 
----
+### What is stored locally (all under `/Users/Shared/AIPrivateSearch/`)
+| Data | Location | Notes |
+|------|----------|-------|
+| Source documents, converted text, embeddings | `sources/` | Plaintext files |
+| Users and sessions | `data/users.json`, `data/sessions.json` | Passwords hashed with scrypt (salted); legacy SHA-256 hashes are upgraded at next login. Sessions stored as plain JSON |
+| Search log | `logs/YYYY-MM-DD-log.json` | **Contains the full query text and the model's answer**, user email, session ID, hardware info, scores (`SearchLogger`, written by classic Search) |
+| Activity log (breadcrumbs) | `logs/breadcrumbs.log` | Off by default (**Options → Enable Activity Logging**, a per-browser setting). When on: user email, page, action and error details; last 2000 lines kept |
+| Error log, server/installer/Ollama logs | `logs/` | The search error log records the query text and model with each error. The System Logs viewer redacts tokens and passwords but not content |
+| Benchmark / recommender data | `recommender/recommender-<PcCode>.json` | Aggregates only: scores, resident memory and settings per model and collection. No prompts or answers |
+| Licence | `config/app.json` (`customerEmail`) | |
 
-## PII Compliance Posture
+Users can delete collections and documents in the app. There is no single "delete all my data" flow, and the logs above are not deleted with a collection.
 
-PII (Personally Identifiable Information) is governed by CCPA (California), GDPR (EU), NY SHIELD Act, and others depending on user location.
+### Access control
+- Email + password login; session token in `localStorage`; sessions expire after `bearer-token-timeout` (3600 s in the shipped config). There is no idle timeout or screen lock.
+- Roles (admin, searcher) and tiers hide menu items in the browser. Most data routes (`/api/documents`, `/api/config`, `/api/multi-search`, `/api/search-logs`) do not check a session, and in `NODE_ENV=development` (the installer default) the API-key check and CSRF failures are skipped. See `sys-aips-security.md` for the full list. In practice any local process or any local user of the machine can call these endpoints.
+- Search activity is logged with user email, but there is no audit log of document views, uploads or deletions.
 
-### What AIPrivateSearch does well for PII
-
-✅ No data leaves the device during document processing
-✅ No third-party analytics or tracking
-✅ Users can delete collections and documents
-✅ Minimal data collection during registration (email only)
-
-### What needs attention for PII
-
-⚠️ **Privacy policy** — should explicitly state no data is shared or transmitted
-⚠️ **Data deletion** — no formal "delete all my data" user flow
-⚠️ **GDPR right to erasure** — if serving EU users, need documented deletion process
-⚠️ **Email storage** — user emails stored in `data/users.json` — should be documented in privacy policy
-
----
-
-## Recommended Steps for HIPAA Readiness
-
-### Priority 1 — Technical (implement before marketing to healthcare)
-
-1. **Encrypt document collections at rest**
-   - Encrypt `sources/local-documents/` using OS-level encryption (FileVault on macOS) or application-level AES-256
-   - Document the encryption method used
-
-2. **Implement audit logging**
-   - Log: user email, timestamp, action (search, view document, upload, delete), collection accessed
-   - Store logs securely, retain for minimum 6 years per HIPAA
-
-3. **Session idle timeout**
-   - Auto-logout after 15 minutes of inactivity (HIPAA recommendation)
-   - Add to `app.json` as configurable setting
-
-4. **Encrypt MySQL database**
-   - Enable MySQL encryption at rest
-   - Or use encrypted disk volume
-
-### Priority 2 — Process (required for selling to healthcare)
-
-5. **Annual risk assessment**
-   - Document threats, vulnerabilities, and mitigations
-   - Review annually and after significant changes
-
-6. **Business Associate Agreement (BAA)**
-   - Create BAA template for healthcare customers
-   - Sign before any PHI is processed
-
-7. **Breach notification procedure**
-   - Document steps to take if PHI is exposed
-   - HIPAA requires notification within 60 days of discovery
-
-8. **Privacy policy**
-   - Publish clear privacy policy covering data handling, retention, deletion
-   - Reference in app and on marketing website
-
-### Priority 3 — Certification (for enterprise healthcare sales)
-
-9. **HIPAA compliance audit**
-   - Engage a HIPAA compliance consultant or auditor
-   - Obtain written attestation
-
-10. **SOC 2 Type II** (optional but valuable for enterprise)
-    - Demonstrates security controls over time
+### Not present
+- Encryption of application data at rest (rely on FileVault or equivalent disk encryption; the remote MySQL server is configured outside this app).
+- Application-level audit trail of PHI access.
+- Idle timeout or automatic logoff.
+- A BAA template, documented breach-notification procedure or risk assessment (organisational items, outside the code).
 
 ---
 
-## What to Tell Healthcare Customers Today
+## PII
 
-Until full HIPAA compliance is achieved, be accurate:
+PII is covered by laws such as CCPA, GDPR and state privacy statutes, depending on where users are.
 
-**Can say:**
-- "All AI processing runs locally — no patient data leaves your machine"
-- "We are building toward HIPAA compliance — here is our roadmap"
-- "Local processing significantly reduces your data exposure risk"
+**Facts**
+- Document content is processed on the device.
+- The app stores account emails in `data/users.json` and the licensed email in `app.json`; custmgr also holds the licensed email, device identifiers and public IP (see the table above).
+- The search log stores query text, which may itself contain personal data.
+- No third-party analytics or advertising scripts were found in the client code. One page (Group member profile) contacts `iodd.com` (above), and the CSP also permits `iodd.com` for styles, images and frames.
+
+**Open items**
+- Privacy policy (`privacy-policy.html`): confirm it matches the table above, including the custmgr data and the search-log contents.
+- No documented data-deletion or right-to-erasure process.
+
+---
+
+## Considerations for a healthcare deployment
+
+These are suggestions for the deploying organisation, not a statement of what makes a deployment compliant.
+
+1. Enable full-disk encryption (FileVault) on every machine holding `/Users/Shared/AIPrivateSearch/`.
+2. Keep the machine single-user, with an OS account password and automatic screen lock; the app has no idle logoff of its own.
+3. Do not use the tester account or a remote test database with real patient data.
+4. Decide how long search logs are kept and how they are deleted; the app does not rotate or delete them (I found no rotation code).
+5. Do a documented risk analysis and, if the vendor would handle PHI, put a BAA in place. The application code sends no document content to the vendor, but sends the device and licence data above.
+6. For a formal position, ask a qualified HIPAA compliance adviser.
+
+---
+
+## What to tell healthcare customers
+
+**Can say (technical facts):**
+- "Documents, searches and AI answers are processed on your computer; the application servers accept connections from that computer only."
+- "The software contacts the vendor's licence server with your licence email and device identifiers."
+- "The software has not been assessed for HIPAA compliance."
 
 **Do not say:**
-- "HIPAA-compliant" — without completing the steps above
-- "Fully secure" — without documented encryption and audit controls
+- "HIPAA-compliant" or "HIPAA-certified".
+- "Fully secure".
+- That no data ever leaves the machine. The licence calls above do.
 
 ---
 
 ## Summary
 
-| Standard | Current Status | Path to Compliance |
-|----------|---------------|-------------------|
-| HIPAA | Partial — local processing is strong, missing encryption at rest, audit logs, BAA | Implement Priority 1 + 2 steps above |
-| PII (general) | Good in practice — no data leaves device | Add privacy policy, data deletion flow |
-| GDPR | Partial — no data transmitted, but missing formal deletion process | Add right-to-erasure flow, update privacy policy |
+| Standard | Current status |
+|----------|----------------|
+| HIPAA | Not assessed. Local processing and loopback binding reduce exposure; no application-level encryption at rest, audit trail or idle logoff. |
+| PII (general) | Document content stays local; account, licence and device data are held locally and by custmgr. Privacy policy and deletion process need review. |
+| GDPR | No documented erasure process; see PII open items. |

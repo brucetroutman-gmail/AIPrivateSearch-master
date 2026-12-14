@@ -5,6 +5,58 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
+## v22.01 (current)
+- Fixed Bulk Operations "Process All Collections" and "Process AND Benchmark All Collections": the file list is manifest entries, not strings, so the first collection failed; bulk benchmark now uses the same settings precedence as the editor (benchmark-stored, then `searchSettings`); collection and file names are URL-encoded
+- System documentation updated to v22.01 (architecture, API, deployment, troubleshooting, security, licensing, HIPAA, user guide, collections, scoring, search methods, executive summaries, roadmap, todo, contributing, README)
+
+## v22.00
+- Tester access is decided at login from the email `adm-prem-test@a.com`: that session acts as admin + premium with the Test menu and the remote test DB; no other session gets them. No `TESTER_*` settings, no stored flag, no startup step. The account is an ordinary user created once per machine in User Management. See `docs/aips-tester-setup.md`
+
+## v21.91 – v21.99
+- v21.99: Search page drops the Auto/Advanced mode toggle; the advanced controls are always shown and the selected search type is used
+- v21.98: `apiConfig.js` loaded on the 12 pages that lacked it (the Search page had no backend URL and its dropdowns stayed empty); `localhost:3001` fallbacks removed from `services/api.js` and `test-query-intelligence.js`
+- v21.97: header and footer load first, with retry, before the licence and login checks (no longer missing when those are slow); logo links to the site root
+- v21.96: home page (`index.html`) is the start page and never redirects; shows Activate / Log In / open-app by state; user-facing summary replaces marketing text; login returns to the home page
+- v21.93 – v21.95: tester login and every `/api/database/*` request require the machine's device licence to validate for customer `bonnie.troutman@gmail.com` (custmgr check, 5-minute cache, 1-hour grace for network failures only)
+- v21.91 – v21.92: shared tester account; `/api/database/*` gated on a tester session; `tools/testdb.sh on|off|status` switches the remote DB settings in `.env-aips`
+
+## v21.84 – v21.90
+- v21.90: Manage menu item "Search Logs" renamed "View Logs"
+- v21.89: admin-only **System Logs** tab on the logs page (`GET /api/system-logs`, `/api/system-logs/file`): read-only, tail of at most 8 MB, secrets redacted; session tokens no longer written to the server log; search-log rows rendered without `innerHTML`
+- v21.88: backend and frontend listen on `127.0.0.1` only; `create-and-login-admin` refuses non-loopback requests
+- v21.87: salted scrypt password hashing (`lib/auth/passwordHasher.mjs`); legacy SHA-256 hashes still verify and are upgraded at the next login
+- v21.86: licence activation asks for the admin password; no built-in default admin account; an existing account must prove its password
+- v21.85: removed the unauthenticated `debug-users` and `create-test-admin` endpoints and their User Management buttons
+- v21.84: silent fallbacks replaced with hard errors: single-method search failures return HTTP 500 (`SearchOrchestrator.searchOne`); invalid `bearer-token-timeout` throws; `tier-access.json` load failure fails closed with a banner; missing parameter lists block the search; dotenv load failures are logged
+
+## v21.77 – v21.83
+- v21.83: `test-collections` uses collection settings with the benchmark overlay; context capped at 16384 in `searchSettings.mjs` and the recommender store (32768 is not used)
+- v21.82: benchmark settings overlay applied in `collections-editor`
+- v21.81: Collections page **Bulk Operations**: Process All, Benchmark All, Process AND Benchmark All (sequential)
+- v21.80: benchmark records contextSize / topK / temperature / tokenLimit; those become the search defaults for the collection (recommender store schema v2, auto-migrated); legacy 8-char TestCode lookup removed (10-char codes are canonical); `db-query.mjs` deleted
+- v21.79: `systemPromptName` returned by `/api/search`; `t1543311` / `t1553411` descriptions corrected; DB documented as optional
+- v21.78: Benchmark section shows whether the collection has been benchmarked and hides Run Benchmark once it has; test plan T0–T18 complete
+- v21.77: elapsed-time line on AI Document Chat, Hybrid, AI Direct and Smart Search results; `npm run lint` uses the security config; unused TTS tool removed
+
+## v21.70 – v21.76
+- v21.70: AI Search **Models** checkbox list; recommended models pre-checked and starred; checked models run one after another (never in parallel)
+- v21.71 – v21.76: removed unconnected files, Fabric code and docs, legacy eslintrc and dead stylesheet links (GitHub zip 71 MB → ~29 MB)
+
+## v21.60 – v21.69
+- v21.69: Model(s) dropdown with a Recommended Model List (reverted)
+- v21.65: remote DB optional (lazy pool; server starts without `DB_*`); search-logs DB export removed
+- v21.64: remote MySQL DB used only by the test-harness pages; the recommender uses a machine-local store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`)
+- v21.62 – v21.63: cold-start fallback (machine-wide top models) and per-collection Benchmark with four generic prompts when a collection has none
+- v21.60 – v21.61: model/PC-aware recommender (`GET /api/recommender/context`, `/api/recommender/models`) wired into AI Search
+- v21.66 – v21.68: `test-nodocuments` parser and token-limit fixes; recommendation chip styling (chips later replaced)
+
+## v21.44 – v21.59
+- v21.59: per-run resource capture (resident memory, loaded context, model digest)
+- v21.57 – v21.58: chunk-level hybrid retrieval, context-size formula, model-aware context clamp, stronger citation instruction; test harness uses saved collection settings
+- v21.52 – v21.56: RAG scoring fixes (deterministic refusal guard, wider judge context, hardened score parser); display markup stripped from RAG prompts; hybrid keyword branch reads `embeddings.db` only
+- v21.48 – v21.51: Hybrid Search became a RAG method; RAG prompt reworked; only the model's answer is scored; Fabric experiment removed
+- v21.44 – v21.47: central error log with Test menu viewer; per-collection scoring footer on `test-collections`; Select All fixes on compare pages
+
 ## v21.43
 - Full-prompt capture: the search record now stores what the model actually received, not just parameters. New DB columns on `searches` and `searches-testresults`:
   - `FullPrompt` — the exact assembled prompt sent to the model (AI Document Chat: domain context + instructions + injected document excerpts + question; direct/non-document path: the query)
@@ -47,7 +99,7 @@ Format: `vMAJOR.MINOR: Description`
 - Documentation: updated user guide (Using Auto Mode), search methods (Automatic Method Selection), and API reference
 - Security: new frontend code uses `class="hidden"` and `.textContent`/`.appendChild` (no inline styles or innerHTML)
 
-## v20.22 (current)
+## v20.22
 - Unified footer: index.html now uses shared footer.html
 - Removed hardcoded footer and Team members section from index.html
 - Added app-version span to custmgr and web app footers
