@@ -54,10 +54,10 @@ export function requireRole(roles) {
   };
 }
 
-// Access to the remote test database is limited to the shared tester account, on a machine that
-// is licensed to the tester customer account. The session must be valid (requireAuth), belong to
-// the account flagged tester:true (only ensureTesterAccount() sets that flag), and the licence
-// check must pass. Anyone else, including other admins on the same machine, is refused.
+// Access to the remote test database is limited to a session of the shared tester account
+// (adm-prem-test@a.com; req.user.tester is derived from the email at login, see
+// lib/auth/testerAccount.mjs) on a machine licensed to the tester customer account. Anyone else,
+// including other admins on the same machine, is refused.
 export async function requireTester(req, res, next) {
   if (!req.user || req.user.tester !== true) {
     return res.status(403).json({

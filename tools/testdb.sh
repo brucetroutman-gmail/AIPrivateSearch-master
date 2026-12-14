@@ -1,8 +1,9 @@
 #!/bin/bash
-# Turn tester access (remote test DB + shared tester login) on or off for this machine.
+# Turn the remote test DB connection on or off for this machine. (Who may use it is decided at
+# login: only the tester account adm-prem-test@a.com on a machine licensed to the tester customer.)
 #
 #   tools/testdb.sh status            show which settings are present (values are never printed)
-#   tools/testdb.sh on [FILE]         enable; FILE is the tester settings file you were given
+#   tools/testdb.sh on [FILE]         enable; FILE is the DB settings file you were given
 #                                     (without FILE, previously disabled settings are re-enabled)
 #   tools/testdb.sh off               disable (settings are kept, commented out)
 #
@@ -10,8 +11,8 @@
 # starts, so restart (Start App) after every change.
 
 ENV_FILE="${AIPS_ENV_FILE:-/Users/Shared/AIPrivateSearch/.env-aips}"
-KEYS="DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD TESTER_EMAIL TESTER_PASSWORD"
-KEY_PATTERN='DB_(HOST|PORT|DATABASE|USERNAME|PASSWORD)|TESTER_(EMAIL|PASSWORD)'
+KEYS="DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD"
+KEY_PATTERN='DB_(HOST|PORT|DATABASE|USERNAME|PASSWORD)'
 
 usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
@@ -28,9 +29,9 @@ show_status() {
     s=$(state_of "$key"); printf '  %-16s %s\n' "$key" "$s"
     [ "$s" = "on" ] && on=$((on + 1))
   done
-  if [ "$on" -eq 7 ]; then echo "Tester access: ON"
-  elif [ "$on" -eq 0 ]; then echo "Tester access: OFF"
-  else echo "Tester access: INCOMPLETE ($on of 7 settings active)"; fi
+  if [ "$on" -eq 5 ]; then echo "Remote test DB: ON"
+  elif [ "$on" -eq 0 ]; then echo "Remote test DB: OFF"
+  else echo "Remote test DB: INCOMPLETE ($on of 5 settings active)"; fi
 }
 
 rewrite_env() { # $1 = new content file; keeps the existing file's owner and permissions

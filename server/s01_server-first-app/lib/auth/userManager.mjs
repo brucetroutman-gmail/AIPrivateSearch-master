@@ -5,6 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { USER_DEFAULTS } from './userDefaults.mjs';
 import { hashPassword, verifyPassword, needsRehash } from './passwordHasher.mjs';
+import { applyTesterIdentity } from './testerAccount.mjs';
 
 export class UserManager {
   constructor() {
@@ -54,7 +55,7 @@ export class UserManager {
     return crypto.randomUUID();
   }
 
-  async createUser(email, password, subscriptionTier = USER_DEFAULTS.SUBSCRIPTION_TIER, userRole = USER_DEFAULTS.USER_ROLE, tester = false) {
+  async createUser(email, password, subscriptionTier = USER_DEFAULTS.SUBSCRIPTION_TIER, userRole = USER_DEFAULTS.USER_ROLE) {
     const users = await this.loadUsers();
     
     if (users.find(u => u.email === email)) {
@@ -67,7 +68,6 @@ export class UserManager {
       passwordHash: await hashPassword(password),
       subscriptionTier, // standard, premium, professional
       userRole, // admin, searcher
-      ...(tester === true && { tester: true }), // shared tester account (see testerAccount.mjs); not settable through the API
       createdAt: new Date().toISOString(),
       lastLogin: null,
       active: true
@@ -97,7 +97,7 @@ export class UserManager {
     await this.saveUsers(users);
 
     const { passwordHash, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    return applyTesterIdentity(userWithoutPassword);
   }
 
   async getUserByEmail(email) {
@@ -178,7 +178,7 @@ export class UserManager {
     }
 
     const { passwordHash, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    return applyTesterIdentity(userWithoutPassword);
   }
 
   async deleteSession(sessionId) {
@@ -203,7 +203,6 @@ export class UserManager {
     if (updates.subscriptionTier) user.subscriptionTier = updates.subscriptionTier;
     if (updates.userRole) user.userRole = updates.userRole;
     if (typeof updates.isActive === 'boolean') user.active = updates.isActive;
-    if (typeof updates.tester === 'boolean') user.tester = updates.tester;
     if (updates.password) user.passwordHash = await hashPassword(updates.password);
     if (updates.email) user.email = updates.email;
     
