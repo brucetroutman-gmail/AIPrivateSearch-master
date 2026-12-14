@@ -41,7 +41,7 @@ It deletes rows from `searches` after copying.
 
 ### O-007 — custmgr Device Limit
 - [ ] Enforce the per-customer device limit in `register-device`
-- [ ] Stop tester machines counting as devices on bonnie's licence
+- [ ] Confirm bonnie's licence allows enough devices for all tester machines (each tester machine is licensed to her by design)
 
 ### O-008 — Stale Historical Docs
 - [ ] Review `docs/system-documentation` for stale docs (e.g. `aips-test-query-intell-mac-mini-remote.md` describes v21.40 "DB required") and archive them
