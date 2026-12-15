@@ -5,7 +5,13 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.06 (current)
+## v22.07 (current)
+- Removed the 8 unused sample `index-cards.db` files (repo and the live sources folder on the dev machine)
+- `.env-aips` no longer carries `NODE_ENV`, `API_KEY`, `ADMIN_KEY` (nothing reads them): removed from `start.sh`, `server/s01_server-first-app/.env.example` and the installer templates; `server.mjs` stops at the first `.env-aips` it finds instead of keying on `API_KEY`
+- Installer templates (aiprivatesearchweb) no longer write the unused `EMAIL_*` settings, which included a Gmail app password
+- Finished plans, specs, reviews, test results and the old tester guide moved to `docs/system-documentation/archive/`
+
+## v22.06
 - Deleted `security/security-fixes.mjs` and the `npm run security-fix` script: an obsolete one-off that would overwrite `lib/utils/secureFileOps.mjs` with an outdated allow-list and rewrite every `innerHTML =` in `shared/common.js` to `textContent`
 - `npm run security-check` now points at `security/security-check.sh` (the old path did not exist)
 
@@ -95,7 +101,7 @@ Format: `vMAJOR.MINOR: Description`
   - `QueryWasImproved` — whether the intelligence layer rewrote the query
   - `DetectedQueryType` — fact / analysis / creative
 - `AIDocumentChat` now returns its assembled `fullPrompt`; the search route surfaces `systemPromptText`, `originalQuery`, `wasImproved`, `detectedType`, and `fullPrompt`, and the client `exportToDatabase` maps them into the new columns
-- Requires the accompanying DB migration (ALTER TABLE adding the 5 columns to both tables); see `docs/system-documentation/aips-fullprompt-capture-migration.sql`
+- Requires the accompanying DB migration (ALTER TABLE adding the 5 columns to both tables); see `docs/system-documentation/archive/aips-fullprompt-capture-migration.sql`
 
 ## v21.42
 - Fixed Hybrid Search returning only one of several relevant documents and showing Keyword 0%:

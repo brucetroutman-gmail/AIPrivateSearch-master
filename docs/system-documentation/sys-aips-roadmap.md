@@ -1,6 +1,6 @@
 # AIPrivateSearch Product Roadmap
 
-**Version**: 22.06 | **Last Updated**: v22.04
+**Version**: 22.07 | **Last Updated**: v22.04
 
 ---
 
@@ -48,7 +48,6 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 - custmgr `register-device` does not enforce the per-customer device limit; tester machines count as devices on bonnie's licence
 
 ### Documentation
-- Stale historical docs in `docs/system-documentation` (e.g. `aips-test-query-intell-mac-mini-remote.md` describes v21.40 "DB required") are candidates for archive
 
 ### RAG Upgrade (2-045)
 Hybrid retrieval (semantic + keyword) is done. Remaining:

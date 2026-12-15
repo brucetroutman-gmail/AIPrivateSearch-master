@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.06
+**Version**: 22.07
 
 ## System Overview
 

@@ -16,7 +16,7 @@ for (const envPath of envPaths) {
     continue;
   }
   envLoadedFrom = envPath;
-  if (process.env.API_KEY) break;
+  break; // first file found wins
 }
 if (!envLoadedFrom) {
   console.warn(`No .env-aips found (looked in: ${envPaths.join(', ')}). Continuing with the process environment only.`);

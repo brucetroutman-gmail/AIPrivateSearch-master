@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.06
+**Version**: 22.07
 
 ## Environments
 
@@ -114,8 +114,8 @@ Server output goes to `/Users/Shared/AIPrivateSearch/logs/` (`app-startup.log` /
 `.env-aips` lives at `/Users/Shared/AIPrivateSearch/.env-aips`; it is git-ignored. `server.mjs` also looks at `/webs/AIPrivateSearch/.env-aips` and `.env`.
 
 ```bash
-NODE_ENV=development   # written by the installer; no effect on auth or CSRF
-# Optional: remote test database (tester account only)
+# The whole file is optional. Only the remote test database (tester account) reads it.
+# Template: server/s01_server-first-app/.env.example
 DB_HOST=your.database.host
 DB_PORT=3306
 DB_USERNAME=your_username
@@ -127,7 +127,7 @@ DB_DATABASE=your_database
 - `tools/testdb.sh on [FILE] | off | status` comments or restores the five `DB_*` lines (values are never printed). Restart the app after any change.
 - `/api/database/*` is available only to the tester account (`adm-prem-test@a.com`) on a machine licensed to the tester customer. There are no `TESTER_*` settings; delete old `TESTER_EMAIL` / `TESTER_PASSWORD` lines. See `docs/aips-tester-setup.md`.
 - `NODE_ENV` does not affect authentication or CSRF (since v22.02). Every `/api` request is origin-checked, state-changing requests need a CSRF token, and protected routes need a login session. Both servers also bind to loopback.
-- `API_KEY` / `ADMIN_KEY` are ignored; they are not used for authentication. `PORT` overrides the backend port.
+- `NODE_ENV`, `API_KEY`, `ADMIN_KEY` and the old `EMAIL_*` lines are not read by the app; installs from before v22.07 may still have them in `.env-aips`, and they can be deleted. `PORT` overrides the backend port.
 
 ---
 

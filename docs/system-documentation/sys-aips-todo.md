@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.06 | Active task tracking
+**Version**: 22.07 | Active task tracking
 
 ---
 
@@ -43,8 +43,8 @@ It deletes rows from `searches` after copying.
 - [ ] Enforce the per-customer device limit in `register-device`
 - [ ] Confirm bonnie's licence allows enough devices for all tester machines (each tester machine is licensed to her by design)
 
-### O-008 — Stale Historical Docs
-- [ ] Review `docs/system-documentation` for stale docs (e.g. `aips-test-query-intell-mac-mini-remote.md` describes v21.40 "DB required") and archive them
+### O-008 — Stale Historical Docs ✅ v22.07
+- [x] Finished plans, specs, reviews, test results and the old tester guide moved to `docs/system-documentation/archive/` (22 files, plus the completed `aips-Test-plan-11-09.md` and the old `aips-installer-updater.zip`). Kept in place as current references: `aips-best-ollama-models-2026.md`, `aips-collection-process-source-steps.md`, `aips-tailscale-connect.md`, and `docs/aips-tester-setup.md` (current tester guide)
 
 ### O-009 — ESLint Warnings
 - [ ] Clear the 2 harmless warnings in `security/eslint.security.config.mjs`

@@ -97,12 +97,8 @@ cd server/s01_server-first-app
 
 # Check for .env-aips file in /Users/Shared/AIPrivateSearch
 if [ ! -f /Users/Shared/AIPrivateSearch/.env-aips ]; then
-    echo "⚠️  .env-aips file not found in /Users/Shared/AIPrivateSearch!"
-    echo "Please create /Users/Shared/AIPrivateSearch/.env-aips with your configuration."
-    echo "Example .env-aips file contents:"
-    echo "NODE_ENV=development"
-    echo ""
-    read -p "Press Enter to continue without database functionality..."
+    echo "ℹ  No /Users/Shared/AIPrivateSearch/.env-aips (optional: only the remote test database"
+    echo "   used by the Test pages needs it; see server/s01_server-first-app/.env.example)."
 else
     echo "✅ .env-aips file found in /Users/Shared/AIPrivateSearch"
 fi
