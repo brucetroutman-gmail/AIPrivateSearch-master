@@ -5,7 +5,7 @@
 AIPrivateSearch is a local-first AI document search platform. It enables professionals and individuals to search, analyze, and interact with their private documents using AI models that run entirely on their own machine — no document data leaves the device.
 
 **Key Features:**
-- **7 Search Methods**: Exact methods (Line Search, Document Search, Document Index Cards) and AI methods (Smart Search, Hybrid Search, AI Direct, AI Document Chat)
+- **6 Search Methods**: Exact methods (Line Search, Document Search) and AI methods (Smart Search, Hybrid Search, AI Direct, AI Document Chat)
 - **Focused Search Pages**: Exact Search page (non-AI methods) and AI Search page (AI methods, with a Models checkbox list and a model recommender)
 - **Flexible Model Selection**: Choose any available Ollama model for search and scoring
 - **Automated Scoring**: 1-3 scale evaluation with weighted percentage scores (Accuracy 3x, Relevance 2x, Organization 1x)
@@ -94,7 +94,7 @@ All system documentation is in `docs/system-documentation/`. Key docs:
 |-----|-------------|
 | `sys-aips-executive-summary.md` | Product overview, markets, tiers |
 | `sys-aips-user-guide.md` | End user walkthrough |
-| `sys-aips-search-methods.md` | All 7 search methods explained |
+| `sys-aips-search-methods.md` | All 6 search methods explained |
 | `sys-aips-collections.md` | Managing document collections |
 | `sys-aips-scoring.md` | Scoring methodology and interpretation |
 | `sys-aips-architecture.md` | System design and directory structure |
@@ -142,4 +142,4 @@ I have a 'release' command that bumps version by 0.01, or 'release N' for major 
 
 ---
 
-**Version**: 22.03 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch
+**Version**: 22.04 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch

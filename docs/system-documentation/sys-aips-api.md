@@ -79,7 +79,7 @@ Primary search with optional AI scoring.
   "model": "gemma4:12b",
   "sourceType": "local-documents | local-model",
   "collection": "collection-name",
-  "searchType": "auto | line-search | document-search | document-index | smart-search | hybrid-search | ai-direct | ai-document-chat",
+  "searchType": "auto | line-search | document-search | smart-search | hybrid-search | ai-direct | ai-document-chat",
   "score": false,
   "scoreModel": "gemma4:12b",
   "temperature": 0.7,
@@ -129,6 +129,7 @@ Primary search with optional AI scoring.
 **Behaviour**
 - `400` if `query` is missing.
 - A single search method that fails returns HTTP `500` (`{ error: "Internal server error", message }`), not an empty result. A method that runs but finds nothing returns `200` with the response text `No relevant documents found using the selected search method.`
+- An unknown `searchType` (for example the removed `document-index`, v22.04) fails with `500` "Unknown search method".
 - A scoring failure is logged and the response is returned without `scores`.
 
 **Query Intelligence Layer** — when `searchType` is `"auto"` (or omitted), the server analyzes the query, may improve it, and auto-selects a search method and parameters.
@@ -190,7 +191,6 @@ All accept `{ query, options }` and return that method's result. **A failure in 
 |----------|--------|
 | POST `/api/multi-search/line-search` | Line-by-line exact match |
 | POST `/api/multi-search/document-search` | Indexed full-text |
-| POST `/api/multi-search/document-index` | Metadata/index cards |
 | POST `/api/multi-search/smart-search` | Semantic embeddings |
 | POST `/api/multi-search/hybrid-search` | Keyword + semantic, with answer generation |
 | POST `/api/multi-search/ai-direct` | Direct Ollama response |
@@ -237,18 +237,6 @@ All `/api/documents/*` routes need a session except the two document GET routes 
 | DELETE | `/api/documents/collections/:collection/embeddings` | Clear all embeddings for the collection |
 | GET | `/api/documents/collections/:collection/embeddings-info` | Embedding stats |
 | POST | `/api/documents/collections/:collection/search` | Search via embeddings — body: `{ query, limit }` |
-
-### Document Index Cards
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/multi-search/document-index-create` | Index all docs in collection |
-| POST | `/api/multi-search/document-index-create-single` | Index single doc |
-| POST | `/api/multi-search/document-index-status` | Get index status |
-| POST | `/api/multi-search/document-index-view` | View index for a doc |
-| POST | `/api/multi-search/document-index-update` | Update index comments |
-| POST | `/api/multi-search/document-index-update-all` | Update all index fields |
-| POST | `/api/multi-search/document-index-remove` | Remove index cards |
-| POST | `/api/multi-search/cleanup-meta-files` | Remove META_ files |
 
 ---
 
@@ -385,4 +373,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.02 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.04 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

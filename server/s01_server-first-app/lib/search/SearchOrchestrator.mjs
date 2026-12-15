@@ -2,7 +2,6 @@
  
 
 import { LineSearch } from './LineSearch.mjs';
-import { DocumentIndex } from './DocumentIndex.mjs';
 import { DocumentSearch } from './DocumentSearch.mjs';
 import { SmartSearch } from './SmartSearch.mjs';
 import { HybridSearch } from './HybridSearch.mjs';
@@ -15,7 +14,6 @@ export class SearchOrchestrator {
   constructor() {
     this.searchMethods = {
       'line-search': new LineSearch(),
-      'document-index': new DocumentIndex(),
       'document-search': new DocumentSearch(),
       'smart-search': new SmartSearch(),
       'hybrid-search': new HybridSearch(),
@@ -69,45 +67,5 @@ export class SearchOrchestrator {
 
   async getAvailableCollections() {
     return await CollectionsUtil.getCollectionNames();
-  }
-
-  async indexCollectionDocumentIndex(collection) {
-    try {
-      console.log(`[SearchOrchestrator] Starting document index creation for collection: ${collection}`);
-      const result = await this.searchMethods['document-index'].indexCollection(collection);
-      console.log(`[SearchOrchestrator] Document index creation completed for collection: ${collection}`);
-      return result;
-    } catch (error) {
-      console.error(`[SearchOrchestrator] Document index creation failed for collection: ${collection}`, error);
-      throw error;
-    }
-  }
-
-  async indexSingleDocument(collection, filename) {
-    return await this.searchMethods['document-index'].indexSingleDocument(collection, filename);
-  }
-
-  async cleanupMetaFiles(collection) {
-    return await this.searchMethods['document-index'].cleanupMetaFiles(collection);
-  }
-
-  async getDocumentIndex(collection, filename) {
-    return await this.searchMethods['document-index'].getDocumentIndex(collection, filename);
-  }
-
-  async updateDocumentIndexComments(id, comments) {
-    return await this.searchMethods['document-index'].updateDocumentIndexComments(id, comments);
-  }
-
-  async getDocumentIndexStatus(collection) {
-    return await this.searchMethods['document-index'].getDocumentIndexStatus(collection);
-  }
-
-  async updateAllDocumentIndex(documentIndex) {
-    return await this.searchMethods['document-index'].updateAllDocumentIndex(documentIndex);
-  }
-
-  async removeDocumentIndex(collection, filename) {
-    return await this.searchMethods['document-index'].removeDocumentIndex(collection, filename);
   }
 }

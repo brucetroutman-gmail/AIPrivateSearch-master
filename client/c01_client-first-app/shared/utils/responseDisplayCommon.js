@@ -52,12 +52,6 @@ window.responseDisplayCommon = {
             return;
         }
         
-        if (searchResult.method === 'document-index') {
-            const formattedElement = window.documentIndexSearchCommon.formatDocumentIndexSearchResults(searchResult.results, collection);
-            container.appendChild(formattedElement);
-            return;
-        }
-
         // AI Document Chat and Hybrid Search (RAG) — render as a full answer, not a result card.
         // Both return a single generated answer as results[0].excerpt.
         if (searchResult.method === 'ai-document-chat' || searchResult.method === 'hybrid-search') {

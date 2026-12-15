@@ -1,16 +1,16 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.02
+**Version**: 22.04
 
 ---
 
 ## Overview
 
-The server implements 7 search methods (`lib/search/`, run by `SearchOrchestrator`):
+The server implements 6 search methods (`lib/search/`, run by `SearchOrchestrator`):
 
 | Category | Methods | Where offered in the UI |
 |----------|---------|-------------------------|
-| Exact (no AI model) | Line Search, Document Search, Document Index | **Exact Search**: Line Search and Document Search. Document Index has no page in the current menu (see below) |
+| Exact (no AI model) | Line Search, Document Search | **Exact Search**: both |
 | AI | Smart Search, Hybrid Search, AI Direct, AI Document Chat | **AI Search** (all four). The **Search** page offers Line, Document, Smart, Hybrid, AI Direct, AI Document Chat one at a time |
 
 Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Search** and **AI Document Chat**. Smart Search returns ranked passages with no generated answer.
@@ -89,21 +89,13 @@ Ranks whole documents with a Lunr full-text index (title field boosted) plus sub
 
 **Best for:** finding which documents cover a topic. **Returns:** ranked documents with excerpts. **Speed:** fast. **Setup:** none beyond converted files.
 
-### 3. Document Index (index cards)
-
-Searches AI-generated index cards stored in the collection's `index-cards.db`. A SQL query matches the query terms against title, keywords, topics, entities, summary and content, with weights (title 3, keywords/key phrases/topics 2, summary 1, content 0.5).
-
-**Requires:** index cards, created by the server with the `document-index` model from `models-list.json`.
-
-**Availability:** the current collection editor and the Exact Search and AI Search pages have no control for creating or searching index cards. The method is reachable through the API (`/api/multi-search/document-index*`), `multi-mode-search.html` (not in the menu) and the test pages. Treat it as not user-facing in v22.00.
-
 ---
 
 ## AI Methods
 
 All AI methods call Ollama on `localhost:11434`. Context size is clamped to the model's native maximum.
 
-### 4. Smart Search
+### 3. Smart Search
 
 Semantic similarity over embedded chunks.
 
@@ -113,7 +105,7 @@ Semantic similarity over embedded chunks.
 
 **Requires:** the collection processed (**Process Source Files**). Otherwise it returns a setup message. **Speed:** medium.
 
-### 5. Hybrid Search (RAG)
+### 4. Hybrid Search (RAG)
 
 Retrieves chunks two ways, merges them, and has the model write an answer.
 
@@ -127,7 +119,7 @@ If no model is passed (API use), it returns ranked excerpts with a score breakdo
 
 **Requires:** processed collection and a model. **Speed:** slow (retrieval + generation). **Scored on:** the model's answer only, not the appended source links.
 
-### 6. AI Direct
+### 5. AI Direct
 
 Asks the model, for each document in the collection, whether that document is about the query.
 
@@ -142,7 +134,7 @@ On the Search page with source type **Local Model Only** (no collection), the qu
 
 **Requires:** a model. **Speed:** slow for large collections (one model call per document).
 
-### 7. AI Document Chat (RAG)
+### 6. AI Document Chat (RAG)
 
 Answers the question from the most relevant chunks.
 
@@ -163,7 +155,6 @@ Answers the question from the most relevant chunks.
 |--------|-------|-------|---------------|--------|
 | Line Search | Very fast | None | No | Matching lines |
 | Document Search | Fast | None | No | Ranked documents |
-| Document Index | Very fast | Index cards | No | Index cards |
 | Smart Search | Medium | Process | Embedding model only | Similar chunks |
 | Hybrid Search | Slow | Process | Yes | Generated answer + sources |
 | AI Direct | Slow | None | Yes | Per-document yes/no style replies |
@@ -171,14 +162,13 @@ Answers the question from the most relevant chunks.
 
 ## Collection Setup Requirements
 
-| Method | Needs Process Source Files (embeddings) | Needs index cards |
-|--------|----------------------------------------|-------------------|
-| Line Search | No | No |
-| Document Search | No | No |
-| Document Index | No | Yes |
-| Smart Search | Yes | No |
-| Hybrid Search | Yes | No |
-| AI Direct | No | No |
-| AI Document Chat | Yes | No |
+| Method | Needs Process Source Files (embeddings) |
+|--------|----------------------------------------|
+| Line Search | No |
+| Document Search | No |
+| Smart Search | Yes |
+| Hybrid Search | Yes |
+| AI Direct | No |
+| AI Document Chat | Yes |
 
 Line Search, Document Search and AI Direct read the converted `.md` (and `.json`) files, so the files must be converted. **Process Source Files** does conversion, embedding and search settings in one step (see `sys-aips-collections.md`).

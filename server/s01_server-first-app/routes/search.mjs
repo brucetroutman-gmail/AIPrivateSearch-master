@@ -177,8 +177,8 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
         });
       }
       
-      // Get the search response - for line-search, document-search, and document-index, return all results with context
-      if (searchType === 'line-search' || searchType === 'document-search' || searchType === 'document-index') {
+      // Get the search response - for line-search and document-search, return all results with context
+      if (searchType === 'line-search' || searchType === 'document-search') {
         // Use common formatting logic with clickable filename links
         searchResponse = methodResult.results.map((result, index) => {
           // Create clickable filename link in title

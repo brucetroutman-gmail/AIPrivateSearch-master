@@ -23,7 +23,6 @@ const methodCheckboxes = document.querySelectorAll('.method-checkbox');
 
 // Search methods configuration (names only - endpoints are hardcoded in functions)
 const searchMethods = {
-    'document-index': { name: 'Document Index Cards' },
     'line-search': { name: 'Line Search' },
     'document-search': { name: 'Document Search' },
     'smart-search': { name: 'Smart Search' },
@@ -183,7 +182,7 @@ async function performAllSearches() {
     }
     
     // Clear previous results for all containers
-    ['document-index-container', 'line-search-container', 'document-search-container', 'smart-search-container', 'hybrid-search-container', 'ai-direct-container', 'ai-document-chat-container'].forEach(id => {
+    ['line-search-container', 'document-search-container', 'smart-search-container', 'hybrid-search-container', 'ai-direct-container', 'ai-document-chat-container'].forEach(id => {
         const container = document.getElementById(id);
         const notSelectedDiv = document.createElement('div');
         notSelectedDiv.className = 'no-results';

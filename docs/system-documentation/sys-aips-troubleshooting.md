@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.02
+**Version**: 22.04
 
 ---
 
@@ -97,7 +97,6 @@ Open browser DevTools → Application → Local Storage → delete `sessionId`, 
 |-------------|-------------|-----|
 | Line Search | No matching terms in documents | Try broader terms or wildcards (`term*`) |
 | Document Search | Collection empty or no matches | Verify documents exist in collection |
-| Document Index Cards | Collection not indexed | Generate Doc Index cards in the collection editor |
 | Smart Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 | Hybrid Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 | AI Direct | Model not loaded | Wait for model to load, check Ollama is running |

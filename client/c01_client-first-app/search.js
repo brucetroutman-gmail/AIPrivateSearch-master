@@ -205,7 +205,10 @@ async function loadConfig(configFile, defaultValue = []) {
     if (!response.ok) throw new Error(`Failed to fetch ${configFile}`);
     return await response.json();
   } catch (error) {
+    // The page keeps going with an empty list, and says so; searching is blocked until the
+    // settings lists are loaded (see the check in the submit handler).
     logger.error(`Failed to load ${configFile}:`, error);
+    showUserMessage(`Could not load ${configFile}. Reload the page.`, 'error');
     return defaultValue;
   }
 }
@@ -271,7 +274,7 @@ async function loadModels() {
     return;
   }
   
-  populateSelect(modelEl, searchModels, null, null, 'lastUsedModel', 'qwen2:0.5b');
+  populateSelect(modelEl, searchModels, null, null, 'lastUsedModel');
   logger.log('Models loaded successfully');
 }
 
@@ -1237,11 +1240,14 @@ form.addEventListener('submit', async (e) => {
     const systemPrompt = null;
     const systemPromptName = null;
     
-    // Get token limit
-    const tokenLimit = tokensEl.value ? parseInt(tokensEl.value) : 1024;
-
-    // Get topK
-    const topK = parseInt(document.getElementById('topk')?.value, 10) || 10;
+    // No silent defaults (same rule as AI Search): if a settings list failed to load, say so
+    // instead of searching with guessed values.
+    if (!temperatureEl.value || !contextEl.value || !tokensEl.value || !topkEl.value) {
+      outputEl.textContent = 'Search settings are not loaded. Reload the page.';
+      return;
+    }
+    const tokenLimit = parseInt(tokensEl.value, 10);
+    const topK = parseInt(topkEl.value, 10);
     
     // Generate TestCode
     const testCode = generateTestCode();
@@ -1337,33 +1343,6 @@ form.addEventListener('submit', async (e) => {
     } else if (actualSearchType === 'ai-document-chat') {
       // Use main search endpoint for AI Document Chat
       result = await search(trimmedQuery, scoreTglEl.checked, modelEl.value, parseFloat(temperatureEl.value), parseFloat(contextEl.value), systemPrompt, systemPromptName, tokenLimit, sourceTypeEl.value, testCode, collection, showChunks, scoreModel, addMetaPrompt, searchType, topK);
-    } else if (actualSearchType === 'document-index') {
-      // Use metadata search common utility
-      const searchStartTime = Date.now();
-      const searchResult = await window.documentIndexSearchCommon.performDocumentIndexSearch(trimmedQuery, collection);
-      const searchEndTime = Date.now();
-      
-      const responseText = searchResult.results.map((r, i) => `**Result ${i + 1}: ${r.title}**\n${r.excerpt}\n---`).join('\n\n');
-      result = {
-        response: responseText,
-        searchType: 'document-index',
-        query: trimmedQuery,
-        collection,
-        sourceType: sourceTypeEl.value,
-        testCode,
-        createdAt: new Date().toISOString(),
-        metrics: {
-          search: {
-            model: 'Document Index',
-            total_duration: (searchEndTime - searchStartTime) * 1000000,
-            load_duration: 10000000,
-            eval_count: Math.floor(responseText.length / 4) || 0,
-            eval_duration: (searchEndTime - searchStartTime - 10) * 1000000,
-            context_size: 'N/A',
-            temperature: 'N/A'
-          }
-        }
-      };
     } else if (actualSearchType === 'smart-search') {
       // Use Smart Search common utility
       const searchStartTime = Date.now();

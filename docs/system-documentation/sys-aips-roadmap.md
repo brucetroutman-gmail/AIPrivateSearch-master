@@ -1,6 +1,6 @@
 # AIPrivateSearch Product Roadmap
 
-**Version**: 22.02 | **Last Updated**: v22.02
+**Version**: 22.04 | **Last Updated**: v22.04
 
 ---
 
@@ -10,9 +10,9 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 
 ---
 
-## Current State (v22.02)
+## Current State (v22.04)
 
-✅ 7 search methods (exact + AI); Hybrid Search is chunk-level and acts as a RAG method
+✅ 6 search methods (exact + AI); Hybrid Search is chunk-level and acts as a RAG method
 ✅ Focused pages: Exact Search, AI Search (Models checkbox list, recommender, Query Intelligence)
 ✅ AI scoring with weighted percentage
 ✅ Document collections with processing, embedding, per-collection Benchmark and Bulk Operations
@@ -32,13 +32,10 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 - Sample accounts in `data/users.json` (password `123`) are kept while testing; remove before release to customers
 - Document view/raw GET routes and `POST /api/breadcrumbs/crumb` have no session check (loopback only)
 - No MFA or password reset; CSRF and login-throttle state is in memory
-- Dev script `test-query-intelligence.mjs` needs a session and CSRF token
 - Transfer to Test Results is visible to the tester account (it deletes rows from `searches` after copying)
 - 2 harmless ESLint warnings in `security/eslint.security.config.mjs`
 
 ### Search and Benchmark Quality
-- Classic `search.js` still has hardcoded parameter fallbacks
-- `ai-search` Auto/Advanced toggle is still present (decide whether to remove, as on the classic Search page in v21.99)
 - Real `prompt_eval_count` capture (deferred)
 - Cross-scorer for the benchmark (scorer `gemma4` currently scores its own answers)
 - Fix Smart Search to return only matches (2-006)
@@ -106,6 +103,7 @@ Hybrid retrieval (semantic + keyword) is done. Remaining:
 
 | Version | Key Achievement |
 |---------|----------------|
+| v22.04 | Document Index Cards removed (6 search methods); classic Search has no parameter fallbacks; `test-query-intelligence.mjs` deleted; AI Search keeps Auto/Advanced |
 | v22.02 | Security fixes: no `NODE_ENV` bypasses, origin + CSRF on every `/api` request, session auth on previously open routes, login throttle |
 | v22.00 | Tester access decided at login from the tester email; no `TESTER_*` settings |
 | v21.99 | Search page drops Auto/Advanced toggle |

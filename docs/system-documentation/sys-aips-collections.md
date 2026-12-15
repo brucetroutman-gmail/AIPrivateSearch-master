@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.02
+**Version**: 22.04
 
 ---
 
@@ -19,7 +19,6 @@ Files in a collection folder:
 | `<name>.md` | Markdown converted from each non-Markdown source |
 | `collection.json` | Manifest: documents, converted file names, and the saved `searchSettings` |
 | `embeddings.db` | Chunk text and embeddings used by Smart Search, Hybrid Search and AI Document Chat |
-| `index-cards.db` | Document index cards (see [Document Index Cards](#document-index-cards)) |
 
 A collection needs a `collection.json` manifest. One without a manifest is reported as a legacy collection and must be deleted and recreated.
 
@@ -122,17 +121,6 @@ Run across **all** collections, one collection at a time, with a log panel:
 Differences from the per-collection editor:
 - Bulk process always processes every document in the collection's manifest; the editor processes the selected ones.
 - Bulk benchmark uses all search models and the first score model; the editor lets you choose. Settings follow the same precedence (benchmark-stored, then `searchSettings`, then defaults).
-
----
-
-## Document Index Cards
-
-Index cards are AI-generated summaries per document (title, document type, summary, topics, keywords, entities, dates), stored in `index-cards.db` and searched by the Document Index method.
-
-- The server can create, view, update and remove cards (`/api/multi-search/document-index-*`), using the first `document-index` category model in `models-list.json`.
-- The current collection editor has **no button** that creates, opens or removes cards. The functions remain in `collections-editor.html` but are not wired to the page. The Exact Search and AI Search pages do not offer the Document Index method either (only `multi-mode-search.html` and the test pages reference it).
-
-Treat Document Index Cards as available through the API and test pages only.
 
 ---
 

@@ -35,49 +35,6 @@ export class SetupGuidance {
     };
   }
   
-  static createDocIndexRequiredResult(collection, method) {
-    return {
-      results: [{
-        id: 'setup_doc_index',
-        title: '⚠️ Doc Indexes Required for Document Index Search',
-        excerpt: `Document Index Search requires Doc Indexes to be created for the <strong>${collection}</strong> collection.<br><br>` +
-                `<strong>What are Doc Indexes?</strong><br>` +
-                `Doc Indexes are AI-generated structured summaries and metadata for each document that enable fast, intelligent search.<br><br>` +
-                `<strong>To create Doc Indexes:</strong><br>` +
-                `1. Go to <a href="./collections.html" style="color: #3498db;">Collections Editor</a><br>` +
-                `2. Select the "${collection}" collection<br>` +
-                `3. Click "Create Doc Indexes" button<br>` +
-                `4. Wait for AI analysis to complete<br><br>` +
-                `<em>Note: This is a one-time setup process per collection.</em>`,
-        score: 1.0,
-        source: 'Setup Required'
-      }],
-      method: method,
-      total: 1,
-      message: `No Doc Index database found for collection: ${collection}. Create Doc Indexes first to use this search method.`
-    };
-  }
-  
-  static createEmptyDocIndexResult(collection, method) {
-    return {
-      results: [{
-        id: 'setup_doc_index_empty',
-        title: '⚠️ Empty Doc Index Database',
-        excerpt: `The Doc Index database exists but contains no documents for the <strong>${collection}</strong> collection.<br><br>` +
-                `<strong>To populate Doc Indexes:</strong><br>` +
-                `1. Go to <a href="./collections.html" style="color: #3498db;">Collections Editor</a><br>` +
-                `2. Select the "${collection}" collection<br>` +
-                `3. Click "Create Doc Indexes" button to reprocess documents<br><br>` +
-                `<em>This will analyze all documents in the collection with AI.</em>`,
-        score: 1.0,
-        source: 'Setup Required'
-      }],
-      method: method,
-      total: 1,
-      message: `No Doc Index found for collection: ${collection}. Create Doc Indexes first to use this search method.`
-    };
-  }
-  
   static createHybridEmbeddingsRequiredResult(collection) {
     return {
       results: [{

@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.02 | For end users of the AIPrivateSearch platform
+**Version**: 22.04 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -125,7 +125,7 @@ Your method choice is used as given.
 
 ## Search (classic page)
 
-The **Search** page runs one search at a time. It no longer has an Auto/Advanced toggle (v21.99); the controls are always shown.
+The **Search** page runs one search at a time. It no longer has an Auto/Advanced toggle (v21.99); the controls are always shown. If the Temperature, Context, Tokens or Top K lists do not load, the page shows "Search settings are not loaded. Reload the page." and does not search.
 
 1. Choose a **Source Type**: Local Model Only, Local Documents Only, or Local Model and Documents.
 2. For documents, choose a **Collection** and a **Search Type**.

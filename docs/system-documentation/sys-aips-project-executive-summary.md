@@ -1,7 +1,7 @@
 # AIPS Project Executive Summary
 
 **Project**: AIPrivateSearch (AIPS)
-**Repos**: aiprivatesearch v22.00 | aiprivatesearchcustmgr v2.06 | aiprivatesearchweb v1.60
+**Repos**: aiprivatesearch v22.04 | aiprivatesearchcustmgr v2.06 | aiprivatesearchweb v1.60
 **License**: CC BY-NC-ND | **Website**: AIPrivateSearch.com
 
 ---
@@ -36,15 +36,15 @@ The AI runs locally using open-source models. There's no cloud upload, no per-qu
 
 ## What It Does
 
-**AIPrivateSearch** — the core product — gives users seven ways to search their documents:
-- Exact methods: find specific phrases, rank documents by topic, search AI-generated index cards
+**AIPrivateSearch** — the core product — gives users six ways to search their documents:
+- Exact methods: find specific phrases, rank documents by topic
 - AI methods: semantic search, hybrid search, direct AI answers, AI document chat
 
 All AI processing runs locally via Ollama. Internet is needed for installation, model downloads and licence validation.
 
 **AI Scoring** evaluates response quality automatically — Accuracy, Relevance, and Organization — using a second local model. No external scoring service.
 
-**Document Collections** let users organize their files, generate vector embeddings for semantic search (stored locally), and create AI-generated index cards per document. A per-collection Benchmark records the best context size, topK, temperature and token limit and uses them as that collection's search defaults. A model- and computer-aware recommender suggests which local models to use.
+**Document Collections** let users organize their files, generate vector embeddings for semantic search (stored locally). A per-collection Benchmark records the best context size, topK, temperature and token limit and uses them as that collection's search defaults. A model- and computer-aware recommender suggests which local models to use.
 
 ---
 
@@ -94,7 +94,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 - **No per-query cost** — local models mean no API fees, ever
 - **Works offline for search** — documents and AI processing stay on the computer; internet is needed only for install, model downloads and licence validation
 - **Model agnostic** — works with any Ollama-compatible model
-- **7 search methods** — exact and AI methods in one platform
+- **6 search methods** — exact and AI methods in one platform
 - **60-day free trial** — low barrier to try, high confidence to buy
 
 ---
@@ -103,7 +103,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 
 | App | Version | Status |
 |-----|---------|--------|
-| aiprivatesearch | v22.00 | Production — all 7 search methods working; security hardening items open (see `sys-aips-todo.md`) |
+| aiprivatesearch | v22.04 | Production — all 6 search methods working; security hardening items open (see `sys-aips-todo.md`) |
 | aiprivatesearchcustmgr | v2.06 | Production — Stripe sandbox tested, go-live checklist pending |
 | aiprivatesearchweb | v1.60 | Production — marketing site live |
 

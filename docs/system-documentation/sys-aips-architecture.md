@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.02
+**Version**: 22.04
 
 ## System Overview
 
@@ -95,7 +95,7 @@ aiprivatesearch/
 │       ├── db.mjs                  # Lazy MySQL pool (null when DB_* missing)
 │       ├── auth/                   # userManager, passwordHasher, loginThrottle, testerAccount, subscriptionManager
 │       ├── licensing/              # device-license-client, licenseClientProvider, testerLicense
-│       ├── search/                 # LineSearch, DocumentIndex, DocumentSearch, SmartSearch,
+│       ├── search/                 # LineSearch, DocumentSearch, SmartSearch,
 │       │                           # HybridSearch, AIDirectSearch, AIDocumentChat,
 │       │                           # SearchOrchestrator, QueryAnalyzer
 │       ├── documents/              # documentProcessor, unifiedEmbeddingService
@@ -133,13 +133,12 @@ Runtime data lives outside the repo, under `/Users/Shared/AIPrivateSearch/`. The
 
 ---
 
-## 7 Search Methods
+## 6 Search Methods
 
 | Method | Type | Description |
 |--------|------|-------------|
 | Line Search | Exact | Line-by-line text matching with AND logic, wildcards, deduplication |
 | Document Search | Exact | Indexed full-text search with ranking and stemming |
-| Document Index Cards | Exact | Structured metadata queries against document index |
 | Smart Search | AI | Semantic similarity using the collection's stored embeddings |
 | Hybrid Search | AI | Combined keyword + semantic scoring, then an answer generation step (RAG) |
 | AI Direct | AI | Direct Ollama model response, no document context |

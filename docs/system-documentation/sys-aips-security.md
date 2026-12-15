@@ -1,6 +1,6 @@
 # AIPrivateSearch Security Guide
 
-**Version**: 22.02
+**Version**: 22.04
 
 ---
 
@@ -81,7 +81,7 @@ Applied to every `/api` request through `app.use('/api', validateOrigin, validat
 | Tier | Name | Notes |
 |------|------|-------|
 | 1 | Standard | Search, scoring, collections |
-| 2 | Premium | Adds model management, config editing, document index editing |
+| 2 | Premium | Adds model management, config editing, Collections editor step buttons |
 | 3 | Professional | Full access |
 
 The tier comes from the customer record in custmgr at activation (see `sys-aips-licensing.md`).
@@ -178,7 +178,6 @@ These are open. They are mitigated mainly by the loopback-only binding. Closed i
 | CSRF tokens and login throttle in memory | Cleared on server restart. |
 | CSP allows `'unsafe-inline'` scripts | Required by current pages. |
 | No MFA or password reset | |
-| Dev script `test-query-intelligence.mjs` | `server/s01_server-first-app/test-query-intelligence.mjs` calls `/api/search` and no longer works without a session and CSRF token. |
 
 ---
 

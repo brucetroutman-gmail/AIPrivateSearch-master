@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.02 | Active task tracking
+**Version**: 22.04 | Active task tracking
 
 ---
 
@@ -10,7 +10,7 @@ touch ups:
 
 ---
 
-## OPEN ITEMS (v22.02)
+## OPEN ITEMS (v22.04)
 
 ### O-001 — Development-Mode Bypass ✅ v22.02
 `NODE_ENV=development` used to make API-key `requireAuth` and CSRF checks pass.
@@ -27,9 +27,9 @@ touch ups:
 It deletes rows from `searches` after copying.
 - [ ] Hide it from the tester account or stop it deleting source rows
 
-### O-004 — Classic Search / AI Search Cleanup
-- [ ] Remove hardcoded parameter fallbacks in classic `search.js`
-- [ ] Decide whether to remove the Auto/Advanced toggle on `ai-search` (removed from the classic Search page in v21.99)
+### O-004 — Classic Search / AI Search Cleanup ✅ v22.04
+- [x] Hardcoded parameter fallbacks removed from classic `search.js`. If the temperature/context/tokens/topK lists do not load, the page shows "Search settings are not loaded. Reload the page." and does not search
+- [x] AI Search keeps its Auto/Advanced toggle (owner decision)
 
 ### O-005 — Benchmark Measurement
 - [ ] Capture real `prompt_eval_count` (deferred)
@@ -66,9 +66,8 @@ It deletes rows from `searches` after copying.
 - [ ] CSRF tokens and the login throttle are in memory (cleared on server restart)
 - [ ] Tester gate is a convenience gate, not a security boundary
 
-### O-014 — Dev Script `test-query-intelligence.mjs`
-`server/s01_server-first-app/test-query-intelligence.mjs` calls `/api/search` and no longer works without a session and CSRF token.
-- [ ] Update it to log in and send `X-CSRF-Token`, or retire it
+### O-014 — Dev Script `test-query-intelligence.mjs` ✅ v22.04
+- [x] Script deleted in v22.04 (it stopped working in v22.02)
 
 ---
 
@@ -325,6 +324,12 @@ For structured record collections (Medical, HR, Law), build a simple entity inde
 ---
 
 ## RECENTLY COMPLETED
+
+### v22.04
+- Document Index Cards removed entirely: the `document-index` search method, index-card creation/view/edit/export/remove, `DocumentIndex.mjs`, `NLPAnalytics.mjs`, the `/api/multi-search/document-index*` and `cleanup-meta-files` routes, `documentIndexSearchCommon.js`, the dead editor code in `collections-editor.html`, the Guides link and Videos demo card 05. The app has 6 search methods. `POST /api/search` with `searchType: "document-index"` returns HTTP 500 "Unknown search method"
+- Multi-mode search page no longer throws before every search (it cleared a removed container)
+- O-004: classic `search.js` has no parameter fallbacks and no stale `qwen2:0.5b` preselection; AI Search keeps Auto/Advanced (owner decision)
+- O-014: `test-query-intelligence.mjs` deleted
 
 ### v22.02
 - Security fixes: no `NODE_ENV` bypasses; origin check on every `/api` request; CSRF on all state-changing requests; API-key auth replaced by session auth; sessions required on previously open routes (O-001, O-002); client `apiConfig.js` adds `Authorization` and `X-CSRF-Token`; idle session timeout; per-email login throttle; licence checker no longer caches a "server not responding" result

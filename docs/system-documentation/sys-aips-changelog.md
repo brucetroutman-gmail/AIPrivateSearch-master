@@ -5,7 +5,15 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.03 (current)
+## v22.04 (current)
+- Document Index Cards removed entirely: the `document-index` search method and index-card creation, view, edit, export and remove. Removed server `lib/search/DocumentIndex.mjs`, `lib/nlp/NLPAnalytics.mjs`, the orchestrator method and wrappers, `POST /api/multi-search/document-index`, `-create`, `-create-single`, `-view`, `-update`, `-update-all`, `-status`, `-remove` and `cleanup-meta-files`, and the SetupGuidance helpers. Removed client `documentIndexSearchCommon.js` (script tags and call sites), the dead index-card code and editor modal in `collections-editor.html`, the Guides link and Videos demo card 05. The app has 6 search methods. `POST /api/search` with `searchType: "document-index"` now returns HTTP 500 "Unknown search method"
+- Kept: the positional TestCode digit for document-index (other codes do not shift), the `doc-index-edit-only` CSS class (it wraps Collections editor buttons) and the sample `index-cards.db` files under `sources/` (unused)
+- Multi-mode search page (`multi-mode-search.html`) fixed: it cleared a non-existent `document-index-container` and threw before every search
+- Classic Search page (`search.js`): no hardcoded parameter fallbacks. If the temperature, context, tokens or topK lists do not load it shows "Search settings are not loaded. Reload the page." and does not search; a failed config list load shows an error; the stale `qwen2:0.5b` preselection is removed
+- Dev script `test-query-intelligence.mjs` deleted (it stopped working in v22.02)
+- Owner decision: AI Search keeps its Auto/Advanced toggle
+
+## v22.03
 - Login, "Go to Application" and the activation page now go to `./` instead of `index.html`; `serve` redirects `index.html` twice, which could leave a blank window (same cause as the v21.97 logo fix)
 - Page-name checks normalise `serve`'s extensionless URLs (`/videos` → `videos.html`), so public pages are recognised as public
 
