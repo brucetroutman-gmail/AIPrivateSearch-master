@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.02 (current)
+## v22.03 (current)
+- Login, "Go to Application" and the activation page now go to `./` instead of `index.html`; `serve` redirects `index.html` twice, which could leave a blank window (same cause as the v21.97 logo fix)
+- Page-name checks normalise `serve`'s extensionless URLs (`/videos` → `videos.html`), so public pages are recognised as public
+
+## v22.02
 - Security: no `NODE_ENV` bypasses; `NODE_ENV` no longer affects auth or CSRF. `validateOrigin` runs on every `/api` request (`http://localhost` / `http://127.0.0.1` on the `app.json` ports; no `Origin` header allowed) and CSRF on every POST/PUT/PATCH/DELETE (tokens valid 1 hour, max 5000, not keyed by IP)
 - API-key auth removed: `requireAuth` / `requireAdminAuth` require a login session (`requireAdminAuth` also admin role); `x-api-key`, `API_KEY`, `ADMIN_KEY` unused
 - Session now required on multi-search, sentence-transformers, recommender, search-logs, error-log, documents (except the document GET/view links), breadcrumbs reads, test results. Admin required for `DELETE /api/error-log`, `DELETE /api/breadcrumbs`, `PUT /api/config/:filename`. `POST /api/config/subscription-tier` accepts only the caller's own tier

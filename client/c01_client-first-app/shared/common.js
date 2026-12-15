@@ -888,7 +888,10 @@ document.addEventListener('DOMContentLoaded', async function() {
   loadTheme();
   
   // Skip authentication check on licensing pages
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  // `serve` drops `.html` from URLs (/videos.html -> /videos), so normalise before comparing.
+  const lastSegment = window.location.pathname.split('/').pop();
+  const currentPage = !lastSegment || lastSegment === 'index' ? 'index.html'
+    : (lastSegment.endsWith('.html') ? lastSegment : `${lastSegment}.html`);
   const licensingPages = ['license-activation.html', 'index.html', 'videos.html'];
   
   console.log('🚀 COMMON.JS: Current page check:', { currentPage, isLicensingPage: licensingPages.includes(currentPage) });

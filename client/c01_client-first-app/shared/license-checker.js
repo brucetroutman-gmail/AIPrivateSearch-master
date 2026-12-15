@@ -166,7 +166,9 @@ class LicenseChecker {
 
     // Redirect to activation if required
     async enforceActivation(exemptPages = ['license-activation.html', 'index.html', 'user-management.html', 'videos.html']) {
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const lastSegment = window.location.pathname.split('/').pop(); // serve drops .html
+        const currentPage = !lastSegment || lastSegment === 'index' ? 'index.html'
+            : (lastSegment.endsWith('.html') ? lastSegment : `${lastSegment}.html`);
         if (exemptPages.includes(currentPage)) return false;
 
         const status = await this.checkLicenseStatus();
@@ -213,7 +215,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.log('🔐 LICENSE CHECKER: Step 2a - License status received:', status);
         
         // Skip license enforcement if in fallback mode, valid license, or on user auth pages
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const lastSegment = window.location.pathname.split('/').pop(); // serve drops .html
+        const currentPage = !lastSegment || lastSegment === 'index' ? 'index.html'
+            : (lastSegment.endsWith('.html') ? lastSegment : `${lastSegment}.html`);
         console.log('🔐 LICENSE CHECKER: Step 2b - Current page:', currentPage);
         
         const userAuthPages = ['user-management.html', 'login.html', 'register.html', 'videos.html'];
