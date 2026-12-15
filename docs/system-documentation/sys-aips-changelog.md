@@ -5,7 +5,12 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.07 (current)
+## v22.08 (current)
+- Removed the `test-collection` sample folder (repo and the dev machine's live sources)
+- New v22 todo (`sys-aips-todo.md`); the v21 list is archived as `archive/sys-aips-todo-v21.md`
+- New regression test plan `docs/aips-Test-plan-v22.md` (install, login and security, tester, search pages, collections, logs)
+
+## v22.07
 - Removed the 8 unused sample `index-cards.db` files (repo and the live sources folder on the dev machine)
 - `.env-aips` no longer carries `NODE_ENV`, `API_KEY`, `ADMIN_KEY` (nothing reads them): removed from `start.sh`, `server/s01_server-first-app/.env.example` and the installer templates; `server.mjs` stops at the first `.env-aips` it finds instead of keying on `API_KEY`
 - Installer templates (aiprivatesearchweb) no longer write the unused `EMAIL_*` settings, which included a Gmail app password

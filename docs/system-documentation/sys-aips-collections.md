@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.07
+**Version**: 22.08
 
 ---
 
@@ -26,7 +26,7 @@ A collection needs a `collection.json` manifest. One without a manifest is repor
 
 ## Sample Collections
 
-The repo ships `sources/local-documents/` with these samples, named `Sample_*`: `A-Poem`, `DocType-Test`, `Family-Documents`, `Federalist-Papers`, `Human-Resources`, `Law-Office`, `Medical-Practice`, `My-Emails`, `My-Literature`, `USA-History`, plus `test-collection`. Which ones exist on a given machine depends on the install.
+The repo ships `sources/local-documents/` with these samples, named `Sample_*`: `A-Poem`, `DocType-Test`, `Family-Documents`, `Federalist-Papers`, `Human-Resources`, `Law-Office`, `Medical-Practice`, `My-Emails`, `My-Literature`, `USA-History`. Which ones exist on a given machine depends on the install.
 
 ---
 

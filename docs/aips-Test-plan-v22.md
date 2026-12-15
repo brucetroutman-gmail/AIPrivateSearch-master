@@ -1,0 +1,130 @@
+# AIPrivateSearch v22 Regression Test Plan
+
+**Version under test**: 22.08 or later · **Where**: the Mac mini (never the dev machine)
+**Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
+
+Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
+message, and the matching lines from **View Logs → System Logs** (and the browser Console if relevant).
+
+Accounts used: your own admin account, and the tester account `adm-prem-test@a.com`.
+
+---
+
+## A. Install and start
+
+- [ ] **A1 — Fresh install.** Install from the current DMG on a clean machine (or after Uninstall).
+  - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the ten `Sample_*` folders and no `test-collection`; `/Users/Shared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
+  - Result:
+- [ ] **A2 — Update keeps your data.** Add a collection of your own, then run Update.
+  - Pass: the `Sample_*` folders are refreshed and your own collection and its documents are unchanged.
+  - Result:
+- [ ] **A3 — Start App.** Launch from the app icon three times (quit Chrome between launches).
+  - Pass: the window never opens blank; it shows the home page with header and footer.
+  - Result:
+- [ ] **A4 — Home page state.** Check the home page logged out, then logged in.
+  - Pass: logged out shows "You are not logged in" and **Log In**; logged in shows "Logged in as …" with **Open AI Search**, **Exact Search**, **Collections** and the menu.
+  - Result:
+
+---
+
+## B. Login and security
+
+- [ ] **B1 — Login/logout cycles.** Log in, log out, log in, log out (from User Management and from the user icon).
+  - Pass: every step lands on a page with content; after login you return to the home page.
+  - Result:
+- [ ] **B2 — Failed-login limit.** On a spare account, enter a wrong password 6 times.
+  - Pass: the 6th attempt says "Too many failed logins for this account. Try again in N minute(s)." The correct password is also refused until the time passes.
+  - Result:
+- [ ] **B3 — Admin-only areas.** Log in as a searcher (non-admin) account.
+  - Pass: no **System Logs** tab on View Logs; saving a config file in Configurations is refused.
+  - Result:
+- [ ] **B4 — Other origins refused.** On the mini in Terminal:
+  `curl -s -X POST -H "Origin: https://example.com" http://localhost:56306/api/search -d '{}'`
+  - Pass: `{"error":"Forbidden origin"}`.
+  - Result:
+- [ ] **B5 — Not reachable from the network.** From another computer: `curl -m 5 http://<mini-ip>:56306/api/version` and `curl -m 5 http://<mini-ip>:56305/`.
+  - Pass: both fail to connect.
+  - Result:
+- [ ] **B6 — Session survives a long run.** Start **Benchmark All Collections** and leave it running past one hour.
+  - Pass: it finishes without "Authentication required" errors in its log.
+  - Result:
+
+---
+
+## C. Tester account
+
+- [ ] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
+  - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
+  - Result:
+- [ ] **C2 — Results saved to the test database.** Run one No Documents test and one Documents test.
+  - Pass: each shows `Saved to database (ID: n)`.
+  - Result:
+- [ ] **C3 — Other accounts.** Log in as your own admin account.
+  - Pass: no Test menu; opening `test-nodocuments.html` directly and running a test fails to save with "only available when logged in as the tester account".
+  - Result:
+- [ ] **C4 — Database switched off.** Run `tools/testdb.sh off`, restart, log in as the tester, run a test; then `tools/testdb.sh on` and restart.
+  - Pass: with it off the save fails with "Database not configured"; with it on, saving works again.
+  - Result:
+
+---
+
+## D. Search pages
+
+- [ ] **D1 — AI Search, several models.** Pick a benchmarked collection; the recommended models are starred and pre-checked. Search with two models checked, in Auto and in Advanced mode.
+  - Pass: one section per model, the second waits for the first; context-fit note shown; each answer ends with an **Elapsed time** line; the performance table has one row per method and model.
+  - Result:
+- [ ] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
+  - Pass: results with working document links (they open in a new tab).
+  - Result:
+- [ ] **D3 — Classic Search.** One search with Source = Local Model Only and one with a document source and Hybrid Search.
+  - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled.
+  - Result:
+- [ ] **D4 — Fewer results than the previous run** (touch-up T-02). Run a search that returns 3 cards, then one that returns 2.
+  - Pass: only 2 cards are shown. (Expected to fail until T-02 is fixed.)
+  - Result:
+- [ ] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
+  - Pass: the result area shows "Search failed: …", not "No results found".
+  - Result:
+
+---
+
+## E. Collections
+
+- [ ] **E1 — New collection.** Create a collection, upload a PDF and a Word file, run **Process Source Files**.
+  - Pass: conversion, embedding and search settings complete; **View Manifest** shows the name, documents and `searchSettings`.
+  - Result:
+- [ ] **E2 — Benchmark one collection.** In the editor, run **Run Benchmark**.
+  - Pass: status changes to ✅ benchmarked and the button disappears; AI Search then stars models for it.
+  - Result:
+- [ ] **E3 — Bulk Process All Collections.** On the Collections page.
+  - Pass: every `Sample_*` collection converts, embeds and gets search settings with no errors in the log.
+  - Result:
+- [ ] **E4 — All document types** (Sample_DocType-Test).
+  - Pass: every file converts and embeds; any failure names the file and the reason.
+  - Result:
+- [ ] **E5 — Display checks.** Long collection names (e.g. `Sample_Federalist-Papers`) are not cut off in the Search and AI Search dropdowns; parameter labels show; premium-only controls are hidden for a standard account.
+  - Result:
+
+---
+
+## F. Logs and options
+
+- [ ] **F1 — View Logs.** Search Logs tab lists recent searches; as an admin, System Logs lists the log files and the **Contains** filter works.
+  - Result:
+- [ ] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
+  - Result:
+- [ ] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search and on Search, open Exact Search, log out; then load the log and click Download.
+  - Pass: `page_load`, `search_submitted`, login and logout entries appear; the download saves `breadcrumbs.log`.
+  - Result:
+- [ ] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
+  - Pass: the tooltip shows. (Expected to fail until T-01 is fixed.)
+  - Result:
+
+---
+
+## G. General
+
+- [ ] **G1 — No console errors** on the home page, AI Search, Collections and View Logs during the tests above.
+  - Result:
+- [ ] **G2 — Header and footer** present on every page visited; the logo returns to the home page.
+  - Result:
