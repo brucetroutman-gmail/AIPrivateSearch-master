@@ -1,4 +1,4 @@
-// Common response display functionality for both search and multi-mode pages
+// Common response display functionality for the search pages
 
 window.responseDisplayCommon = {
     // Methods that show an elapsed-time line under their results (the AI-backed methods).

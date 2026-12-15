@@ -1,4 +1,4 @@
-// Common Smart Search (vector search) functionality for both search and multi-mode pages
+// Common Smart Search (vector search) functionality for the search pages
 
 window.smartSearchCommon = {
     // Perform Smart Search using vector similarity

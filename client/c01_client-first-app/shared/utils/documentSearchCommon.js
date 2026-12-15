@@ -1,4 +1,4 @@
-// Common document search functionality for both search and multi-mode pages
+// Common document search functionality for the search pages
 // Note: Requires highlightRenderer.js to be loaded
 
 class DocumentSearchCommon {

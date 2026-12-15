@@ -2146,7 +2146,7 @@ mark.search-highlight,
   border-radius: 50%;
 }
 
-/* ===== shared: search.html / ai-search.html / exact-search.html / multi-mode-search.html ===== */
+/* ===== shared: search.html / ai-search.html / exact-search.html ===== */
 .method-selection {
     margin: 20px 0;
     padding: 15px;
@@ -2219,7 +2219,7 @@ mark.search-highlight,
 .sortable.asc .sort-arrow::after { content: '▲'; opacity: 1; }
 .sortable.desc .sort-arrow::after { content: '▼'; opacity: 1; }
 
-/* ===== shared: ai-search.html / multi-mode-search.html ===== */
+/* ===== ai-search.html ===== */
 .param-select {
     padding: 8px;
     margin: 0 5px;
@@ -2252,19 +2252,6 @@ mark.search-highlight,
 .ai-chat-answer ul, .ai-chat-answer ol { padding-left: 1.5rem; margin: 0.5rem 0; }
 .ai-chat-answer hr { border: none; border-top: 1px solid var(--border-color); margin: 1rem 0; }
 .ai-chat-answer a { color: var(--primary-color); }
-
-/* ===== multi-mode-search.html (controls-container override) ===== */
-.controls-container-mm {
-    display: flex !important;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 15px;
-    align-items: center;
-}
-.controls-container-mm select {
-    flex: 1;
-    min-width: 120px;
-}
 
 /* ===== search.html ===== */
 /* Scoped under .page-content (search.html body wrapper) to preserve the

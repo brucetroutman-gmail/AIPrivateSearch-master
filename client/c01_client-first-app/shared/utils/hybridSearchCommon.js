@@ -1,4 +1,4 @@
-// Common Hybrid Search functionality for both search and multi-mode pages
+// Common Hybrid Search functionality for the search pages
 
 window.hybridSearchCommon = {
     // Perform Hybrid Search combining keyword and semantic methods.

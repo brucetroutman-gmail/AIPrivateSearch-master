@@ -1,6 +1,6 @@
 # AIPrivateSearch Security Guide
 
-**Version**: 22.04
+**Version**: 22.05
 
 ---
 

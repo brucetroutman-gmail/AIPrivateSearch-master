@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.04 (current)
+## v22.05 (current)
+- Removed the unused Multi-Mode Search page (`multi-mode-search.html` / `.js`); it had no menu entry, only a Guides link (also removed). AI Search and Exact Search cover the same methods
+- Its page-only CSS (`.controls-container-mm`) removed; contributing guide's "Adding a New Search Method" steps now point at `search-types.json`, `searchManager.js`, `EXACT_METHODS` and `AI_METHODS`
+
+## v22.04
 - Document Index Cards removed entirely: the `document-index` search method and index-card creation, view, edit, export and remove. Removed server `lib/search/DocumentIndex.mjs`, `lib/nlp/NLPAnalytics.mjs`, the orchestrator method and wrappers, `POST /api/multi-search/document-index`, `-create`, `-create-single`, `-view`, `-update`, `-update-all`, `-status`, `-remove` and `cleanup-meta-files`, and the SetupGuidance helpers. Removed client `documentIndexSearchCommon.js` (script tags and call sites), the dead index-card code and editor modal in `collections-editor.html`, the Guides link and Videos demo card 05. The app has 6 search methods. `POST /api/search` with `searchType: "document-index"` now returns HTTP 500 "Unknown search method"
 - Kept: the positional TestCode digit for document-index (other codes do not shift), the `doc-index-edit-only` CSS class (it wraps Collections editor buttons) and the sample `index-cards.db` files under `sources/` (unused)
 - Multi-mode search page (`multi-mode-search.html`) fixed: it cleared a non-existent `document-index-container` and threw before every search
