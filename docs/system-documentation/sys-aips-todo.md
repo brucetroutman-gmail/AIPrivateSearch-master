@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.05 | Active task tracking
+**Version**: 22.06 | Active task tracking
 
 ---
 

@@ -52,16 +52,12 @@ npm run lint:security
 # Auto-fix security issues where possible
 npm run lint:fix
 
-# Apply manual security fixes
-npm run security-fix
-
 # Full security audit
 npm run security-full
 ```
 
 ### Configuration Files
 - `eslint.security.config.mjs` - Main security-focused ESLint configuration
-- `security-fixes.mjs` - Automated security fix script
 
 ## Security Fixes Applied
 

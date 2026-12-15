@@ -33,16 +33,12 @@ Credential Security: security/detect-possible-timing-attacks
 # Run security linting
 npm run lint:security
 
-# Apply automated fixes
-npm run security-fix
-
 # Full security audit
 npm run security-full
 ```
 
 📁 Security Files Location:
 - `security/eslint.security.config.mjs` - ESLint security configuration
-- `security/security-fixes.mjs` - Automated security fixes
 - `security/SECURITY_README.md` - This documentation
 - `security/setup-vscode-eslint.sh` - Optional: installs the VS Code ESLint extension so findings show as you type (`bash security/setup-vscode-eslint.sh`)
 🎯 Next Steps:

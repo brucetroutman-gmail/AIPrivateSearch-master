@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.05 (current)
+## v22.06 (current)
+- Deleted `security/security-fixes.mjs` and the `npm run security-fix` script: an obsolete one-off that would overwrite `lib/utils/secureFileOps.mjs` with an outdated allow-list and rewrite every `innerHTML =` in `shared/common.js` to `textContent`
+- `npm run security-check` now points at `security/security-check.sh` (the old path did not exist)
+
+## v22.05
 - Removed the unused Multi-Mode Search page (`multi-mode-search.html` / `.js`); it had no menu entry, only a Guides link (also removed). AI Search and Exact Search cover the same methods
 - Its page-only CSS (`.controls-container-mm`) removed; contributing guide's "Adding a New Search Method" steps now point at `search-types.json`, `searchManager.js`, `EXACT_METHODS` and `AI_METHODS`
 
