@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.10 | For end users of the AIPrivateSearch platform
+**Version**: 22.11 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -212,7 +212,7 @@ The shared tester login is `adm-prem-test@a.com`. It only works on a machine lic
 |---------|----------|
 | Home page says the server is not responding | Start the app with **Start App** and reload |
 | No results from Smart Search or Hybrid Search | Process the collection (**Process Source Files**) |
-| AI methods show an error right after a search | Read the message. Common causes: the model is not installed, Ollama is not running, the collection is not processed. Auto mode also needs the `gemma2:2b` model |
+| AI methods show an error right after a search | Read the message. Common causes: the model is not installed, Ollama is not running, the collection is not processed. Auto mode and every search also need the analysis model (`granite4.2:3b`, the `analysis` entry in `models-list.json`) |
 | No stars in the Models list | The collection has not been benchmarked yet |
 | ⚠ context note | Lower **Context** to the suggested value |
 | Scores not appearing | On the Search page, check **Generate scores** and pick a score model |

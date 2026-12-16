@@ -13,7 +13,7 @@ const OLLAMA_HOST = 'http://localhost:11434';
 const maxContextCache = new Map();
 
 // Fallback when /api/show is unreachable or omits the field. 8192 is the smallest native
-// window among the installed models (gemma2:2b), so it is a safe floor that will not push
+// window among the models in models-list.json, so it is a safe floor that will not push
 // any model past its real limit.
 const DEFAULT_MAX_CONTEXT = 8192;
 

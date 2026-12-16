@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.10
+**Version**: 22.11
 
 ---
 
@@ -30,7 +30,9 @@ The System Logs tab lists `.log`, `.json` and `.txt` files, shows the tail of a 
 | Redirected to `config-error.html` ("Configuration Missing") | Browser could not load `./config/app.json` | Check the frontend server is running and `config/app.json` exists in the frontend directory |
 | Backend starts but frontend 404 | Wrong working directory | Run `./start.sh` from the repo root |
 | Server starts but logs `Remote database not configured` | `DB_*` settings absent | Normal. The database is optional (see Database Issues) |
-| Searches and Benchmark runs fail with `Query analysis failed: the analysis model "gemma2:2b" is not installed` (HTTP 500) | The query-analysis model is missing. It is in `models-list.json` (category `analysis`) since v22.10, so Install and Update pull it; installs made before then do not have it | Run `ollama pull gemma2:2b`, or run Update from the app |
+| Searches and Benchmark runs fail with `Query analysis failed: the analysis model "<name>" is not installed` (HTTP 500) | The query classifier model named in the `analysis` entry of `models-list.json` is not installed on this machine (installs made before v22.11 may not have it) | Run `ollama pull <name>` (`granite4.2:3b` by default), or run Update from the app |
+| `Query analysis failed: no analysis model is configured` | `models-list.json` has no entry with category `analysis` | Add `{ "category": "analysis", "modelName": "granite4.2:3b", "size": "2.2 GB" }` |
+| `Query analysis parse failed: unrecognised query type …` | The classifier model answered outside the expected `fact` / `analysis` / `creative` format | Try again; if it repeats, choose another model for the `analysis` entry |
 
 ### Ollama not running
 ```bash

@@ -76,8 +76,8 @@ pull_model_safe() {
 if [ -f "client/c01_client-first-app/config/models-list.json" ]; then
     REQUIRED_MODELS=$(grep '"modelName"' client/c01_client-first-app/config/models-list.json | cut -d'"' -f4 | sort -u)
 else
-    echo "⚠️  models-list.json not found, using fallback models"
-    REQUIRED_MODELS="qwen2:0.5b gemma2:2b qwen2.5:3b"
+    echo "❌ client/c01_client-first-app/config/models-list.json not found: cannot tell which models to pull"
+    exit 1
 fi
 
 echo "🔍 Checking required models..."

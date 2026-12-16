@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.10
+**Version**: 22.11
 
 ---
 
@@ -40,7 +40,7 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 | Exact Search | Line and Document Search | No |
 
 ### Auto mode (AI Search)
-1. A local model (`gemma2:2b`, fixed in `QueryAnalyzer`) classifies the query as `fact`, `analysis` or `creative` and rates its quality. If that model is not installed, analysis fails and the search shows an error instead of continuing.
+1. A local model (the first `analysis` entry in `models-list.json`, `granite4.2:3b` by default; there is no built-in default) classifies the query as `fact`, `analysis` or `creative` and rates its quality. If there is no `analysis` entry, the model is not installed, or its answer is not in the expected format, analysis fails and the search shows an error instead of continuing.
 2. A vague query may be improved. The improved text is shown in **🧠 Smart Search Details**.
 3. The method is chosen from the type:
 

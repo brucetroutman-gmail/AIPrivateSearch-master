@@ -1,5 +1,8 @@
 import { Ollama } from 'ollama';
+import path from 'path';
+import { secureFs } from '../utils/secureFileOps.mjs';
 import { logger } from '../../../../shared/utils/logger.mjs';
+import { AppConfig } from '../utils/appConfig.mjs';
 
 /**
  * QueryAnalyzer - Intelligent query processing for automatic search optimization
@@ -12,9 +15,37 @@ import { logger } from '../../../../shared/utils/logger.mjs';
  * - Supports test mode bypass for controlled testing
  */
 export class QueryAnalyzer {
-  constructor() {
+  constructor({ readModelsList = null } = {}) {
     this.ollama = new Ollama({ host: 'http://localhost:11434' });
-    this.analysisModel = 'gemma2:2b'; // Fast query classifier; listed in models-list.json (category 'analysis') so the installer pulls it
+    // Returns { file, text }. Replaceable so tests need no real config folder.
+    this.readModelsList = readModelsList || (async () => {
+      const file = path.join(AppConfig.getConfigLocation(), 'models-list.json');
+      return { file, text: await secureFs.readFile(file, 'utf8') };
+    });
+    this.analysisModel = null; // set from models-list.json on each analysis
+  }
+
+  /**
+   * The classifier model is the first entry with category "analysis" in models-list.json (the
+   * installer pulls every model in that file). There is no built-in default: a missing entry is
+   * an error, not a silent choice of some model.
+   */
+  async resolveAnalysisModel() {
+    let file = 'models-list.json';
+    let list;
+    try {
+      const loaded = await this.readModelsList();
+      file = loaded.file;
+      list = JSON.parse(loaded.text);
+    } catch (error) {
+      throw new Error(`cannot read ${file} (${error.message})`);
+    }
+    const entry = (list.models || []).find(m => m.category === 'analysis' && m.modelName);
+    if (!entry) {
+      throw new Error(`no analysis model is configured: add { "category": "analysis", "modelName": "<model>" } to ${file}`);
+    }
+    this.analysisModel = entry.modelName;
+    return entry.modelName;
   }
 
   /**
@@ -40,6 +71,7 @@ export class QueryAnalyzer {
 
       logger.log('[QueryAnalyzer] Analyzing query:', userQuery);
 
+      await this.resolveAnalysisModel();
       const analysisPrompt = this.buildAnalysisPrompt(userQuery);
 
       const response = await this.ollama.chat({
@@ -124,14 +156,18 @@ Response format (valid JSON only):
         throw new Error('Missing required fields in analysis');
       }
 
-      // Normalize values
-      analysis.type = ['fact', 'analysis', 'creative'].includes(analysis.type) 
-        ? analysis.type 
-        : 'analysis';
-      
-      analysis.quality = ['good', 'needs-improvement'].includes(analysis.quality)
-        ? analysis.quality
-        : 'good';
+      // Case and surrounding spaces do not matter ("Fact", " good "); any other value is an
+      // error, not a silent default, so a classifier that drifts from the format is visible.
+      const type = String(analysis.type).trim().toLowerCase();
+      const quality = String(analysis.quality).trim().toLowerCase();
+      if (!['fact', 'analysis', 'creative'].includes(type)) {
+        throw new Error(`unrecognised query type "${analysis.type}" (expected fact, analysis or creative)`);
+      }
+      if (!['good', 'needs-improvement'].includes(quality)) {
+        throw new Error(`unrecognised quality "${analysis.quality}" (expected good or needs-improvement)`);
+      }
+      analysis.type = type;
+      analysis.quality = quality;
 
       return analysis;
 

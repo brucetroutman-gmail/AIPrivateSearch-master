@@ -5,7 +5,12 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.10 (current)
+## v22.11 (current)
+- The query classifier (Query Intelligence Layer) no longer has a hardcoded model. It uses the first `analysis` entry in `models-list.json`, now `granite4.2:3b`; `gemma2:2b` is no longer used anywhere. No entry gives a clear error instead of a default
+- The classifier's answer is now matched without regard to case or spaces; any other type or quality value is an error instead of silently becoming `analysis` / `good`
+- The classifier's quality with `granite4.2:3b` is not yet compared with the old `gemma2:2b`: check Auto mode picks sensible methods
+
+## v22.10
 - Fixed Benchmark / Benchmark All failing on installs without `gemma2:2b` (`Query Intelligence Layer failed … model 'gemma2:2b' not found`): added `gemma2:2b` to `models-list.json` as category `analysis` so Install and Update pull it; the error now says which model is missing and how to install it
 - Benchmark and Benchmark All stop after 3 failed runs in a row instead of repeating the same failure for every run and collection (this also stopped the HTTP 429 "Too many requests" that the failure flood caused on `POST /api/search`). A collection that records nothing is shown as failed, and Benchmark All stops at it
 
