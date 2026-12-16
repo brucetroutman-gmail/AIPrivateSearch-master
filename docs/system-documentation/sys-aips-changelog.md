@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.09 (current)
+## v22.10 (current)
+- Fixed Benchmark / Benchmark All failing on installs without `gemma2:2b` (`Query Intelligence Layer failed … model 'gemma2:2b' not found`): added `gemma2:2b` to `models-list.json` as category `analysis` so Install and Update pull it; the error now says which model is missing and how to install it
+- Benchmark and Benchmark All stop after 3 failed runs in a row instead of repeating the same failure for every run and collection (this also stopped the HTTP 429 "Too many requests" that the failure flood caused on `POST /api/search`). A collection that records nothing is shown as failed, and Benchmark All stops at it
+
+## v22.09
 - Added `granite4.2:3b` as a second scoring model in `models-list.json` (after `gemma4:12b`, which stays the default scorer for Process/Benchmark All). Its judging quality is not yet compared with `gemma4:12b`
 
 ## v22.08

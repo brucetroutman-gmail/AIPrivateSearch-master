@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.09
+**Version**: 22.10
 
 ---
 
@@ -30,6 +30,7 @@ The System Logs tab lists `.log`, `.json` and `.txt` files, shows the tail of a 
 | Redirected to `config-error.html` ("Configuration Missing") | Browser could not load `./config/app.json` | Check the frontend server is running and `config/app.json` exists in the frontend directory |
 | Backend starts but frontend 404 | Wrong working directory | Run `./start.sh` from the repo root |
 | Server starts but logs `Remote database not configured` | `DB_*` settings absent | Normal. The database is optional (see Database Issues) |
+| Searches and Benchmark runs fail with `Query analysis failed: the analysis model "gemma2:2b" is not installed` (HTTP 500) | The query-analysis model is missing. It is in `models-list.json` (category `analysis`) since v22.10, so Install and Update pull it; installs made before then do not have it | Run `ollama pull gemma2:2b`, or run Update from the app |
 
 ### Ollama not running
 ```bash

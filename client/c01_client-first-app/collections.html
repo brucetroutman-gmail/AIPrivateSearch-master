@@ -324,8 +324,9 @@
       const { recordLocalRun } = await import('./shared/common.js');
       const queue = [];
       prompts.forEach((q, qi) => searchModels.forEach(model => queue.push({ q, qi, model })));
-      let saved = 0, errors = 0;
+      let saved = 0, errors = 0, consecutiveErrors = 0;
       const scores = [];
+      const MAX_CONSECUTIVE_ERRORS = 3;
 
       for (const { q, qi, model } of queue) {
         try {
@@ -338,16 +339,25 @@
           await recordLocalRun(data);
           bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct != null ? pct + '%' : 'no score'}`, 'success');
           saved++;
+          consecutiveErrors = 0;
         } catch (e) {
           bulkLog(`[${model}] ${q.slice(0, 50)}… — ${e.message}`, 'error');
           errors++;
+          consecutiveErrors++;
+          if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+            // The same failure on several runs in a row is a setup problem (missing model, server
+            // error), not a bad prompt. Stop instead of repeating it for every run and collection.
+            bulkLog(`Stopping: ${MAX_CONSECUTIVE_ERRORS} runs in a row failed. Last error: ${e.message}`, 'error');
+            bulkLog(`${collection}: ${saved}/${queue.length} recorded before stopping. Fix the cause above and run again.`, 'error');
+            return false;
+          }
         }
         await new Promise(r => setTimeout(r, 800));
       }
 
       const avg = scores.length ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : null;
-      bulkLog(`${collection}: ${saved}/${queue.length} recorded, avg ${avg != null ? avg + '%' : '—'}${errors ? ', ' + errors + ' error(s)' : ''}`, 'success');
-      return true;
+      bulkLog(`${collection}: ${saved}/${queue.length} recorded, avg ${avg != null ? avg + '%' : '—'}${errors ? ', ' + errors + ' error(s)' : ''}`, saved > 0 ? 'success' : 'error');
+      return saved > 0;
     }
 
     async function runBulkProcess() {
@@ -365,8 +375,11 @@
       document.getElementById('bulkLog').textContent = '';
       setBulkBusy(true);
       bulkLog(`=== BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
-      for (const c of collections) await bulkBenchmarkCollection(c);
-      bulkLog(`\n=== DONE ===`, 'success');
+      let stopped = false;
+      for (const c of collections) {
+        if (!(await bulkBenchmarkCollection(c))) { stopped = true; break; }
+      }
+      bulkLog(stopped ? `\n=== STOPPED: a collection could not be benchmarked (see above) ===` : `\n=== DONE ===`, stopped ? 'error' : 'success');
       setBulkBusy(false);
     }
 
@@ -375,11 +388,12 @@
       document.getElementById('bulkLog').textContent = '';
       setBulkBusy(true);
       bulkLog(`=== PROCESS AND BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      let stopped = false;
       for (const c of collections) {
         const ok = await bulkProcessCollection(c);
-        if (ok) await bulkBenchmarkCollection(c);
+        if (ok && !(await bulkBenchmarkCollection(c))) { stopped = true; break; }
       }
-      bulkLog(`\n=== DONE ===`, 'success');
+      bulkLog(stopped ? `\n=== STOPPED: a collection could not be benchmarked (see above) ===` : `\n=== DONE ===`, stopped ? 'error' : 'success');
       setBulkBusy(false);
     }
   </script>

@@ -1153,8 +1153,9 @@
       const queue = [];
       prompts.forEach((q, qi) => models.forEach(model => queue.push({ q, qi, model })));
       const total = queue.length;
-      let done = 0, saved = 0, errors = 0;
+      let done = 0, saved = 0, errors = 0, consecutiveErrors = 0, stopped = false;
       const scores = [];
+      const MAX_CONSECUTIVE_ERRORS = 3;
 
       log(`Benchmarking "${collection}": ${prompts.length} prompt(s) × ${models.length} model(s) = ${total} run(s). Scorer: ${scoreModel}.`);
 
@@ -1178,17 +1179,29 @@
             console.error('[benchmark] local record failed:', e.message);
           }
           log(`✓ [${model}] ${q.slice(0, 50)}${q.length > 50 ? '…' : ''} — ${total_pct != null ? total_pct + '%' : 'no score'}`);
+          consecutiveErrors = 0;
         } catch (e) {
           errors++;
+          consecutiveErrors++;
           log(`✗ [${model}] ${q.slice(0, 50)} — ${e.message}`, 'error');
+          if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+            // Same failure several times in a row = a setup problem, not a bad prompt. Stop.
+            log(`Stopping: ${MAX_CONSECUTIVE_ERRORS} runs in a row failed. Fix the cause above and run again.`, 'error');
+            stopped = true;
+          }
         }
         done++;
+        if (stopped) break;
         await new Promise(r => setTimeout(r, 800));
       }
 
       const avg = scores.length ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : null;
       progress.textContent = `Done: ${done} run(s), ${saved} recorded locally${errors ? `, ${errors} error(s)` : ''}. Avg score: ${avg != null ? avg + '%' : '—'}.`;
-      log(`Benchmark complete for "${collection}": ${saved}/${total} recorded to this machine's local store, avg ${avg != null ? avg + '%' : '—'}. The AI Search page will now recommend models for this collection.`, 'success');
+      if (saved === 0) {
+        log(`Benchmark ${stopped ? 'stopped' : 'finished'} for "${collection}" with nothing recorded (${errors} error(s)). See the errors above.`, 'error');
+      } else {
+        log(`Benchmark ${stopped ? 'stopped early' : 'complete'} for "${collection}": ${saved}/${total} recorded to this machine's local store, avg ${avg != null ? avg + '%' : '—'}.${stopped ? '' : ' The AI Search page will now recommend models for this collection.'}`, stopped ? 'error' : 'success');
+      }
 
       btn.disabled = false;
       if (window.ceSetProcessingState) window.ceSetProcessingState(false);

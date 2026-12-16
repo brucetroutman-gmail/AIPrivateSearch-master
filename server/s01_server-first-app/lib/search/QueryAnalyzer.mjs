@@ -14,7 +14,7 @@ import { logger } from '../../../../shared/utils/logger.mjs';
 export class QueryAnalyzer {
   constructor() {
     this.ollama = new Ollama({ host: 'http://localhost:11434' });
-    this.analysisModel = 'gemma2:2b'; // Fast, accurate, already installed
+    this.analysisModel = 'gemma2:2b'; // Fast query classifier; listed in models-list.json (category 'analysis') so the installer pulls it
   }
 
   /**
@@ -61,6 +61,9 @@ export class QueryAnalyzer {
     } catch (error) {
       // Fail hard: no silent default classification. Let the caller surface it.
       logger.error('[QueryAnalyzer] Analysis failed:', error.message);
+      if (/not found/i.test(error.message)) {
+        throw new Error(`Query analysis failed: the analysis model "${this.analysisModel}" is not installed. Run "ollama pull ${this.analysisModel}" (or Update the app) and try again.`);
+      }
       throw new Error(`Query analysis failed: ${error.message}`);
     }
   }
