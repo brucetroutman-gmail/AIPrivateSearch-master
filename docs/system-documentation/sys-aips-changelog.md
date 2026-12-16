@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.12 (current)
+## v22.13 (current)
+- Fixed Benchmark failing with "Query analysis parse failed: No JSON object found in response" when `granite4.2:3b` classified a query: the classifier call now asks Ollama for JSON-only output, and a parse failure now shows what the model actually returned
+
+## v22.12
 - Benchmark (collection editor, Benchmark All, Process AND Benchmark All) always uses the same 4 generic prompts. Authored prompts no longer affect it. Scores already stored from authored prompts stay in the averages
 - AI Search has a **Score answers** toggle and score-model list. When on, Hybrid Search and AI Document Chat answers are scored and the score is added to the collection's model ranking (the response shows "Score: NN%" or the scoring error). AI Direct is not scored. Scored AI Search runs do not change the collection's stored settings; only Benchmark does
 - The editor shows "benchmarked" only when benchmark settings exist, so scored AI Search runs alone do not hide **Run Benchmark**

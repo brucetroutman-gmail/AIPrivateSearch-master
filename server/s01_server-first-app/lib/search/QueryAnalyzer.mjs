@@ -78,6 +78,8 @@ export class QueryAnalyzer {
         model: this.analysisModel,
         messages: [{ role: 'user', content: analysisPrompt }],
         stream: false,
+        // Constrain the reply to valid JSON; small models otherwise add prose or return nothing.
+        format: 'json',
         options: {
           temperature: 0.1, // Low temp for consistent structured output
           num_ctx: 2048,
@@ -146,7 +148,8 @@ Response format (valid JSON only):
       // Extract JSON object
       const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        throw new Error('No JSON object found in response');
+        const raw = String(content || '').replace(/\s+/g, ' ').trim();
+        throw new Error(`No JSON object found in response from "${this.analysisModel}" (got: ${raw ? JSON.stringify(raw.slice(0, 200)) : 'empty reply'})`);
       }
 
       const analysis = JSON.parse(jsonMatch[0]);
