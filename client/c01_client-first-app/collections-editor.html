@@ -1137,7 +1137,10 @@
             collection, false, scoreModel, false, 'auto', topK
           );
           const total_pct = data.scores?.total ?? null;
-          if (total_pct != null) scores.push(total_pct);
+          // An unscored run is a failure, not a skip: dropping it would leave only the runs the
+          // scorer could handle in the averages.
+          if (total_pct == null) throw new Error(`not scored: ${data.scores?.error || 'the scorer returned no score'}`);
+          scores.push(total_pct);
           try {
             data.benchmarkSettings = { contextSize, topK, temperature, tokenLimit };
             await recordLocalRun(data);
@@ -1146,7 +1149,7 @@
             errors++;
             console.error('[benchmark] local record failed:', e.message);
           }
-          log(`✓ [${model}] ${q.slice(0, 50)}${q.length > 50 ? '…' : ''} — ${total_pct != null ? total_pct + '%' : 'no score'}`);
+          log(`✓ [${model}] ${q.slice(0, 50)}${q.length > 50 ? '…' : ''} — ${total_pct}%`);
           consecutiveErrors = 0;
         } catch (e) {
           errors++;

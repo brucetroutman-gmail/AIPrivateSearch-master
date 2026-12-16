@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.15
+**Version**: 22.16
 
 ---
 
@@ -19,8 +19,8 @@ The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs
 
 1. A search runs through `POST /api/search` and produces an answer from the search model.
 2. If scoring is on and a score model is given, `ScoringService.score()` sends the judge the query, the answer and (when available) the retrieved source chunks.
-3. The judge returns three numbers, one per line: Accuracy, Relevance, Organization (each 1 to 3). Settings: temperature 0.1, `num_predict` 200, thinking off.
-4. The service parses the numbers, applies a deterministic refusal guard, and computes a weighted percentage.
+3. The judge returns a JSON object with Accuracy, Relevance and Organization (each 1 to 3), enforced by Ollama structured output. Settings: temperature 0.1, `num_predict` 200, thinking off.
+4. The service parses the JSON, applies the deterministic short-answer and refusal guards, and computes a weighted percentage.
 
 ### What the judge sees
 | Part | Detail |
@@ -76,12 +76,13 @@ Maximum is 24 points (100%). Minimum is 8 points (33%).
 
 ## Parsing
 
-`parseScores()` is tolerant of judge formatting:
+The judge call uses Ollama structured output (`format` = a JSON schema), so the reply is `{"accuracy": n, "relevance": n, "organization": n}` with each value 1, 2 or 3. `parseScores()` reads that JSON. Any other reply (not JSON, a missing or out-of-range value, a reply cut off at the token limit) is a scoring error: `total` is `null` and `error` / `overallComments` carry the reason and the start of the reply. There is no guessed or substitute score.
 
-- Looks for lines containing `accuracy`, `relevance`, `organization` and takes the first digit 1-3 after the colon, ignoring trailing "out of 3" or "/3".
-- Skips scale-legend lines such as `1 = Poor`.
-- If labels are missing, uses the first digit 1-3 on each of the first three non-legend lines.
-- If three scores cannot be found, the scores stay `null` and `total` is `null`. If the call itself fails, the result carries the error text in `overallComments` and `error`. The search result is still returned; there is no substitute score.
+Before v22.16 the judge answered in free text and often wrote an explanation past `num_predict`; those runs had no score, so wrong answers dropped out of the averages.
+
+## Short-answer guard
+
+`applyShortAnswerGuard()` enforces the prompt's rule in code: an answer under 15 words (not counting the appended source list) gets Accuracy = 1 and Relevance = 1, and the total is recalculated. The judge was observed rating "Love and war." 100%.
 
 ---
 

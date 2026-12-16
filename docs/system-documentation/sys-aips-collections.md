@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.15
+**Version**: 22.16
 
 ---
 
@@ -120,6 +120,7 @@ Run across **all** collections, one collection at a time, with a log panel:
 
 Differences from the per-collection editor:
 - Bulk process always processes every document in the collection's manifest; the editor processes the selected ones.
+- A run the scorer cannot score is a failed run (✗ with the reason). It is not recorded and counts toward the stop after 3 failures in a row, so unscored answers cannot quietly leave the averages.
 - Bulk benchmark uses all search models and the first score model; the editor lets you choose. Settings follow the same precedence (benchmark-stored, then `searchSettings`, then defaults).
 
 ---

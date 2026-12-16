@@ -322,10 +322,12 @@
           const data = await search(q, true, model, temperature, contextSize, null, null, tokenLimit,
             'Local Documents Only', testCode, collection, false, scoreModel, false, 'auto', topK);
           const pct = data.scores?.total ?? null;
-          if (pct != null) scores.push(pct);
+          // An unscored run is a failure, not a skip (see collections-editor.html).
+          if (pct == null) throw new Error(`not scored: ${data.scores?.error || 'the scorer returned no score'}`);
+          scores.push(pct);
           data.benchmarkSettings = { contextSize, topK, temperature, tokenLimit };
           await recordLocalRun(data);
-          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct != null ? pct + '%' : 'no score'}`, 'success');
+          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct}%`, 'success');
           saved++;
           consecutiveErrors = 0;
         } catch (e) {

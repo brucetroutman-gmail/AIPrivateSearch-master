@@ -60,7 +60,7 @@ async function recordAndScore(query, options, body) {
     const scored = await scoringService.score(query, first.answerOnly, scoreModel, 0.1, 2048, sanitizeChunks(first.chunks || []));
     out.scores = scored.scores;
     total = scored.scores && Number.isFinite(scored.scores.total) ? scored.scores.total : null;
-    if (total == null) out.scoringError = 'Scoring returned no total score.';
+    if (total == null) out.scoringError = `Not scored: ${(scored.scores && scored.scores.error) || 'the scorer returned no score'}`;
   } catch (error) {
     out.scoringError = `Scoring failed: ${error.message}`;
   }

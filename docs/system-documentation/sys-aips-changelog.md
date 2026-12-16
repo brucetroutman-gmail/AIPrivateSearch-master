@@ -5,7 +5,13 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.15 (current)
+## v22.16 (current)
+- Scorer replies are now forced into JSON (`{"accuracy","relevance","organization"}`, each 1-3) with Ollama structured output. Before, `granite4.2:3b` often wrote explanations past its token limit, so wrong answers came back unscored and dropped out of the averages. A reply that is not valid JSON is a scoring error with the reason, never a guessed score
+- The prompt's "under 15 words = Accuracy 1, Relevance 1" rule is now enforced in code (the judge gave "Love and war." 100%)
+- Benchmark and Benchmark All count an unscored run as a failed run (✗ with the reason), do not record it, and include it in the stop after 3 failures in a row
+- Test on 8 fixed answers × 3 runs with `granite4.2:3b`: before, 6 of 24 runs were unscored and partial or 3-word answers got 100%; after, all 24 scored, good answers 96-100%, partial answers 67%, wrong or invented answers 33%, the 3-word answer 38%, about 2-5 s each
+
+## v22.15
 - The repo `models-list.json` template now matches the live config: `gemma4:12b` is a search model only and `granite4.2:3b` is the only score model, so Install and Update no longer add `gemma4:12b` back as a scorer. Docs updated to match
 
 ## v22.14

@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.15 | Active task tracking
+**Version**: 22.16 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
@@ -22,8 +22,8 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
   for chunks larger than `nomic-embed-text`'s 2048-token context. `unifiedEmbeddingService.mjs` has no
   oversized-chunk handling. Split oversized chunks before embedding and report a clear error.
 - [ ] **Q-02 Benchmark scorer.** The scorer is now `granite4.2:3b`, which is not a search model, so it no longer
-  scores its own answers. Its judging is weak (see v22.15 changelog): it rates partial answers 100% and often
-  writes past its 200-token limit on wrong answers, leaving them unscored so they drop out of the averages. Also capture real `prompt_eval_count` (deferred).
+  scores its own answers. v22.16 fixed its free-text overruns (JSON output) and short-answer leniency. Still open:
+  compare it with a larger judge on real Benchmark answers. Also capture real `prompt_eval_count` (deferred).
 - [ ] **Q-03 Mixed collection profile.** `searchSettings.mjs` knows only structured and long-prose
   collections. Add a `mixed` profile (short chunks, analytical answers, e.g. Law-Office).
 - [ ] **Q-04 topK formula.** Current: `min(30, max(10, ceil(n × 0.05 / 5) × 5))`. Re-check against the

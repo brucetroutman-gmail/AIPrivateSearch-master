@@ -3,6 +3,19 @@
 import { Ollama } from 'ollama';
 import { logger } from '../../../../shared/utils/logger.mjs';
 
+// Ollama structured output: the judge must reply with exactly these three integers. Without it
+// the judge often writes an explanation, runs past num_predict and leaves the run unscored.
+const SCORE_SCHEMA = {
+  type: 'object',
+  properties: {
+    accuracy: { type: 'integer', enum: [1, 2, 3] },
+    relevance: { type: 'integer', enum: [1, 2, 3] },
+    organization: { type: 'integer', enum: [1, 2, 3] }
+  },
+  required: ['accuracy', 'relevance', 'organization']
+};
+const SHORT_ANSWER_WORDS = 15;
+
 class ScoringService {
   constructor() {
     this.ollama = new Ollama({ host: 'http://localhost:11434' });
@@ -38,17 +51,19 @@ IMPORTANT RULES:
 - If source documents are provided, check whether the answer correctly reflects what is in those sources. An answer claiming information is unavailable when the sources clearly contain it must score Accuracy=1.${sourceSection ? '\n- Base your Accuracy score on whether the answer matches the source documents above.' : ''}
 
 Rate each criterion (1-3):
-Accuracy (factual correctness): 
-Relevance (addresses the query): 
-Organization (clear structure): 
+- accuracy: factual correctness
+- relevance: addresses the query
+- organization: clear structure
 
-Respond with only three numbers, one per line.`;
+Respond with only this JSON object and nothing else:
+{"accuracy": <1-3>, "relevance": <1-3>, "organization": <1-3>}`;
 
       const res = await this.ollama.chat({
         model: scoreModel,
         messages: [{ role: 'user', content: scoringPrompt }],
         stream: false,
         think: false,
+        format: SCORE_SCHEMA,
         options: {
           temperature: temperature,
           num_ctx: chunks && chunks.length ? 8192 : context,
@@ -57,7 +72,11 @@ Respond with only three numbers, one per line.`;
       });
 
       logger.log('Scoring model response received, parsing');
-      const scores = this.parseScores(res.message?.content || '');
+      const scores = this.parseScores(res.message?.content || '', res.done_reason);
+
+      // The prompt's short-answer rule, enforced in code: the judge has been observed to give
+      // a 3-word answer 100%.
+      this.applyShortAnswerGuard(scores, answer);
 
       // Fix B: deterministic refusal guard. The LLM judge has been observed to award a
       // perfect score to answers that claim "no information" even when the retrieved
@@ -175,9 +194,7 @@ Respond with only three numbers, one per line.`;
 
       scores.accuracy = 1;
       scores.relevance = 1;
-      const org = scores.organization || 1;
-      const rawScore = (4 * 1) + (3 * 1) + (1 * org);
-      scores.total = Math.round((rawScore / 24) * 100);
+      scores.total = ScoringService.weightedTotal(1, 1, scores.organization || 1);
       scores.overallComments = (scores.overallComments ? scores.overallComments + ' | ' : '') +
         'RefusalGuard: answer claimed information was unavailable but sources contained the query terms.';
     } catch (error) {
@@ -185,100 +202,54 @@ Respond with only three numbers, one per line.`;
     }
   }
 
-  parseScores(text) {
+  // Parse the judge's JSON reply ({accuracy, relevance, organization}, each 1-3) and compute
+  // the weighted total (Accuracy 4x, Relevance 3x, Organization 1x; max 24). Anything else
+  // throws, so score() reports it as a scoring error instead of a silent or guessed score.
+  parseScores(text, doneReason = null) {
+    logger.log('Raw scoring text:', text);
+    let parsed;
     try {
-      logger.log('Raw scoring text:', text);
-      
-      const scoreObj = {
-        accuracy: null,
-        relevance: null,
-        organization: null,
-        total: null,
-        overallComments: 'Scores extracted from model response'
-      };
-
-      // Extract the score for a labelled criterion line. The judge is asked to emit
-      // "<Label>: <digit>", so the score is the FIRST 1-3 digit after the colon. Taking the
-      // first (not last) digit after the colon avoids both failure modes: digits embedded in
-      // the label before the colon ("Accuracy (1-3 scale): 3") and trailing scale references
-      // after the score ("2 out of 3", "2/3"). When there is no colon we take the first 1-3
-      // digit on the line, since the score trails the label word ("Accuracy 3").
-      const extractScore = (line) => {
-        const afterColon = line.includes(':') ? line.slice(line.lastIndexOf(':') + 1) : line;
-        // Drop a trailing "out of N" / "/ N" so the denominator can't be read as the score.
-        const cleaned = afterColon.replace(/\b(?:out\s+of|\/)\s*[0-9]+/g, ' ');
-        const m = cleaned.match(/[1-3]/);
-        return m ? Number(m[0]) : null;
-      };
-
-      // Look for lines with accuracy, relevance, organization and extract their scores.
-      const lines = text.toLowerCase().split('\n');
-      let accuracy = null, relevance = null, organization = null;
-
-      for (const line of lines) {
-        // Skip rubric/scale definition lines ("1 = Poor", "3 = Excellent") so the scale
-        // legend is never mistaken for an actual score.
-        if (/^\s*[1-3]\s*=/.test(line)) continue;
-
-        if (line.includes('accuracy') && accuracy === null) {
-          const s = extractScore(line);
-          if (s !== null) accuracy = s;
-        } else if (line.includes('relevance') && relevance === null) {
-          const s = extractScore(line);
-          if (s !== null) relevance = s;
-        } else if (line.includes('organization') && organization === null) {
-          const s = extractScore(line);
-          if (s !== null) organization = s;
-        }
-      }
-
-      // Fallback: the judge was asked for "three numbers, one per line" with no labels.
-      // Collect at most one score digit from each non-scale line and use the first three,
-      // rather than grabbing the first three digits from anywhere (which could pick up
-      // digits inside prose or the scale legend).
-      if (accuracy === null || relevance === null || organization === null) {
-        const lineScores = lines
-          .filter((line) => !/^\s*[1-3]\s*=/.test(line))
-          .map((line) => {
-            const m = line.match(/[1-3]/);
-            return m ? Number(m[0]) : null;
-          })
-          .filter((n) => n !== null);
-        logger.log('Fallback - per-line scores 1-3:', lineScores);
-        if (lineScores.length >= 3) {
-          accuracy = accuracy ?? lineScores[0];
-          relevance = relevance ?? lineScores[1];
-          organization = organization ?? lineScores[2];
-        }
-      }
-      
-      if (accuracy && relevance && organization) {
-        scoreObj.accuracy = accuracy;
-        scoreObj.relevance = relevance;
-        scoreObj.organization = organization;
-        
-        // Calculate weighted score: Accuracy 4x, Relevance 3x, Organization 1x (max = 24)
-        const rawScore = (4 * accuracy) + (3 * relevance) + (1 * organization);
-        scoreObj.total = Math.round((rawScore / 24) * 100);
-        
-        logger.log(`Parsed scores: A=${accuracy}, R=${relevance}, O=${organization}`);
-        logger.log(`Calculation: (4×${accuracy}) + (3×${relevance}) + (1×${organization}) = ${rawScore}`);
-        logger.log(`Percentage: ${rawScore}/24 × 100 = ${scoreObj.total}%`);
-      }
-      
-      return scoreObj;
-    } catch (error) {
-      logger.error('Error parsing scores:', error.message);
-      
-      return {
-        accuracy: null,
-        relevance: null,
-        organization: null,
-        total: null,
-        overallComments: 'Parsing failed',
-        error: error.message
-      };
+      parsed = JSON.parse(String(text).trim());
+    } catch {
+      const raw = String(text || '').replace(/\s+/g, ' ').trim();
+      const why = doneReason === 'length' ? ' (reply cut off at the token limit)' : '';
+      throw new Error(`scorer reply is not valid JSON${why}: ${raw ? JSON.stringify(raw.slice(0, 200)) : 'empty reply'}`);
     }
+    const pick = (name) => {
+      const v = parsed && parsed[name];
+      if (!Number.isInteger(v) || v < 1 || v > 3) {
+        throw new Error(`scorer reply has no valid ${name} (expected 1, 2 or 3, got ${JSON.stringify(v)})`);
+      }
+      return v;
+    };
+    const accuracy = pick('accuracy');
+    const relevance = pick('relevance');
+    const organization = pick('organization');
+    const scoreObj = {
+      accuracy, relevance, organization,
+      total: ScoringService.weightedTotal(accuracy, relevance, organization),
+      overallComments: 'Scores from model JSON response'
+    };
+    logger.log(`Parsed scores: A=${accuracy}, R=${relevance}, O=${organization} -> ${scoreObj.total}%`);
+    return scoreObj;
+  }
+
+  static weightedTotal(accuracy, relevance, organization) {
+    return Math.round(((4 * accuracy) + (3 * relevance) + (1 * organization)) / 24 * 100);
+  }
+
+  // Answers under SHORT_ANSWER_WORDS words (excluding the appended source list) get
+  // Accuracy=1 and Relevance=1, as the prompt already requires. Mutates `scores`.
+  applyShortAnswerGuard(scores, answer) {
+    if (!scores || scores.accuracy == null) return;
+    const answerText = String(answer || '').split(/\n+---\n+\*\*Source Documents/i)[0];
+    const words = answerText.trim().split(/\s+/).filter(Boolean).length;
+    if (words >= SHORT_ANSWER_WORDS) return;
+    scores.accuracy = 1;
+    scores.relevance = 1;
+    scores.total = ScoringService.weightedTotal(1, 1, scores.organization);
+    scores.overallComments += ` | ShortAnswerGuard: ${words} word(s), under ${SHORT_ANSWER_WORDS}.`;
+    logger.log(`[ShortAnswerGuard] ${words}-word answer: Accuracy=1, Relevance=1 -> ${scores.total}%`);
   }
 }
 
