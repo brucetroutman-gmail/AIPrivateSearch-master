@@ -1,6 +1,6 @@
 {
   "name": "aiprivatesearch",
-  "version": "22.13",
+  "version": "22.14",
   "scripts": {
     "lint": "eslint . --config security/eslint.security.config.mjs",
     "lint:security": "eslint . --config security/eslint.security.config.mjs",

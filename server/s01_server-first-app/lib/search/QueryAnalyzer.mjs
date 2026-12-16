@@ -80,6 +80,9 @@ export class QueryAnalyzer {
         stream: false,
         // Constrain the reply to valid JSON; small models otherwise add prose or return nothing.
         format: 'json',
+        // Thinking models (granite4.2, qwen3.5, gemma4) otherwise spend the whole num_predict
+        // budget on reasoning and return empty content (done_reason "length").
+        think: false,
         options: {
           temperature: 0.1, // Low temp for consistent structured output
           num_ctx: 2048,
@@ -87,6 +90,9 @@ export class QueryAnalyzer {
         }
       });
 
+      if (!response.message.content && response.done_reason === 'length') {
+        throw new Error(`the analysis model "${this.analysisModel}" used its whole token budget without answering`);
+      }
       const analysis = this.parseAnalysisResponse(response.message.content);
       logger.log('[QueryAnalyzer] Analysis complete:', analysis);
 

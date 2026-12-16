@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.13 (current)
+## v22.14 (current)
+- Fixed the real cause of "No JSON object found in response from granite4.2:3b (got: empty reply)": `granite4.2:3b` is a thinking model and spent all 300 tokens reasoning. The classifier now sends `think: false` (as the search and scoring calls already did). An empty reply that hit the token limit now says so
+
+## v22.13
 - Fixed Benchmark failing with "Query analysis parse failed: No JSON object found in response" when `granite4.2:3b` classified a query: the classifier call now asks Ollama for JSON-only output, and a parse failure now shows what the model actually returned
 
 ## v22.12
