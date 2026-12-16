@@ -81,7 +81,7 @@ Primary search with optional AI scoring.
   "collection": "collection-name",
   "searchType": "auto | line-search | document-search | smart-search | hybrid-search | ai-direct | ai-document-chat",
   "score": false,
-  "scoreModel": "gemma4:12b",
+  "scoreModel": "granite4.2:3b",
   "temperature": 0.7,
   "context": 4096,
   "tokenLimit": 2048,
@@ -373,4 +373,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.14 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.15 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

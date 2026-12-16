@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.14 (current)
+## v22.15 (current)
+- The repo `models-list.json` template now matches the live config: `gemma4:12b` is a search model only and `granite4.2:3b` is the only score model, so Install and Update no longer add `gemma4:12b` back as a scorer. Docs updated to match
+
+## v22.14
 - Fixed the real cause of "No JSON object found in response from granite4.2:3b (got: empty reply)": `granite4.2:3b` is a thinking model and spent all 300 tokens reasoning. The classifier now sends `think: false` (as the search and scoring calls already did). An empty reply that hit the token limit now says so
 
 ## v22.13

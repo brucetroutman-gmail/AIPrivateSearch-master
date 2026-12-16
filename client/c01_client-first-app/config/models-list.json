@@ -22,11 +22,6 @@
     },
     {
       "category": "score",
-      "modelName": "gemma4:12b",
-      "size": "7.6 GB"
-    },
-    {
-      "category": "score",
       "modelName": "granite4.2:3b",
       "size": "2.2 GB"
     },
