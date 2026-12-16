@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.08 (current)
+## v22.09 (current)
+- Added `granite4.2:3b` as a second scoring model in `models-list.json` (after `gemma4:12b`, which stays the default scorer for Process/Benchmark All). Its judging quality is not yet compared with `gemma4:12b`
+
+## v22.08
 - Removed the `test-collection` sample folder (repo and the dev machine's live sources)
 - New v22 todo (`sys-aips-todo.md`); the v21 list is archived as `archive/sys-aips-todo-v21.md`
 - New regression test plan `docs/aips-Test-plan-v22.md` (install, login and security, tester, search pages, collections, logs)

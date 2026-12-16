@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.08
+**Version**: 22.09
 
 ## Environments
 
@@ -134,7 +134,7 @@ DB_DATABASE=your_database
 ## Ollama
 
 - Runs on port `11434`.
-- Models in use are the entries in `config/models-list.json` (categories `search`, `score`, `embed`). Current entries: `nomic-embed-text` (embed), `gemma4:12b` (search and score), `llama3.1:8b`, `mistral:7b`, `qwen3.5:9b` (search). `start.sh` pulls any that are missing.
+- Models in use are the entries in `config/models-list.json` (categories `search`, `score`, `embed`). Current entries: `nomic-embed-text` (embed), `gemma4:12b` (search and score), `granite4.2:3b` (score), `llama3.1:8b`, `mistral:7b`, `qwen3.5:9b` (search). Process/Benchmark All use the first `score` entry (`gemma4:12b`); the editor Benchmark and the search pages let you pick the scorer. `start.sh` pulls any that are missing.
 
 ```bash
 # Check installed models

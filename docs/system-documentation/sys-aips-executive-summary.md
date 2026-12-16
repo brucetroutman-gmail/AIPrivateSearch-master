@@ -1,6 +1,6 @@
 # AIPrivateSearch Executive Summary
 
-**Version**: 22.08 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
+**Version**: 22.09 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
 
 ---
 

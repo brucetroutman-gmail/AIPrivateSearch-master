@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.08 | Active task tracking
+**Version**: 22.09 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
@@ -52,8 +52,8 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 
 ## Owner actions
 
-- [ ] Revoke the Gmail app password for `aiprivatesearch@gmail.com` (it was written into installs and DMGs before aiprivatesearchweb v1.85 and is still in that repo's history).
-- [ ] Optional: delete the unused `API_KEY`, `ADMIN_KEY`, `NODE_ENV` and `EMAIL_*` lines from `.env-aips` on existing installs.
+- [x] Revoke the Gmail app password for `aiprivatesearch@gmail.com` (it was written into installs and DMGs before aiprivatesearchweb v1.85 and is still in that repo's history).
+- [x] Optional: delete the unused `API_KEY`, `ADMIN_KEY`, `NODE_ENV` and `EMAIL_*` lines from `.env-aips` on existing installs.
 
 ---
 

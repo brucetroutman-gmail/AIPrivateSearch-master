@@ -26,6 +26,11 @@
       "size": "7.6 GB"
     },
     {
+      "category": "score",
+      "modelName": "granite4.2:3b",
+      "size": "2.2 GB"
+    },
+    {
       "category": "search",
       "modelName": "mistral:7b",
       "size": "4.4 GB"
