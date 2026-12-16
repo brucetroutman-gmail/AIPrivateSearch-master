@@ -5,7 +5,12 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.11 (current)
+## v22.12 (current)
+- Benchmark (collection editor, Benchmark All, Process AND Benchmark All) always uses the same 4 generic prompts. Authored prompts no longer affect it. Scores already stored from authored prompts stay in the averages
+- AI Search has a **Score answers** toggle and score-model list. When on, Hybrid Search and AI Document Chat answers are scored and the score is added to the collection's model ranking (the response shows "Score: NN%" or the scoring error). AI Direct is not scored. Scored AI Search runs do not change the collection's stored settings; only Benchmark does
+- The editor shows "benchmarked" only when benchmark settings exist, so scored AI Search runs alone do not hide **Run Benchmark**
+
+## v22.11
 - The query classifier (Query Intelligence Layer) no longer has a hardcoded model. It uses the first `analysis` entry in `models-list.json`, now `granite4.2:3b`; `gemma2:2b` is no longer used anywhere. No entry gives a clear error instead of a default
 - The classifier's answer is now matched without regard to case or spaces; any other type or quality value is an error instead of silently becoming `analysis` / `good`
 - The classifier's quality with `granite4.2:3b` is not yet compared with the old `gemma2:2b`: check Auto mode picks sensible methods

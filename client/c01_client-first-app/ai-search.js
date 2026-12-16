@@ -1,5 +1,6 @@
 
 import { DOMSanitizer } from './shared/utils/domSanitizer.js';
+import { loadScoreModels } from './shared/common.js';
 
 // AI search methods only
 const AI_METHODS = ['smart-search', 'hybrid-search', 'ai-direct', 'ai-document-chat'];
@@ -207,6 +208,8 @@ async function performAllSearches() {
             container.appendChild(notSelected);
         });
 
+        const scoreOptions = getScoreOptions();
+        if (scoreOptions === null) { restoreButton(); return; }
         // Show loading for the selected methods (one section per model when running several)
         const sections = prepareModelSections(selectedMethods, models, multi);
 
@@ -215,7 +218,7 @@ async function performAllSearches() {
             multi,
             methods: selectedMethods,
             query,
-            baseOptions: { collection, temperature, contextSize, tokenLimit, topK },
+            baseOptions: { collection, temperature, contextSize, tokenLimit, topK, ...scoreOptions },
             sections
         });
         updatePerformanceTableRows(rows);
@@ -355,6 +358,8 @@ async function performAutoSearch() {
         const activeCol = document.getElementById(`${method}-results`);
         if (activeCol) activeCol.style.display = 'block';
 
+        const scoreOptions = getScoreOptions();
+        if (scoreOptions === null) return;
         const sections = prepareModelSections([method], models, multi);
 
         const rows = await runModels({
@@ -362,7 +367,7 @@ async function performAutoSearch() {
             multi,
             methods: [method],
             query: effectiveQuery,
-            baseOptions: { collection, temperature, contextSize, tokenLimit, topK },
+            baseOptions: { collection, temperature, contextSize, tokenLimit, topK, ...scoreOptions },
             sections
         });
         updatePerformanceTableRows(rows);
@@ -373,6 +378,32 @@ async function performAutoSearch() {
         autoSearchBtn.textContent = 'Search';
         autoSearchBtn.disabled = false;
     }
+}
+
+// "Score answers" toggle: returns {} when off, {score, scoreModel} when on, or null
+// (after showing a message) when it is on but cannot work.
+function getScoreOptions() {
+    const toggle = document.getElementById('scoreAnswersToggle');
+    if (!toggle || !toggle.checked) return {};
+    const scoreModel = document.getElementById('aiScoreModel')?.value;
+    if (!scoreModel) {
+        window.showUserMessage('Score answers is on but no score model is available. Pick a score model or turn Score answers off.', 'error');
+        return null;
+    }
+    return { score: true, scoreModel };
+}
+
+async function initScoreControls() {
+    const toggle = document.getElementById('scoreAnswersToggle');
+    const select = document.getElementById('aiScoreModel');
+    if (!toggle || !select) return;
+    await loadScoreModels('aiScoreModel');
+    toggle.checked = localStorage.getItem('aiSearchScoreAnswers') === 'true';
+    select.disabled = !toggle.checked;
+    toggle.addEventListener('change', () => {
+        localStorage.setItem('aiSearchScoreAnswers', String(toggle.checked));
+        select.disabled = !toggle.checked;
+    });
 }
 
 function getSelectedMethods() {
@@ -552,6 +583,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await loadModels();
     await loadCollections();
+    await initScoreControls();
     await window.parameterManager.loadAllDropdowns({
       temperature: 'temperatureSelect',
       context: 'contextSelect',

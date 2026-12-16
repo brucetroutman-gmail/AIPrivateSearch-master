@@ -14,7 +14,8 @@ window.hybridSearchCommon = {
                 ...(extraOptions.model !== undefined && { model: extraOptions.model }),
                 ...(extraOptions.temperature !== undefined && { temperature: extraOptions.temperature }),
                 ...(extraOptions.contextSize !== undefined && { contextSize: extraOptions.contextSize }),
-                ...(extraOptions.tokenLimit !== undefined && { tokenLimit: extraOptions.tokenLimit })
+                ...(extraOptions.tokenLimit !== undefined && { tokenLimit: extraOptions.tokenLimit }),
+                ...(extraOptions.score === true && { score: true, scoreModel: extraOptions.scoreModel })
             };
             const response = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/multi-search/hybrid-search`, {
                 method: 'POST',
@@ -27,7 +28,9 @@ window.hybridSearchCommon = {
                 results: data.results || [],
                 time: Date.now() - startTime,
                 method: 'hybrid-search',
-                ...(data.fullPrompt && { fullPrompt: data.fullPrompt })
+                ...(data.fullPrompt && { fullPrompt: data.fullPrompt }),
+                ...(data.scores && { scores: data.scores }),
+                ...(data.scoringError && { scoringError: data.scoringError })
             };
         } catch (error) {
             console.error('Hybrid Search error:', error);

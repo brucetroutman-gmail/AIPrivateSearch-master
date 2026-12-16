@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.11 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.12 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -85,6 +85,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
   - Pass: the result area shows "Search failed: …", not "No results found".
   - Result:
+- [ ] **D6 — Score answers.** AI Search, tick **Score answers**, pick a score model, check two models, run Hybrid Search and AI Document Chat.
+  - Pass: each answer ends with "Score: NN%"; the `scores` run counts for those models in `recommender-<PcCode>.json` rise by 1; the collection's contextSize/topK/temperature/tokenLimit entries in that file are unchanged. AI Direct shows no score. With the toggle on and no score model, a message appears and nothing runs.
+  - Result:
 
 ---
 
@@ -94,7 +97,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: conversion, embedding and search settings complete; **View Manifest** shows the name, documents and `searchSettings`.
   - Result:
 - [ ] **E2 — Benchmark one collection.** In the editor, run **Run Benchmark**.
-  - Pass: status changes to ✅ benchmarked and the button disappears; AI Search then stars models for it.
+  - Pass: status changes to ✅ benchmarked and the button disappears; AI Search then stars models for it. The log says it uses the 4 generic prompts, even if the collection has authored prompts.
   - Result:
 - [ ] **E3 — Bulk Process All Collections.** On the Collections page.
   - Pass: every `Sample_*` collection converts, embeds and gets search settings with no errors in the log.

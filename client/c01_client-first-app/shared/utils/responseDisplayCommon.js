@@ -17,6 +17,18 @@ window.responseDisplayCommon = {
             elapsed.textContent = `\u23F1 Elapsed time: ${(searchResult.time / 1000).toFixed(1)}s`;
             container.appendChild(elapsed);
         }
+        if (searchResult && (searchResult.scores || searchResult.scoringError)) {
+            const line = document.createElement('div');
+            line.className = 'search-score-line';
+            line.style.cssText = 'margin-top:0.25rem;font-size:0.85rem;color:var(--text-color);';
+            if (searchResult.scoringError) {
+                line.classList.add('search-error');
+                line.textContent = `Score: ${searchResult.scoringError}`;
+            } else {
+                line.textContent = `Score: ${Math.round(searchResult.scores.total)}% (recorded for model ranking)`;
+            }
+            container.appendChild(line);
+        }
     },
 
     renderSearchResultsBody(container, searchResult, collection = null) {

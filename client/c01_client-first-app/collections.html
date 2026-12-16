@@ -9,6 +9,7 @@
   <script src="shared/license-checker.js"></script>
   <script src="csrf.js"></script>
   <script src="shared/utils/apiConfig.js"></script>
+  <script src="shared/utils/benchmarkPrompts.js"></script>
   <script type="module" src="shared/common.js"></script>
   <script>
     // Load theme immediately to prevent flash
@@ -58,7 +59,7 @@
         </div>
         <p style="font-size:0.9rem;margin:0 0 0.75rem 0;color:var(--text-color);">
           Run operations across every collection. Each collection is processed in sequence.
-          Benchmark uses each collection's saved user prompts, or generic prompts if none exist.
+          Benchmark uses 4 generic prompts for every collection.
         </p>
         <div class="flex-gap-center" style="flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
           <button class="btn btn-primary" id="bulkProcessBtn" onclick="runBulkProcess()">Process All Collections</button>
@@ -195,13 +196,7 @@
     loadCollections();
 
     // ── Bulk operations ───────────────────────────────────────────────────────
-    const GENERIC_BENCHMARK_PROMPTS = [
-      'What are the main topics covered in these documents?',
-      'List the key facts or entities mentioned across these documents.',
-      'Compare and contrast the main ideas found in these documents.',
-      'Summarize the most important information in this collection.'
-    ];
-
+    const GENERIC_BENCHMARK_PROMPTS = window.GENERIC_BENCHMARK_PROMPTS;
     function bulkLog(msg, type = 'info') {
       const el = document.getElementById('bulkLog');
       el.style.display = 'block';
@@ -280,16 +275,9 @@
       const scoreModel = scoreModels[0] || searchModels[0];
       bulkLog(`Models: ${searchModels.join(', ')} | Scorer: ${scoreModel}`, 'info');
 
-      // Get prompts
-      let prompts = GENERIC_BENCHMARK_PROMPTS.slice();
-      let promptSource = 'generic';
-      try {
-        const pResp = await fetch(`${window.API_BASE_URL}/api/config/user-prompts.json`);
-        const pData = await pResp.json();
-        const list = (pData.local_documents && pData.local_documents[collection]) || [];
-        const authored = list.map(p => p.prompt).filter(Boolean);
-        if (authored.length > 0) { prompts = authored; promptSource = 'authored'; }
-      } catch { /* use generic */ }
+      // Benchmark always uses the 4 generic prompts.
+      const prompts = GENERIC_BENCHMARK_PROMPTS.slice();
+      const promptSource = 'generic';
       bulkLog(`${prompts.length} prompt(s) [${promptSource}] × ${searchModels.length} model(s) = ${prompts.length * searchModels.length} run(s)`, 'info');
 
       // Get collection settings for benchmark params

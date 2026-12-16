@@ -108,6 +108,13 @@
             </div>
         </div>
 
+        <!-- Score answers: feeds the model recommendation for this collection -->
+        <div class="score-answers-row">
+            <label><input type="checkbox" id="scoreAnswersToggle"> Score answers</label>
+            <select id="aiScoreModel" class="param-select" aria-label="Score model"></select>
+            <span class="model-note">Scores Hybrid Search and AI Document Chat answers and adds them to this collection's model ranking. Takes extra time per answer.</span>
+        </div>
+
         <!-- Advanced (manual) method selection -->
         <div class="method-selection" id="manualControlsSection">
             <h3>Select Search Methods:</h3>

@@ -150,7 +150,9 @@ class SearchManager {
       model: options.model,
       temperature,
       contextSize,
-      tokenLimit
+      tokenLimit,
+      score: options.score,
+      scoreModel: options.scoreModel
     });
   }
 
@@ -171,7 +173,8 @@ class SearchManager {
           topK,
           temperature,
           contextSize,
-          tokenLimit
+          tokenLimit,
+          ...(options.score === true && { score: true, scoreModel: options.scoreModel })
         } 
       })
     });
@@ -179,7 +182,9 @@ class SearchManager {
     return {
       results: data.results || [],
       ...(data.feedbackToken && { feedbackToken: data.feedbackToken, feedbackMeta: data.feedbackMeta }),
-      ...(data.searchLog && { searchLog: data.searchLog })
+      ...(data.searchLog && { searchLog: data.searchLog }),
+      ...(data.scores && { scores: data.scores }),
+      ...(data.scoringError && { scoringError: data.scoringError })
     };
   }
 }

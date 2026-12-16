@@ -5,6 +5,8 @@ import { SearchOrchestrator } from '../lib/search/SearchOrchestrator.mjs';
 import { ErrorLogger } from '../lib/utils/errorLogger.mjs';
 import { captureModelResources } from '../lib/utils/runResources.mjs';
 import { recordRun } from '../lib/utils/recommenderStore.mjs';
+import ScoringService from '../lib/services/ScoringService.mjs';
+import { sanitizeChunks } from '../lib/utils/chunkSanitizer.mjs';
 
 const router = express.Router();
 const searchOrchestrator = new SearchOrchestrator();
@@ -23,6 +25,60 @@ async function recordInteractiveResources(options) {
   } catch (error) {
     console.warn(`[multi-search] could not record interactive resources: ${error.message}`);
   }
+}
+
+const scoringService = new ScoringService();
+
+// Hybrid Search and AI Document Chat: record resources and, when the request asks for it
+// (options.score + options.scoreModel + options.collection), score the answer and feed the
+// score into the recommender. Settings (context/topK/temperature/tokens) are NOT recorded
+// here; those come from Benchmark only. Returns the response body with `scores` or
+// `scoringError` attached when scoring was requested.
+async function recordAndScore(query, options, body) {
+  const wantScore = options && options.score === true;
+  if (!wantScore) {
+    await recordInteractiveResources(options);
+    return body;
+  }
+  const out = { ...body };
+  const model = typeof options.model === 'string' ? options.model : null;
+  const collection = typeof options.collection === 'string' ? options.collection : null;
+  const scoreModel = typeof options.scoreModel === 'string' ? options.scoreModel : null;
+  if (!scoreModel) { out.scoringError = 'Scoring was requested but no score model was selected.'; await recordInteractiveResources(options); return out; }
+  if (!collection) { out.scoringError = 'Scoring needs exactly one collection.'; await recordInteractiveResources(options); return out; }
+  const first = Array.isArray(body && body.results) ? body.results[0] : null;
+  if (!first || !first.answerOnly) { out.scoringError = 'No model answer to score.'; await recordInteractiveResources(options); return out; }
+  let res = null;
+  try {
+    // Before scoring: the scorer loads another model and can evict this one from /api/ps.
+    res = model ? await captureModelResources(model) : null;
+  } catch (error) {
+    console.warn(`[multi-search] could not capture resources: ${error.message}`);
+  }
+  let total = null;
+  try {
+    const scored = await scoringService.score(query, first.answerOnly, scoreModel, 0.1, 2048, sanitizeChunks(first.chunks || []));
+    out.scores = scored.scores;
+    total = scored.scores && Number.isFinite(scored.scores.total) ? scored.scores.total : null;
+    if (total == null) out.scoringError = 'Scoring returned no total score.';
+  } catch (error) {
+    out.scoringError = `Scoring failed: ${error.message}`;
+  }
+  try {
+    if (model) {
+      await recordRun({
+        model,
+        digest: res ? res.digest : null,
+        loadedContext: res ? res.loadedContext : null,
+        residentMB: res ? res.residentMB : null,
+        collection,
+        score: total
+      });
+    }
+  } catch (error) {
+    console.warn(`[multi-search] could not record scored run: ${error.message}`);
+  }
+  return out;
 }
 
 // Multi-method search endpoint
@@ -95,8 +151,7 @@ router.post('/hybrid-search', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'hybrid-search', options);
-    await recordInteractiveResources(options);
-    res.json(result.results['hybrid-search']);
+    res.json(await recordAndScore(query, options, result.results['hybrid-search']));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -117,8 +172,7 @@ router.post('/ai-document-chat', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'ai-document-chat', options);
-    await recordInteractiveResources(options);
-    res.json(result.results['ai-document-chat']);
+    res.json(await recordAndScore(query, options, result.results['ai-document-chat']));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

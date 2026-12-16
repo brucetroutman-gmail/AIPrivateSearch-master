@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/styles.css">
   <script src="csrf.js"></script>
   <script src="shared/utils/apiConfig.js"></script>
+  <script src="shared/utils/benchmarkPrompts.js"></script>
   <script src="shared/license-checker.js"></script>
   <script src="shared/startup-license-check.js"></script>
   <script type="module" src="shared/common.js"></script>
@@ -88,10 +89,9 @@
           <div class="editor-title">Benchmark this collection</div>
         </div>
         <p class="method-description">
-          Run this collection's saved user prompts across the selected models and score each
+          Run 4 generic prompts across the selected models and score each
           answer. Builds the data the AI Search page uses to recommend the best models for
-          this collection. If no prompts have been authored for this collection, a few
-          generic prompts are used automatically. This runs several models and can take a
+          this collection. Scored AI Search runs keep refining it afterwards. This runs several models and can take a
           few minutes.
         </p>
         <div id="benchmarkStatus" style="margin-bottom:0.75rem;font-size:0.9rem;"></div>
@@ -972,9 +972,8 @@
 
   <script type="module">
     // Per-collection benchmark (step iii, part 2). Reuses the run+score path of the
-    // test-collections harness, scoped to ONE collection. Benchmark queries come from this
-    // collection's saved user prompts (config/user-prompts.json → local_documents), falling
-    // back to generic prompts, so it works for any collection. Tuning params come from the
+    // test-collections harness, scoped to ONE collection. Benchmark queries are the 4 generic
+    // prompts, so it works for any collection. Tuning params come from the
     // collection's saved searchSettings (what Process Source Files computed).
     //
     // This is END-USER activity, so results are recorded to this machine's LOCAL recommender
@@ -1010,7 +1009,7 @@
             const rr = await fetch(`${window.API_BASE_URL}/api/recommender/models?collection=${encodeURIComponent(collection)}`);
             if (rr.ok) {
               const rd = await rr.json();
-              await updateBenchmarkStatus(rd.source === 'collection');
+              await updateBenchmarkStatus(rd.source === 'collection' && !!rd.searchSettings);
             }
           } catch (e) {
             console.warn('[benchmark] could not check benchmark status:', e.message);
@@ -1064,33 +1063,8 @@
       }
     }
 
-    // Collection-agnostic fallback prompts, used only when a collection has no authored
-    // user prompts yet. They cover the three query shapes the scorer distinguishes
-    // (fact / analysis / creative) so a cold-start benchmark still exercises retrieval and
-    // reasoning. These are NOT written to user-prompts.json — they are a run-time default
-    // so the Benchmark button always works; the user can author collection-specific prompts
-    // later for a sharper benchmark.
-    const GENERIC_BENCHMARK_PROMPTS = [
-      'What are the main topics covered in these documents?',
-      'List the key facts or entities mentioned across these documents.',
-      'Compare and contrast the main ideas found in these documents.',
-      'Summarize the most important information in this collection.'
-    ];
-
-    async function getCollectionBenchmarkPrompts(collection) {
-      // Prefer this collection's authored user prompts; fall back to generic prompts so a
-      // freshly added collection can still be benchmarked.
-      try {
-        const r = await fetch(`${window.API_BASE_URL}/api/config/user-prompts.json`);
-        const d = await r.json();
-        const list = (d.local_documents && d.local_documents[collection]) || [];
-        const authored = list.map(p => p.prompt).filter(Boolean);
-        if (authored.length > 0) return { prompts: authored, source: 'authored' };
-      } catch (e) {
-        console.error('[benchmark] getCollectionBenchmarkPrompts failed:', e);
-      }
-      return { prompts: GENERIC_BENCHMARK_PROMPTS.slice(), source: 'generic' };
-    }
+    // Benchmark always uses the 4 generic prompts (shared/utils/benchmarkPrompts.js).
+    const GENERIC_BENCHMARK_PROMPTS = window.GENERIC_BENCHMARK_PROMPTS;
 
     async function getCollectionSettings(collection) {
       let base = {};
@@ -1129,14 +1103,8 @@
       if (!models.length) { log('Select at least one search model.', 'error'); return; }
       if (!scoreModel)    { log('Select a score model.', 'error'); return; }
 
-      const { prompts, source } = await getCollectionBenchmarkPrompts(collection);
-      if (!prompts.length) {
-        log(`Could not load benchmark prompts for "${collection}".`, 'error');
-        return;
-      }
-      if (source === 'generic') {
-        log(`No authored prompts for "${collection}" — using ${prompts.length} generic benchmark prompt(s). Add collection-specific prompts (config/user-prompts.json) for a sharper benchmark.`);
-      }
+      const prompts = GENERIC_BENCHMARK_PROMPTS.slice();
+      log(`Benchmark: using the ${prompts.length} generic prompts.`);
 
       const settings = await getCollectionSettings(collection);
       const contextSize = settings.contextSize ?? 4096;

@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.11
+**Version**: 22.12
 
 ---
 
@@ -111,7 +111,7 @@ Score models are the entries in `models-list.json` with category `score`.
 
 ## Benchmark and the recommender
 
-The Benchmark runs each of a collection's prompts on each chosen model through `/api/search` with scoring on and `searchType` set to `auto`, so the Query Intelligence layer picks Hybrid Search (fact queries) or AI Document Chat (analysis and creative queries) for each prompt and may reword the prompt. Results are recorded in the machine-local recommender store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`). It stores running totals only: no prompts, answers or chunks.
+The Benchmark runs the 4 generic prompts (the same for every collection) on each chosen model through `/api/search` with scoring on and `searchType` set to `auto`, so the Query Intelligence layer picks Hybrid Search (fact queries) or AI Document Chat (analysis and creative queries) for each prompt and may reword the prompt. Results are recorded in the machine-local recommender store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`). It stores running totals only: no prompts, answers or chunks.
 
 | Stored | Detail |
 |--------|--------|
@@ -119,7 +119,7 @@ The Benchmark runs each of a collection's prompts on each chosen model through `
 | Score data | Per collection and model: run count, summed, min and max weighted score |
 | Settings used | contextSize, topK, temperature, tokenLimit (most recent run wins) |
 
-Interactive searches add resource data only. Only the Benchmark adds scores.
+Interactive searches add resource data. Scores come from the Benchmark and from AI Search runs with **Score answers** on (Hybrid Search and AI Document Chat only; AI Direct returns many per-file cards and is not scored). A scored AI Search run adds its score to the `collection|model` running total but does not change the stored contextSize/topK/temperature/tokenLimit: only the Benchmark writes those.
 
 ### When a model is recommended (`lib/utils/modelRecommender.mjs`)
 A model is eligible for a collection when **both** hold:

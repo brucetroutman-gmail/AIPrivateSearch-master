@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.11 | Active task tracking
+**Version**: 22.12 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.

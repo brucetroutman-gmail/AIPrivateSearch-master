@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.11
+**Version**: 22.12
 
 ---
 
@@ -81,7 +81,7 @@ The **Benchmark this collection** section of the editor measures how well each m
 
 ### Status
 The page asks the recommender for this collection (`GET /api/recommender/models?collection=...`).
-- **✅ This collection has been benchmarked** appears when the recommender has collection-specific results, meaning at least one model has 2 or more scored runs on this collection and a context proven to fit (see `sys-aips-scoring.md`). The **Run Benchmark** button is then hidden.
+- **✅ This collection has been benchmarked** appears when the recommender has collection-specific results including benchmark settings (scored AI Search runs alone do not count), meaning at least one model has 2 or more scored runs on this collection and a context proven to fit (see `sys-aips-scoring.md`). The **Run Benchmark** button is then hidden.
 - **⚠ Not yet benchmarked** appears otherwise (including after a single run), with **Run Benchmark** visible.
 
 ### Running it
@@ -115,7 +115,7 @@ Run across **all** collections, one collection at a time, with a log panel:
 | Button | Action |
 |--------|--------|
 | **Process All Collections** | Convert, embed and compute search settings for every collection |
-| **Benchmark All Collections** | Benchmark every collection using **all** search-category models in `models-list.json` and the first score-category model. Uses each collection's authored prompts, or the 4 generic prompts |
+| **Benchmark All Collections** | Benchmark every collection using **all** search-category models in `models-list.json` and the first score-category model. Always uses the 4 generic prompts |
 | **Process AND Benchmark All Collections** | For each collection: process, then benchmark it if processing succeeded |
 
 Differences from the per-collection editor:
@@ -142,7 +142,7 @@ Differences from the per-collection editor:
 - One topic per collection keeps results focused.
 - Use descriptive file names; they appear in results and source links.
 - Benchmark after processing so AI Search can recommend models and use measured settings.
-- Add collection-specific prompts to `user-prompts.json` for a more useful benchmark.
+- Benchmark always runs the same 4 generic prompts (`shared/utils/benchmarkPrompts.js`). Authored prompts only fill the Search dropdown. Scored AI Search runs keep refining the ranking afterwards.
 
 ---
 

@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.11
+**Version**: 22.12
 
 ---
 
@@ -56,6 +56,8 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 `selectSearchMethod()` never returns a non-AI method, so Auto never falls back to Line Search.
 
 ### Query intelligence on `POST /api/search`
+AI Search scores Hybrid Search and AI Document Chat answers when **Score answers** is on (see `sys-aips-scoring.md`).
+
 The Search page, the collection Benchmark and the test pages all call `POST /api/search`. The route applies the Query Intelligence layer to every request unless the body has `useIntelligence: false`, and no page in the client sets that. For these callers the query may be improved. A supplied `searchType` is respected (`auto` or missing means "choose"), and Temperature, Top K, Context and System prompt are filled only when not supplied. If the layer fails, the request fails with an error; it does not continue with defaults.
 
 ### Several models at once (AI Search)
