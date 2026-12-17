@@ -26,7 +26,7 @@ The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs
 | Part | Detail |
 |------|--------|
 | Query | The query as searched (after any query improvement) |
-| Source chunks | Up to 12 retrieved chunks, with display markup removed. When chunks are present the judge context is fixed at 8192; otherwise it is the requested context (2048 from the search route) |
+| Source chunks | Up to 12 retrieved chunks, with display markup removed. The judge context is sized to the prompt (see step 3 above): at least 8192 with chunks, at least the requested context (2048 from the search route) without |
 | Answer | See below |
 | Rules in the prompt | Under 15 words, or a non-answer: Accuracy = 1 and Relevance = 1. An answer that says information is unavailable when the sources contain it: Accuracy = 1 |
 
