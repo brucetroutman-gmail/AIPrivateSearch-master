@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.18 (current)
+## v22.19 (current)
+- Elapsed times in the logs: each Benchmark run, the Benchmark total (editor and Bulk Operations), Convert Source Files, each embedded file in Process All, each collection's process / benchmark step, and the total for Process All, Benchmark All and Process AND Benchmark All
+
+## v22.18
 - Collection editor: **Run Benchmark** is always shown, including on a benchmarked collection, so it can be re-benchmarked
 
 ## v22.17

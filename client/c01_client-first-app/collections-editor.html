@@ -609,6 +609,7 @@
       }
       
       setProcessingState(true);
+      const convertStart = Date.now();
       clearLog();
       showLog(`Converting ${selected.length} selected documents...`);
       
@@ -622,16 +623,16 @@
         const result = await response.json();
         
         if (result.success) {
-          showLog(`✓ Conversion complete: ${result.converted} files converted`, 'success');
+          showLog(`✓ Conversion complete: ${result.converted} files converted in ${formatTime(((Date.now() - convertStart) / 1000).toFixed(1))}`, 'success');
           if (result.errors && result.errors.length > 0) {
             result.errors.forEach(e => showLog(`⚠️ ${e}`, 'error'));
           }
           loadDocuments();
         } else {
-          showLog(`✗ Conversion failed: ${result.error}`, 'error');
+          showLog(`✗ Conversion failed: ${result.error} (${formatTime(((Date.now() - convertStart) / 1000).toFixed(1))})`, 'error');
         }
       } catch (error) {
-        showLog(`✗ Error: ${error.message}`, 'error');
+        showLog(`✗ Error: ${error.message} (${formatTime(((Date.now() - convertStart) / 1000).toFixed(1))})`, 'error');
       } finally {
         setProcessingState(false);
       }
@@ -968,6 +969,7 @@
     window.ceClearLog = clearLog;
     window.ceGetCollection = () => currentCollection;
     window.ceSetProcessingState = setProcessingState;
+    window.ceFormatTime = formatTime;
   </script>
 
   <script type="module">
@@ -983,6 +985,7 @@
     import { search } from './services/api.js';
 
     const log = (m, t = 'info') => (window.ceShowLog ? window.ceShowLog(m, t) : console.log(m));
+    const since = (start) => window.ceFormatTime(((Date.now() - start) / 1000).toFixed(1));
 
     async function updateBenchmarkStatus(benchmarked) {
       const statusEl = document.getElementById('benchmarkStatus');
@@ -1123,10 +1126,12 @@
       const scores = [];
       const MAX_CONSECUTIVE_ERRORS = 3;
 
+      const benchStart = Date.now();
       log(`Benchmarking "${collection}": ${prompts.length} prompt(s) × ${models.length} model(s) = ${total} run(s). Scorer: ${scoreModel}.`);
 
       for (const { q, qi, model } of queue) {
         progress.textContent = `Running ${done + 1} of ${total} — [${model}] ${q.slice(0, 60)}${q.length > 60 ? '…' : ''}`;
+        const runStart = Date.now();
         try {
           const testCode = `bench-${Date.now()}-${qi}`;
           const data = await search(
@@ -1147,12 +1152,12 @@
             errors++;
             console.error('[benchmark] local record failed:', e.message);
           }
-          log(`✓ [${model}] ${q.slice(0, 50)}${q.length > 50 ? '…' : ''} — ${total_pct}%`);
+          log(`✓ [${model}] ${q.slice(0, 50)}${q.length > 50 ? '…' : ''} — ${total_pct}% (${since(runStart)})`);
           consecutiveErrors = 0;
         } catch (e) {
           errors++;
           consecutiveErrors++;
-          log(`✗ [${model}] ${q.slice(0, 50)} — ${e.message}`, 'error');
+          log(`✗ [${model}] ${q.slice(0, 50)} — ${e.message} (${since(runStart)})`, 'error');
           if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
             // Same failure several times in a row = a setup problem, not a bad prompt. Stop.
             log(`Stopping: ${MAX_CONSECUTIVE_ERRORS} runs in a row failed. Fix the cause above and run again.`, 'error');
@@ -1165,11 +1170,12 @@
       }
 
       const avg = scores.length ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : null;
-      progress.textContent = `Done: ${done} run(s), ${saved} recorded locally${errors ? `, ${errors} error(s)` : ''}. Avg score: ${avg != null ? avg + '%' : '—'}.`;
+      const benchElapsed = since(benchStart);
+      progress.textContent = `Done: ${done} run(s), ${saved} recorded locally${errors ? `, ${errors} error(s)` : ''}. Avg score: ${avg != null ? avg + '%' : '—'}. Elapsed: ${benchElapsed}.`;
       if (saved === 0) {
-        log(`Benchmark ${stopped ? 'stopped' : 'finished'} for "${collection}" with nothing recorded (${errors} error(s)). See the errors above.`, 'error');
+        log(`Benchmark ${stopped ? 'stopped' : 'finished'} for "${collection}" with nothing recorded (${errors} error(s)) in ${benchElapsed}. See the errors above.`, 'error');
       } else {
-        log(`Benchmark ${stopped ? 'stopped early' : 'complete'} for "${collection}": ${saved}/${total} recorded to this machine's local store, avg ${avg != null ? avg + '%' : '—'}.${stopped ? '' : ' The AI Search page will now recommend models for this collection.'}`, stopped ? 'error' : 'success');
+        log(`Benchmark ${stopped ? 'stopped early' : 'complete'} for "${collection}": ${saved}/${total} recorded to this machine's local store, avg ${avg != null ? avg + '%' : '—'}, elapsed ${benchElapsed}.${stopped ? '' : ' The AI Search page will now recommend models for this collection.'}`, stopped ? 'error' : 'success');
       }
 
       btn.disabled = false;

@@ -197,6 +197,20 @@
 
     // ── Bulk operations ───────────────────────────────────────────────────────
     const GENERIC_BENCHMARK_PROMPTS = window.GENERIC_BENCHMARK_PROMPTS;
+    // Elapsed time since `start` (ms timestamp): "42.0s" or "3m 5.2s".
+    function since(start) {
+      const sec = (Date.now() - start) / 1000;
+      return sec < 60 ? `${sec.toFixed(1)}s` : `${Math.floor(sec / 60)}m ${(sec % 60).toFixed(1)}s`;
+    }
+
+    // Run one collection step and log how long it took.
+    async function timed(label, collection, fn) {
+      const start = Date.now();
+      const ok = await fn(collection);
+      bulkLog(`${collection}: ${label} ${ok ? 'finished' : 'ended with errors'} in ${since(start)}`, ok ? 'success' : 'error');
+      return ok;
+    }
+
     function bulkLog(msg, type = 'info') {
       const el = document.getElementById('bulkLog');
       el.style.display = 'block';
@@ -239,14 +253,15 @@
 
       // Embed each converted file
       for (const mdFile of mdFiles) {
+        const fileStart = Date.now();
         const embedResp = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/documents/collections/${encodeURIComponent(collection)}/index/${encodeURIComponent(mdFile)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
         });
         const embedResult = await embedResp.json();
         if (embedResult.success) {
-          bulkLog(`Embedded ${mdFile}${embedResult.chunks ? ' (' + embedResult.chunks + ' chunks)' : ''}`, 'success');
+          bulkLog(`Embedded ${mdFile}${embedResult.chunks ? ' (' + embedResult.chunks + ' chunks)' : ''} (${since(fileStart)})`, 'success');
         } else {
-          bulkLog(`Embed failed: ${mdFile} — ${embedResult.error}`, 'error');
+          bulkLog(`Embed failed: ${mdFile} — ${embedResult.error} (${since(fileStart)})`, 'error');
         }
       }
 
@@ -317,6 +332,7 @@
       const MAX_CONSECUTIVE_ERRORS = 3;
 
       for (const { q, qi, model } of queue) {
+        const runStart = Date.now();
         try {
           const testCode = `bench-${Date.now()}-${qi}`;
           const data = await search(q, true, model, temperature, contextSize, null, null, tokenLimit,
@@ -327,11 +343,11 @@
           scores.push(pct);
           data.benchmarkSettings = { contextSize, topK, temperature, tokenLimit };
           await recordLocalRun(data);
-          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct}%`, 'success');
+          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${pct}% (${since(runStart)})`, 'success');
           saved++;
           consecutiveErrors = 0;
         } catch (e) {
-          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${e.message}`, 'error');
+          bulkLog(`[${model}] ${q.slice(0, 50)}… — ${e.message} (${since(runStart)})`, 'error');
           errors++;
           consecutiveErrors++;
           if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
@@ -355,8 +371,9 @@
       document.getElementById('bulkLog').textContent = '';
       setBulkBusy(true);
       bulkLog(`=== PROCESS ALL COLLECTIONS (${collections.length}) ===`, 'processing');
-      for (const c of collections) await bulkProcessCollection(c);
-      bulkLog(`\n=== DONE ===`, 'success');
+      const allStart = Date.now();
+      for (const c of collections) await timed('process', c, bulkProcessCollection);
+      bulkLog(`\n=== DONE in ${since(allStart)} ===`, 'success');
       setBulkBusy(false);
     }
 
@@ -365,11 +382,12 @@
       document.getElementById('bulkLog').textContent = '';
       setBulkBusy(true);
       bulkLog(`=== BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      const allStart = Date.now();
       let stopped = false;
       for (const c of collections) {
-        if (!(await bulkBenchmarkCollection(c))) { stopped = true; break; }
+        if (!(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
       }
-      bulkLog(stopped ? `\n=== STOPPED: a collection could not be benchmarked (see above) ===` : `\n=== DONE ===`, stopped ? 'error' : 'success');
+      bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
       setBulkBusy(false);
     }
 
@@ -378,12 +396,13 @@
       document.getElementById('bulkLog').textContent = '';
       setBulkBusy(true);
       bulkLog(`=== PROCESS AND BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+      const allStart = Date.now();
       let stopped = false;
       for (const c of collections) {
-        const ok = await bulkProcessCollection(c);
-        if (ok && !(await bulkBenchmarkCollection(c))) { stopped = true; break; }
+        const ok = await timed('process', c, bulkProcessCollection);
+        if (ok && !(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
       }
-      bulkLog(stopped ? `\n=== STOPPED: a collection could not be benchmarked (see above) ===` : `\n=== DONE ===`, stopped ? 'error' : 'success');
+      bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
       setBulkBusy(false);
     }
   </script>
