@@ -986,15 +986,13 @@
 
     async function updateBenchmarkStatus(benchmarked) {
       const statusEl = document.getElementById('benchmarkStatus');
-      const btn = document.getElementById('runBenchmarkBtn');
+      // Run Benchmark stays visible either way, so a collection can be re-benchmarked.
       if (benchmarked) {
-        statusEl.textContent = '✅ This collection has been benchmarked. AI Search will recommend models based on observed scores.';
+        statusEl.textContent = '✅ This collection has been benchmarked. AI Search will recommend models based on observed scores. Run Benchmark again to add more runs.';
         statusEl.style.color = 'var(--success-color, green)';
-        btn.style.display = 'none';
       } else {
         statusEl.textContent = '⚠ Not yet benchmarked for this collection. Run Benchmark to build model recommendations.';
         statusEl.style.color = 'var(--warning-color, #b8860b)';
-        btn.style.display = '';
       }
     }
 

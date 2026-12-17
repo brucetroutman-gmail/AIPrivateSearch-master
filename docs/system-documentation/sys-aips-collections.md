@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.17
+**Version**: 22.18
 
 ---
 
@@ -81,8 +81,9 @@ The **Benchmark this collection** section of the editor measures how well each m
 
 ### Status
 The page asks the recommender for this collection (`GET /api/recommender/models?collection=...`).
-- **✅ This collection has been benchmarked** appears when the recommender has collection-specific results including benchmark settings (scored AI Search runs alone do not count), meaning at least one model has 2 or more scored runs on this collection and a context proven to fit (see `sys-aips-scoring.md`). The **Run Benchmark** button is then hidden.
-- **⚠ Not yet benchmarked** appears otherwise (including after a single run), with **Run Benchmark** visible.
+- **✅ This collection has been benchmarked** appears when the recommender has collection-specific results including benchmark settings (scored AI Search runs alone do not count), meaning at least one model has 2 or more scored runs on this collection and a context proven to fit (see `sys-aips-scoring.md`).
+- **⚠ Not yet benchmarked** appears otherwise (including after a single run).
+- **Run Benchmark** is always shown, so a benchmarked collection can be benchmarked again; each run adds to the stored averages.
 
 ### Running it
 1. Check the **search models** to include (all are checked by default), and choose a **score model**.
@@ -155,6 +156,5 @@ Differences from the per-collection editor:
 | A file is skipped with "Badly formed file" | Fix the file (valid JSON, consistent CSV columns) and add it again |
 | "Collection has no manifest" | Delete and recreate the collection |
 | No ★ models in AI Search | Run **Run Benchmark** for the collection |
-| **Run Benchmark** button missing | The collection is already benchmarked |
 | Collection not in the dropdown | Check the folder exists under `sources/local-documents/` |
 | Collection name rejected | Use letters, numbers, hyphens, underscores only |

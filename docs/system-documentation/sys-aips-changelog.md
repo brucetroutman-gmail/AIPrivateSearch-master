@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.17 (current)
+## v22.18 (current)
+- Collection editor: **Run Benchmark** is always shown, including on a benchmarked collection, so it can be re-benchmarked
+
+## v22.17
 - Fixed Benchmark runs failing with `not scored: request (8779 tokens) exceeds the available context size (8192 tokens)`: the scorer's context was fixed at 8192, but 12 source chunks plus a long answer can be larger. It is now the smallest of 8192 / 16384 / 32768 that holds the prompt; larger than that is a clear scoring error. Checked with a 9,071-token prompt: scored at 16384
 
 ## v22.16
