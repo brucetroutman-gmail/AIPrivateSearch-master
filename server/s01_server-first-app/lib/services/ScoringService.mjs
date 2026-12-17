@@ -2,6 +2,7 @@
  
 import { Ollama } from 'ollama';
 import { logger } from '../../../../shared/utils/logger.mjs';
+import { getModelMaxContext } from '../utils/modelCapabilities.mjs';
 
 // Ollama structured output: the judge must reply with exactly these three integers. Without it
 // the judge often writes an explanation, runs past num_predict and leaves the run unscored.
@@ -15,6 +16,14 @@ const SCORE_SCHEMA = {
   required: ['accuracy', 'relevance', 'organization']
 };
 const SHORT_ANSWER_WORDS = 15;
+const SCORE_MAX_TOKENS = 200;
+// Context sizes tried for the judge, smallest first. Ollama refuses a prompt larger than
+// num_ctx ("request (N tokens) exceeds the available context size"), and 12 chunks plus a
+// long answer can pass 8192.
+const SCORE_CONTEXT_STEPS = [8192, 16384, 32768];
+// Conservative token estimate: English prose runs about 4 characters per token; markdown,
+// numbers and tables run closer to 3.
+const CHARS_PER_TOKEN = 3;
 
 class ScoringService {
   constructor() {
@@ -58,6 +67,8 @@ Rate each criterion (1-3):
 Respond with only this JSON object and nothing else:
 {"accuracy": <1-3>, "relevance": <1-3>, "organization": <1-3>}`;
 
+      const numCtx = await this.pickScoreContext(scoreModel, scoringPrompt, chunks && chunks.length ? 8192 : context);
+
       const res = await this.ollama.chat({
         model: scoreModel,
         messages: [{ role: 'user', content: scoringPrompt }],
@@ -66,8 +77,8 @@ Respond with only this JSON object and nothing else:
         format: SCORE_SCHEMA,
         options: {
           temperature: temperature,
-          num_ctx: chunks && chunks.length ? 8192 : context,
-          num_predict: 200
+          num_ctx: numCtx,
+          num_predict: SCORE_MAX_TOKENS
         }
       });
 
@@ -96,9 +107,9 @@ Respond with only this JSON object and nothing else:
           prompt_eval_duration: res.prompt_eval_duration,
           eval_count: res.eval_count,
           eval_duration: res.eval_duration,
-          context_size: context,
+          context_size: numCtx,
           temperature: temperature,
-          max_tokens: 200
+          max_tokens: SCORE_MAX_TOKENS
         }
       };
     } catch (error) {
@@ -200,6 +211,20 @@ Respond with only this JSON object and nothing else:
     } catch (error) {
       logger.error('[RefusalGuard] error (left judge scores unchanged):', error.message);
     }
+  }
+
+  // Smallest context step that holds the prompt plus the reply, never below `minimum` and never
+  // above the model's native maximum. Too large even at the top step is an error that says so.
+  async pickScoreContext(scoreModel, prompt, minimum) {
+    const needed = Math.ceil(prompt.length / CHARS_PER_TOKEN) + SCORE_MAX_TOKENS + 256;
+    const modelMax = await getModelMaxContext(scoreModel);
+    const steps = [minimum, ...SCORE_CONTEXT_STEPS].filter(n => n >= minimum && n <= modelMax).sort((a, b) => a - b);
+    const fit = steps.find(n => n >= needed);
+    if (!fit) {
+      throw new Error(`scoring prompt needs about ${needed} tokens, more than the largest scoring context (${steps[steps.length - 1] || modelMax}) for "${scoreModel}"; the answer or sources are too long to score`);
+    }
+    if (fit > minimum) logger.log(`[Scoring] prompt ~${needed} tokens: num_ctx ${fit}`);
+    return fit;
   }
 
   // Parse the judge's JSON reply ({accuracy, relevance, organization}, each 1-3) and compute

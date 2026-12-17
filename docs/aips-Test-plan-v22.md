@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.16 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.17 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact

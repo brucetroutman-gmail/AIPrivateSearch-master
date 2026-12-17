@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.16 (current)
+## v22.17 (current)
+- Fixed Benchmark runs failing with `not scored: request (8779 tokens) exceeds the available context size (8192 tokens)`: the scorer's context was fixed at 8192, but 12 source chunks plus a long answer can be larger. It is now the smallest of 8192 / 16384 / 32768 that holds the prompt; larger than that is a clear scoring error. Checked with a 9,071-token prompt: scored at 16384
+
+## v22.16
 - Scorer replies are now forced into JSON (`{"accuracy","relevance","organization"}`, each 1-3) with Ollama structured output. Before, `granite4.2:3b` often wrote explanations past its token limit, so wrong answers came back unscored and dropped out of the averages. A reply that is not valid JSON is a scoring error with the reason, never a guessed score
 - The prompt's "under 15 words = Accuracy 1, Relevance 1" rule is now enforced in code (the judge gave "Love and war." 100%)
 - Benchmark and Benchmark All count an unscored run as a failed run (✗ with the reason), do not record it, and include it in the stop after 3 failures in a row
