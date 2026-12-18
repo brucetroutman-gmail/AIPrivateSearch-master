@@ -5,7 +5,12 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.20 (current)
+## v22.21 (current)
+- Search models reduced to the best 3 from Benchmark All on 10 collections (279 scored runs): `ministral-3:8b` (avg 93%), `gemma4:12b` (86%), `qwen3.5:4b` (82%). Removed `qwen3.5:9b` (84%), `gemma4:e4b` (78%), `mistral:7b` (75%), `llama3.1:8b` (75%). Update does not delete them from Ollama; run `ollama rm <model>` to free disk
+- The recommender now ranks only search models listed in `models-list.json`, so a removed model gets no star even while it is still installed. Its old scores stay in the store
+- Generic prompts reduced to 3 ("Compare and contrast …" removed): main topics, key facts, summary. They are now every sample collection's user prompts in `user-prompts.json` (the previous collection-specific prompts were removed), and the User Prompts dropdown on AI Search and Search offers them for any collection with no prompts of its own
+
+## v22.20
 - Added three search models to `models-list.json` to compare with their larger or older pair: `gemma4:e4b` (6.6 GB) vs `gemma4:12b`, `ministral-3:8b` (6.0 GB) vs `mistral:7b`, `qwen3.5:4b` (3.3 GB) vs `qwen3.5:9b`. Update pulls them (about 16 GB); run Benchmark All so they get scores. Benchmark now runs 7 search models, so it takes about 75% longer than with 4
 
 ## v22.19

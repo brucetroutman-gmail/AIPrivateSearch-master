@@ -59,7 +59,7 @@
         </div>
         <p style="font-size:0.9rem;margin:0 0 0.75rem 0;color:var(--text-color);">
           Run operations across every collection. Each collection is processed in sequence.
-          Benchmark uses 4 generic prompts for every collection.
+          Benchmark uses 3 generic prompts for every collection.
         </p>
         <div class="flex-gap-center" style="flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
           <button class="btn btn-primary" id="bulkProcessBtn" onclick="runBulkProcess()">Process All Collections</button>
@@ -290,7 +290,7 @@
       const scoreModel = scoreModels[0] || searchModels[0];
       bulkLog(`Models: ${searchModels.join(', ')} | Scorer: ${scoreModel}`, 'info');
 
-      // Benchmark always uses the 4 generic prompts.
+      // Benchmark always uses the 3 generic prompts.
       const prompts = GENERIC_BENCHMARK_PROMPTS.slice();
       const promptSource = 'generic';
       bulkLog(`${prompts.length} prompt(s) [${promptSource}] × ${searchModels.length} model(s) = ${prompts.length * searchModels.length} run(s)`, 'info');

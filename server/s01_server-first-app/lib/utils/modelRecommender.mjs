@@ -20,6 +20,9 @@
 // Cold start is honest: a model/context never observed returns "unknown" rather than a guess.
 
 import { getObservations, parseRamToMB } from './recommenderStore.mjs';
+import path from 'path';
+import { secureFs } from './secureFileOps.mjs';
+import { AppConfig } from './appConfig.mjs';
 
 export { parseRamToMB };
 
@@ -56,10 +59,26 @@ async function getInstalledModels() {
   }
 }
 
-// Load this machine's observations, restricted to still-installed models.
+// Search models in the live models-list.json, so a model removed from the list stops being
+// recommended even while it is still installed in Ollama (its old scores stay in the store).
+// null (= do not filter) only when the file cannot be read; that is logged.
+async function getListedSearchModels() {
+  const file = path.join(AppConfig.getConfigLocation(), 'models-list.json');
+  try {
+    const list = JSON.parse(await secureFs.readFile(file, 'utf8'));
+    const names = new Set((list.models || []).filter(m => m.category === 'search' && m.modelName).map(m => m.modelName));
+    return names.size > 0 ? names : null;
+  } catch (error) {
+    console.warn(`[recommender] cannot read ${file}; not filtering by model list: ${error.message}`);
+    return null;
+  }
+}
+
+// Load this machine's observations, restricted to still-installed models that are still in
+// models-list.json as search models.
 async function loadObservations() {
-  const [obs, installed] = await Promise.all([getObservations(), getInstalledModels()]);
-  const keep = m => !installed || installed.has(m);
+  const [obs, installed, listed] = await Promise.all([getObservations(), getInstalledModels(), getListedSearchModels()]);
+  const keep = m => (!installed || installed.has(m)) && (!listed || listed.has(m));
   return {
     pcRamMB: obs.pcRamMB,
     resourceRows: obs.resourceRows.filter(r => keep(r.model)),

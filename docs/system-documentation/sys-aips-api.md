@@ -245,7 +245,7 @@ All `/api/documents/*` routes need a session except the two document GET routes 
 ### GET `/api/models`
 Models installed in Ollama (embedding model `nomic-embed-text` excluded, sorted). The model lists shown in the UI come from `models-list.json`.
 ```json
-{ "models": ["gemma4:12b", "llama3.1:8b", "..."] }
+{ "models": ["gemma4:12b", "ministral-3:8b", "..."] }
 ```
 **Rate limit**: 10 requests / 60s. **Auth**: session.
 
@@ -373,4 +373,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.20 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.21 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

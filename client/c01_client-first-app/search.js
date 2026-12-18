@@ -454,7 +454,9 @@ function filterUserPrompts(data) {
   if (sourceType === 'Local Model Only') {
     prompts = data.local_model_only || [];
   } else if ((sourceType === 'Local Documents Only' || sourceType === 'Local Model and Documents') && collection) {
-    prompts = data.local_documents?.[collection] || [];
+    // A collection with no prompts of its own gets the generic prompts.
+    const own = data.local_documents?.[collection];
+    prompts = (own && own.length) ? own : window.GENERIC_USER_PROMPTS;
   }
   
   prompts.forEach(prompt => {

@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.20
+**Version**: 22.21
 
 ## Environments
 
@@ -134,14 +134,14 @@ DB_DATABASE=your_database
 ## Ollama
 
 - Runs on port `11434`.
-- Models in use are the entries in `config/models-list.json` (categories `search`, `score`, `embed`, `analysis`). Current entries: `nomic-embed-text` (embed), `gemma4:12b` (search), `granite4.2:3b` (the only score model, and analysis; analysis is the query classifier used by Auto mode, the Benchmark and `POST /api/search`, and is read from the first `analysis` entry), `llama3.1:8b`, `mistral:7b`, `qwen3.5:9b`, `gemma4:e4b`, `ministral-3:8b`, `qwen3.5:4b` (search). Process/Benchmark All use the first `score` entry (`granite4.2:3b`); the editor Benchmark and the search pages let you pick the scorer. `start.sh` pulls any that are missing.
+- Models in use are the entries in `config/models-list.json` (categories `search`, `score`, `embed`, `analysis`). Current entries: `nomic-embed-text` (embed), `gemma4:12b` (search), `granite4.2:3b` (the only score model, and analysis; analysis is the query classifier used by Auto mode, the Benchmark and `POST /api/search`, and is read from the first `analysis` entry), `qwen3.5:4b`, `ministral-3:8b` (search). Process/Benchmark All use the first `score` entry (`granite4.2:3b`); the editor Benchmark and the search pages let you pick the scorer. `start.sh` pulls any that are missing.
 
 ```bash
 # Check installed models
 ollama list
 
 # Pull a model
-ollama pull llama3.1:8b
+ollama pull gemma4:12b
 
 # Check service
 curl http://localhost:11434/api/tags

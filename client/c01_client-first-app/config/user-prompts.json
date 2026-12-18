@@ -22,114 +22,144 @@
     }
   ],
   "local_documents": {
-    "Sample_Medical-Practice": [
+    "Sample_A-Poem": [
       {
-        "name": "MED-Cancer patients",
-        "prompt": "Find all patients with cancer and list their diagnosis and treatment plan"
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
       },
       {
-        "name": "MED-Diabetes patients",
-        "prompt": "Find patients with diabetes and their current medications"
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
       },
       {
-        "name": "MED-Hip vs knee",
-        "prompt": "Compare the treatment approaches for hip replacement vs knee replacement patients"
-      },
-      {
-        "name": "MED-Medications by patient",
-        "prompt": "What medications is patient P013 currently taking and what are they for?"
-      },
-      {
-        "name": "MED-Upcoming appointments",
-        "prompt": "Show all appointments scheduled in November 2025"
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
       }
     ],
-    "Sample_USA-History": [
+    "Sample_DocType-Test": [
       {
-        "name": "USA-Founding principles",
-        "prompt": "What are the key principles outlined in the Declaration of Independence?"
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
       },
       {
-        "name": "USA-Government structure",
-        "prompt": "How does the Constitution establish the structure of the federal government?"
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
       },
       {
-        "name": "USA-Rights and freedoms",
-        "prompt": "What unalienable rights are mentioned in these founding documents?"
-      },
-      {
-        "name": "USA-Colonial grievances",
-        "prompt": "What were the main complaints against King George III listed in the Declaration?"
-      },
-      {
-        "name": "USA-Constitutional powers",
-        "prompt": "How are powers divided between federal and state governments in the Constitution?"
-      }
-    ],
-    "Sample_Human-Resources": [
-      {
-        "name": "HR-Employee lookup",
-        "prompt": "Find all employees with CDL licenses expiring in the next 30 days"
-      },
-      {
-        "name": "HR-Safety incidents",
-        "prompt": "What safety incidents occurred this year and what were the root causes?"
-      },
-      {
-        "name": "HR-Drug testing",
-        "prompt": "Show the random drug testing schedule for Q1 2026"
-      },
-      {
-        "name": "HR-Benefits enrollment",
-        "prompt": "Which employees are enrolled in the high-deductible health plan?"
-      },
-      {
-        "name": "HR-Compliance audit",
-        "prompt": "What items need attention for the upcoming DOT audit?"
-      }
-    ],
-    "Sample_Law-Office": [
-      {
-        "name": "LAW-Estate planning",
-        "prompt": "Find all wills and trusts for clients with assets over $1 million"
-      },
-      {
-        "name": "LAW-Power of attorney",
-        "prompt": "Which clients have durable power of attorney documents on file?"
-      },
-      {
-        "name": "LAW-Client appointments",
-        "prompt": "Show upcoming appointments for estate planning consultations"
-      },
-      {
-        "name": "LAW-Living wills",
-        "prompt": "Find all living will documents and their key provisions"
-      },
-      {
-        "name": "LAW-Trust beneficiaries",
-        "prompt": "List all trust beneficiaries and their inheritance details"
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
       }
     ],
     "Sample_Family-Documents": [
       {
-        "name": "FAM-Insurance policies",
-        "prompt": "What insurance policies do we have and when do they renew?"
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
       },
       {
-        "name": "FAM-Financial accounts",
-        "prompt": "Show all bank and investment account information"
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
       },
       {
-        "name": "FAM-Legal documents",
-        "prompt": "Find all wills, power of attorney, and legal documents"
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_Federalist-Papers": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
       },
       {
-        "name": "FAM-Property records",
-        "prompt": "What property do we own and what are the deed details?"
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
       },
       {
-        "name": "FAM-Medical records",
-        "prompt": "Summarize family medical history and health insurance coverage"
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_Human-Resources": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_Law-Office": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_Medical-Practice": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_My-Emails": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_My-Literature": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
+      }
+    ],
+    "Sample_USA-History": [
+      {
+        "name": "GEN-Main topics",
+        "prompt": "What are the main topics covered in these documents?"
+      },
+      {
+        "name": "GEN-Key facts",
+        "prompt": "List the key facts or entities mentioned across these documents."
+      },
+      {
+        "name": "GEN-Summary",
+        "prompt": "Summarize the most important information in this collection."
       }
     ]
   }

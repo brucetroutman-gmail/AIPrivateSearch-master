@@ -89,7 +89,7 @@
           <div class="editor-title">Benchmark this collection</div>
         </div>
         <p class="method-description">
-          Run 4 generic prompts across the selected models and score each
+          Run 3 generic prompts across the selected models and score each
           answer. Builds the data the AI Search page uses to recommend the best models for
           this collection. Scored AI Search runs keep refining it afterwards. This runs several models and can take a
           few minutes.
@@ -974,7 +974,7 @@
 
   <script type="module">
     // Per-collection benchmark (step iii, part 2). Reuses the run+score path of the
-    // test-collections harness, scoped to ONE collection. Benchmark queries are the 4 generic
+    // test-collections harness, scoped to ONE collection. Benchmark queries are the 3 generic
     // prompts, so it works for any collection. Tuning params come from the
     // collection's saved searchSettings (what Process Source Files computed).
     //
@@ -1064,7 +1064,7 @@
       }
     }
 
-    // Benchmark always uses the 4 generic prompts (shared/utils/benchmarkPrompts.js).
+    // Benchmark always uses the 3 generic prompts (shared/utils/benchmarkPrompts.js).
     const GENERIC_BENCHMARK_PROMPTS = window.GENERIC_BENCHMARK_PROMPTS;
 
     async function getCollectionSettings(collection) {

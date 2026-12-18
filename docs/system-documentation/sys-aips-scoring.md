@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.20
+**Version**: 22.21
 
 ---
 
@@ -112,7 +112,7 @@ Score models are the entries in `models-list.json` with category `score`.
 
 ## Benchmark and the recommender
 
-The Benchmark runs the 4 generic prompts (the same for every collection) on each chosen model through `/api/search` with scoring on and `searchType` set to `auto`, so the Query Intelligence layer picks Hybrid Search (fact queries) or AI Document Chat (analysis and creative queries) for each prompt and may reword the prompt. Results are recorded in the machine-local recommender store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`). It stores running totals only: no prompts, answers or chunks.
+The Benchmark runs the 3 generic prompts (the same for every collection) on each chosen model through `/api/search` with scoring on and `searchType` set to `auto`, so the Query Intelligence layer picks Hybrid Search (fact queries) or AI Document Chat (analysis and creative queries) for each prompt and may reword the prompt. Results are recorded in the machine-local recommender store (`/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`). It stores running totals only: no prompts, answers or chunks.
 
 | Stored | Detail |
 |--------|--------|

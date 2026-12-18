@@ -7,23 +7,8 @@
     },
     {
       "category": "search",
-      "modelName": "llama3.1:8b",
-      "size": "4.9 GB"
-    },
-    {
-      "category": "search",
       "modelName": "gemma4:12b",
       "size": "7.6 GB"
-    },
-    {
-      "category": "search",
-      "modelName": "gemma4:e4b",
-      "size": "6.6 GB"
-    },
-    {
-      "category": "search",
-      "modelName": "qwen3.5:9b",
-      "size": "6.6 GB"
     },
     {
       "category": "search",
@@ -39,11 +24,6 @@
       "category": "analysis",
       "modelName": "granite4.2:3b",
       "size": "2.2 GB"
-    },
-    {
-      "category": "search",
-      "modelName": "mistral:7b",
-      "size": "4.4 GB"
     },
     {
       "category": "search",

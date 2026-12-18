@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.20
+**Version**: 22.21
 
 ---
 
@@ -93,7 +93,7 @@ For each prompt and each model, the page runs a scored search (`/api/search`, se
 
 | Item | Source |
 |------|--------|
-| Prompts | The collection's authored user prompts in `user-prompts.json` (`local_documents.<collection>`). If it has none, 4 generic prompts are used (the collection editor logs which) |
+| Prompts | Always the 3 generic prompts in `shared/utils/benchmarkPrompts.js`: main topics, key facts, summary |
 | Settings used | Benchmark-stored settings if present, else the collection's `searchSettings`, else defaults: context 4096, topK 10, tokens 2048, temperature 0.3 |
 | Recorded locally | Weighted score, the model's resident memory and loaded context, and the settings used. Not the prompt, answer or chunks |
 | Stored in | `/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`. Never the remote database |
@@ -116,7 +116,7 @@ Run across **all** collections, one collection at a time, with a log panel:
 | Button | Action |
 |--------|--------|
 | **Process All Collections** | Convert, embed and compute search settings for every collection |
-| **Benchmark All Collections** | Benchmark every collection using **all** search-category models in `models-list.json` and the first score-category model. Always uses the 4 generic prompts |
+| **Benchmark All Collections** | Benchmark every collection using **all** search-category models in `models-list.json` and the first score-category model. Always uses the 3 generic prompts |
 | **Process AND Benchmark All Collections** | For each collection: process, then benchmark it if processing succeeded |
 
 Differences from the per-collection editor:
@@ -144,7 +144,7 @@ Differences from the per-collection editor:
 - One topic per collection keeps results focused.
 - Use descriptive file names; they appear in results and source links.
 - Benchmark after processing so AI Search can recommend models and use measured settings.
-- Benchmark always runs the same 4 generic prompts (`shared/utils/benchmarkPrompts.js`). Authored prompts only fill the Search dropdown. Scored AI Search runs keep refining the ranking afterwards.
+- Benchmark always runs the same 3 generic prompts (`shared/utils/benchmarkPrompts.js`). The same 3 are every sample collection's user prompts in `user-prompts.json`, and the User Prompts dropdown on AI Search and Search offers them for any collection without prompts of its own. Prompts added to `user-prompts.json` for a collection replace them in the dropdown only. Scored AI Search runs keep refining the ranking afterwards.
 
 ---
 

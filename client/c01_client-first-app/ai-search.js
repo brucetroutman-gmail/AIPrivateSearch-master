@@ -527,8 +527,10 @@ async function loadUserPrompts() {
         const data = await response.json();
         userPromptsEl.innerHTML = '<option value="">Select a prompt...</option>';
         const collection = document.getElementById('collectionSelect').value;
-        if (collection && data.local_documents && data.local_documents[collection]) {
-            data.local_documents[collection].forEach(prompt => {
+        // A collection with no prompts of its own gets the generic prompts.
+        const own = collection && data.local_documents && data.local_documents[collection];
+        if (collection) {
+            ((own && own.length) ? own : window.GENERIC_USER_PROMPTS).forEach(prompt => {
                 const option = document.createElement('option');
                 option.value = prompt.prompt;
                 option.textContent = prompt.name;
