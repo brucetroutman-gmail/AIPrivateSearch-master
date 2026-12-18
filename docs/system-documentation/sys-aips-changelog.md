@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.19 (current)
+## v22.20 (current)
+- Added three search models to `models-list.json` to compare with their larger or older pair: `gemma4:e4b` (6.6 GB) vs `gemma4:12b`, `ministral-3:8b` (6.0 GB) vs `mistral:7b`, `qwen3.5:4b` (3.3 GB) vs `qwen3.5:9b`. Update pulls them (about 16 GB); run Benchmark All so they get scores. Benchmark now runs 7 search models, so it takes about 75% longer than with 4
+
+## v22.19
 - Elapsed times in the logs: each Benchmark run, the Benchmark total (editor and Bulk Operations), Convert Source Files, each embedded file in Process All, each collection's process / benchmark step, and the total for Process All, Benchmark All and Process AND Benchmark All
 
 ## v22.18
