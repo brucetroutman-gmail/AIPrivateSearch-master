@@ -13,7 +13,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 ## A. Install and start
 
 - [x] **A1 — Fresh install.** Install from the current DMG on a clean machine (or after Uninstall).
-  - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the ten `Sample_*` folders and no `test-collection`; `/Users/Swhat is our top_phared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
+  - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the ten `Sample_*` folders and no `test-collection`; `/Users/Shared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
   - Result: PASS. `.env-aips` is an empty file (no settings), as intended: it is optional and only the remote test DB reads it.
 - [ ] **A2 — Update keeps your data.** Add a collection of your own, then run Update.
   - Pass: the `Sample_*` folders are refreshed and your own collection and its documents are unchanged.
