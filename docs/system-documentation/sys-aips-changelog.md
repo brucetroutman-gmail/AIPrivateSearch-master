@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.21 (current)
+## v22.22 (current)
+- Removed the `Sample_DocType-Test` sample collection (its files and its `user-prompts.json` entry). New installs get nine sample collections. Update does not delete sample collections on installed Macs: remove it with **Remove Collection** in the collection editor. TestCode collection index 2 still names it, so a TestCode using it now fails with a clear error
+
+## v22.21
 - Search models reduced to the best 3 from Benchmark All on 10 collections (279 scored runs): `ministral-3:8b` (avg 93%), `gemma4:12b` (86%), `qwen3.5:4b` (82%). Removed `qwen3.5:9b` (84%), `gemma4:e4b` (78%), `mistral:7b` (75%), `llama3.1:8b` (75%). Update does not delete them from Ollama; run `ollama rm <model>` to free disk
 - The recommender now ranks only search models listed in `models-list.json`, so a removed model gets no star even while it is still installed. Its old scores stay in the store
 - Generic prompts reduced to 3 ("Compare and contrast …" removed): main topics, key facts, summary. They are now every sample collection's user prompts in `user-prompts.json` (the previous collection-specific prompts were removed), and the User Prompts dropdown on AI Search and Search offers them for any collection with no prompts of its own

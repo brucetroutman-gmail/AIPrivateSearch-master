@@ -1,6 +1,6 @@
 # AIPrivateSearch Product Roadmap
 
-**Version**: 22.21 | **Last Updated**: v22.04
+**Version**: 22.22 | **Last Updated**: v22.04
 
 ---
 

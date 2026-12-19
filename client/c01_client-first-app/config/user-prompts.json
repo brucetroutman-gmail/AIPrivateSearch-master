@@ -36,20 +36,6 @@
         "prompt": "Summarize the most important information in this collection."
       }
     ],
-    "Sample_DocType-Test": [
-      {
-        "name": "GEN-Main topics",
-        "prompt": "What are the main topics covered in these documents?"
-      },
-      {
-        "name": "GEN-Key facts",
-        "prompt": "List the key facts or entities mentioned across these documents."
-      },
-      {
-        "name": "GEN-Summary",
-        "prompt": "Summarize the most important information in this collection."
-      }
-    ],
     "Sample_Family-Documents": [
       {
         "name": "GEN-Main topics",
