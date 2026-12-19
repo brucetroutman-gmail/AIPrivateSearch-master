@@ -45,9 +45,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **B5 — Not reachable from the network.** From another computer: `curl -m 5 http://<mini-ip>:56306/api/version` and `curl -m 5 http://<mini-ip>:56305/`.
   - Pass: both fail to connect.
   - Result:
-- [ ] **B6 — Session survives a long run.** Start **Benchmark All Collections** and leave it running past one hour.
+- [x] **B6 — Session survives a long run.** Start **Benchmark All Collections** and leave it running past one hour.
   - Pass: it finishes without "Authentication required" errors in its log.
-  - Result:
+  - Result: PASS (v22.20 and v22.22): Benchmark All ran 5h 54m and 2h 1m with no "Authentication required" errors.
 
 ---
 

@@ -33,7 +33,20 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
   scores improve. (Replaces the old A-002 hand-rated baseline, which was never run.)
 - [ ] **Q-06 Re-test two old retrieval problems, then close or keep.** (a) "Find all patients with cancer"
   on Sample_Medical-Practice missed P001 (osteosarcoma) and P007 (Ewing sarcoma). (b) Exhaustive-query
-  detection was too broad. Both predate v21.57 chunk-level retrieval.
+  detection was too broad. Both predate v21.57 chunk-level retrieval. The prompt is no longer in
+  `user-prompts.json` (v22.21); type it in.
+- [ ] **Q-07 Long requests time out at 5 minutes.** A search or score taking over about 5 minutes fails with
+  `fetch failed` / `Load failed` (HTTP client default timeout). Seen once in Benchmark All (llama3.1:8b,
+  Federalist, 3m 53s, browser side); a 9,000-token scoring prompt took about 4 minutes on the dev Mac.
+- [ ] **Q-08 Collections that do not separate models.** Sample_My-Emails and Sample_My-Literature score
+  nearly every model 67% on the generic prompts, so they add no ranking information. Find out why
+  (retrieval, prompt fit, or scorer) or exclude them from Benchmark All.
+- [ ] **Q-09 Mixed recommender history.** Each Mac's `recommender-<PcCode>.json` mixes authored-prompt
+  runs, `gemma4:12b`-scorer runs and pre-v22.16 inflated scores. Decide whether to back up, delete and
+  re-benchmark for clean rankings.
+- [ ] **Q-10 Dead metadata code?** `documentProcessor.mjs` `getMetadataModel()` reads
+  `config/model-list.json`, which does not exist (the file is `models-list.json`). Check whether it is
+  used; remove it or fix the path.
 
 ---
 
