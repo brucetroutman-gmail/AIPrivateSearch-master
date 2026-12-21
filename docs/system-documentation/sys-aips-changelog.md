@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.24 (current)
+## v22.25 (current)
+- Fixed AI Search refusing to search with "Search settings are not loaded. Reload the page." Likely cause: a collection's computed settings (for example Top K 12, Tokens 1024, Context 32768) are saved in the browser and are not in the fixed Top K / Tokens / Context lists. On the next page load the saved value matched no `<option>` and blanked the list. The saved value is now added as an option first. The message now names the empty lists. Not reproduced on the dev box (no browser run); confirm on the mini
+
+## v22.24
 - Removed every per-result relevance / match / similarity percentage from the search pages: the percentage badge on result cards (Line, Document, Smart, AI Direct), "NN% match" in Smart Search, the "Hybrid Score / Keyword / Semantic" lines in Hybrid Search excerpts, the fake default of 0.5 on results with no score, and the "Relevance Score" column of the Exact Search table. These numbers were keyword or embedding measures (or fixed constants), not judged quality. The scores kept are the scoring-process results (Accuracy, Relevance, Organization criteria and the weighted total). The internal numbers are still used to rank results, and the API still returns `score` on each result; the pages no longer display it. The Test Search tool in the collection editor, the sentence-transformers test page and the test-analysis pages still show similarity values, as diagnostics
 
 ## v22.23

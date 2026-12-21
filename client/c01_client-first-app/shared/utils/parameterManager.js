@@ -58,8 +58,14 @@ class ParameterManager {
       el.appendChild(o);
     });
 
+    // The saved value can come from a collection's computed settings (e.g. topK 12, tokens 1024)
+    // that is not in the shared list. Assigning a value with no matching <option> blanks the
+    // select, so add the option first.
     const saved = localStorage.getItem(storageKey);
-    if (saved) el.value = saved;
+    if (saved) {
+      this._ensureOption(el, saved);
+      el.value = saved;
+    }
 
     el.addEventListener('change', () => localStorage.setItem(storageKey, el.value));
   }

@@ -176,8 +176,10 @@ async function performAllSearches() {
     const tokensEl = document.getElementById('tokensSelect');
     const topKEl = document.getElementById('topKSelect');
     // No silent defaults: if a settings list failed to load, say so instead of searching with guesses.
-    if (!topKEl?.value || !temperatureEl?.value || !contextEl?.value || !tokensEl?.value) {
-      window.showUserMessage('Search settings are not loaded. Reload the page.', 'error');
+    const emptyLists = [['Top K', topKEl], ['Temperature', temperatureEl], ['Context', contextEl], ['Tokens', tokensEl]]
+      .filter(([, el]) => !el?.value).map(([name]) => name);
+    if (emptyLists.length) {
+      window.showUserMessage(`Search settings are not loaded (empty: ${emptyLists.join(', ')}). Reload the page.`, 'error');
       return;
     }
     const topK = parseInt(topKEl.value);
@@ -310,8 +312,10 @@ async function performAutoSearch() {
     const tokensEl = document.getElementById('tokensSelect');
     const topKEl = document.getElementById('topKSelect');
     // No silent defaults: if a settings list failed to load, say so instead of searching with guesses.
-    if (!topKEl?.value || !temperatureEl?.value || !contextEl?.value || !tokensEl?.value) {
-      window.showUserMessage('Search settings are not loaded. Reload the page.', 'error');
+    const emptyLists = [['Top K', topKEl], ['Temperature', temperatureEl], ['Context', contextEl], ['Tokens', tokensEl]]
+      .filter(([, el]) => !el?.value).map(([name]) => name);
+    if (emptyLists.length) {
+      window.showUserMessage(`Search settings are not loaded (empty: ${emptyLists.join(', ')}). Reload the page.`, 'error');
       return;
     }
     const topK = parseInt(topKEl.value);
