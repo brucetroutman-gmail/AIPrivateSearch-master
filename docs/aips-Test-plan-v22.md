@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.22 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.23 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -86,7 +86,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: the result area shows "Search failed: …", not "No results found".
   - Result:
 - [ ] **D6 — Score answers.** AI Search, tick **Score answers**, pick a score model, check two models, run Hybrid Search and AI Document Chat.
-  - Pass: each answer ends with "Score: NN%"; the `scores` run counts for those models in `recommender-<PcCode>.json` rise by 1; the collection's contextSize/topK/temperature/tokenLimit entries in that file are unchanged. AI Direct shows no score. With the toggle on and no score model, a message appears and nothing runs.
+  - Pass: each answer ends with "Score: NN%" and the Performance Comparison **Score** column shows the same percentage (— for unscored rows); the `scores` run counts for those models in `recommender-<PcCode>.json` rise by 1; the collection's contextSize/topK/temperature/tokenLimit entries in that file are unchanged. AI Direct shows no score. With the toggle on and no score model, a message appears and nothing runs.
   - Result:
 
 ---

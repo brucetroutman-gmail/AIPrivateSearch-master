@@ -111,9 +111,9 @@ function updatePerformanceTableRows(rows) {
         method: label,
         results: data.results.length,
         time: data.time / 1000,
-        score: data.results.length > 0
-            ? (data.results.reduce((sum, r) => sum + r.score, 0) / data.results.length)
-            : 0
+        // Score from the scoring process (Score answers), 0-100; null when not scored.
+        score: data.scores && Number.isFinite(data.scores.total) ? data.scores.total : null,
+        scoringError: data.scoringError || null
     }));
     renderPerformanceTable();
     performanceSection.classList.remove('hidden');
@@ -129,7 +129,16 @@ function renderPerformanceTable() {
         const nameCell = document.createElement('td'); nameCell.textContent = data.method;
         const countCell = document.createElement('td'); countCell.textContent = data.results;
         const timeCell = document.createElement('td'); timeCell.textContent = `${data.time.toFixed(2)}s`;
-        const scoreCell = document.createElement('td'); scoreCell.textContent = data.score.toFixed(2);
+        const scoreCell = document.createElement('td');
+        if (data.score != null) {
+            scoreCell.textContent = `${Math.round(data.score)}%`;
+        } else if (data.scoringError) {
+            scoreCell.textContent = 'Error';
+            scoreCell.title = data.scoringError;
+        } else {
+            scoreCell.textContent = '—';
+            scoreCell.title = 'Not scored (turn on Score answers; Hybrid Search and AI Document Chat only)';
+        }
         row.appendChild(nameCell); row.appendChild(countCell);
         row.appendChild(timeCell); row.appendChild(scoreCell);
         performanceTableBody.appendChild(row);
@@ -147,6 +156,7 @@ function sortPerformanceTable(column) {
     document.querySelector(`[data-sort="${column}"]`).classList.add(currentSort.direction);
     performanceData.sort((a, b) => {
         let aVal = a[column], bVal = b[column];
+        if (column === 'score') { aVal = aVal ?? -1; bVal = bVal ?? -1; }
         if (typeof aVal === 'string') { aVal = aVal.toLowerCase(); bVal = bVal.toLowerCase(); }
         return currentSort.direction === 'asc'
             ? (aVal < bVal ? -1 : aVal > bVal ? 1 : 0)

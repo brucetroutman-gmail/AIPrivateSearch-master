@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.22 (current)
+## v22.23 (current)
+- AI Search Performance Comparison: the "Relevance Score" column is now **Score** and shows the scoring-process result (for example 96%) for answers scored with **Score answers**, "—" when not scored, and "Error" (reason on hover) when scoring failed. The old value was an average of per-result relevance numbers, a fixed 0.8 for Hybrid Search and AI Document Chat
+
+## v22.22
 - Removed the `Sample_DocType-Test` sample collection (its files and its `user-prompts.json` entry). New installs get nine sample collections. Update does not delete sample collections on installed Macs: remove it with **Remove Collection** in the collection editor. TestCode collection index 2 still names it, so a TestCode using it now fails with a clear error
 
 ## v22.21

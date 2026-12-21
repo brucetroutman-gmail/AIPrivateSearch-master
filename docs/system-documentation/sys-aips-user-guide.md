@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.22 | For end users of the AIPrivateSearch platform
+**Version**: 22.23 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -139,7 +139,7 @@ Premium users can also set Temperature, Context, Tokens and Top K, and show the 
 
 ## Scoring
 
-Scoring asks a second model to rate an answer. It is on the **Search** page (check **Generate scores**), and is used automatically by the collection **Benchmark**. On the AI Search page, check **Score answers** and pick a score model to score Hybrid Search and AI Document Chat answers. Each score is added to that collection's model ranking, so everyday use improves the stars. It needs one collection selected and adds time per answer.
+Scoring asks a second model to rate an answer. It is on the **Search** page (check **Generate scores**), and is used automatically by the collection **Benchmark**. On the AI Search page, check **Score answers** and pick a score model to score Hybrid Search and AI Document Chat answers. The Performance Comparison table's **Score** column shows each answer's score (— when not scored). Each score is added to that collection's model ranking, so everyday use improves the stars. It needs one collection selected and adds time per answer.
 
 | Criterion | Weight | What it measures |
 |-----------|--------|-----------------|
