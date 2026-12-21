@@ -49,12 +49,7 @@ class SearchResultFormatter {
       const title = document.createElement('h4');
       title.textContent = result.title || '';
       
-      const score = document.createElement('span');
-      score.className = 'score';
-      score.textContent = `${Math.round((result.score || 0) * 100)}%`;
-      
       header.appendChild(title);
-      header.appendChild(score);
       
       const excerpt = document.createElement('div');
       excerpt.className = 'result-excerpt';

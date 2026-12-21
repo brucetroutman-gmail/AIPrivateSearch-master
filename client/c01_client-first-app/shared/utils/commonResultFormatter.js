@@ -7,7 +7,6 @@ class CommonResultFormatter {
   static formatSearchResults(results, options = {}) {
     const { 
       resultType = 'search',
-      showScore = true,
       defaultCollection = 'unknown'
     } = options;
     
@@ -23,7 +22,7 @@ class CommonResultFormatter {
     const totalResults = results.length;
     
     results.forEach((result, index) => {
-      const item = this.createResultItem(result, index, resultType, showScore, defaultCollection);
+      const item = this.createResultItem(result, index, resultType, defaultCollection);
       // Hide items beyond the initial display count
       if (index >= this.INITIAL_DISPLAY_COUNT) {
         item.classList.add('hidden-result');
@@ -53,7 +52,7 @@ class CommonResultFormatter {
   }
 
   // Create a single result item element
-  static createResultItem(result, index, resultType, showScore, defaultCollection) {
+  static createResultItem(result, index, resultType, defaultCollection) {
       const item = document.createElement('div');
       item.className = 'result-item';
       
@@ -132,13 +131,6 @@ class CommonResultFormatter {
       }
       
       header.appendChild(title);
-      
-      if (showScore && result.score !== undefined) {
-        const score = document.createElement('span');
-        score.className = 'score';
-        score.textContent = `${Math.round((result.score || 0) * 100)}%`;
-        header.appendChild(score);
-      }
       
       const excerpt = document.createElement('div');
       excerpt.className = 'result-excerpt';

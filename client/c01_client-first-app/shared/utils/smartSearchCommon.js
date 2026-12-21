@@ -34,26 +34,17 @@ window.smartSearchCommon = {
             };
         }
 
-        // Format results as markdown with relevance explanations
+        // Format results as markdown with a short "why it matched" line (no numeric score)
         const responseText = searchResult.results.map((result, index) => {
-            // Handle null/undefined scores
-            const score = result.score || 0.5; // Default to 50% if no score
-            const percentage = Math.round(score * 100);
             const title = result.title || `Result ${index + 1}`;
             
-            // Extract relevance explanation from excerpt if present
+            // The server sends "<why it matched><br><br><excerpt>..."
             let relevanceExplanation = '';
             let cleanExcerpt = result.excerpt;
-            
-            if (result.excerpt && result.excerpt.includes('<strong>') && result.excerpt.includes('% match</strong>')) {
-                const parts = result.excerpt.split('<br><br>');
-                if (parts.length >= 2) {
-                    relevanceExplanation = parts[0].replace(/<[^>]*>/g, ''); // Strip HTML tags
-                    cleanExcerpt = parts.slice(1).join('\n\n');
-                }
-            } else {
-                // Create relevance explanation if not present
-                relevanceExplanation = `${percentage}% match - Conceptually similar content`;
+            const parts = String(result.excerpt || '').split('<br><br>');
+            if (parts.length >= 2) {
+                relevanceExplanation = parts[0].replace(/<[^>]*>/g, ''); // Strip HTML tags
+                cleanExcerpt = parts.slice(1).join('\n\n');
             }
             
             let formattedResult = `**Result ${index + 1}: ${title}**\n`;
@@ -69,7 +60,7 @@ window.smartSearchCommon = {
             response: responseText,
             searchType: 'smart-search',
             collection,
-            results: searchResult.results.map(r => ({ ...r, score: r.score || 0.5 })) // Ensure scores are valid
+            results: searchResult.results
         };
     }
 };

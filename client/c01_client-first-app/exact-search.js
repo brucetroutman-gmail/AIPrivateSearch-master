@@ -30,14 +30,10 @@ function updatePerformanceTable(results) {
     EXACT_METHODS.forEach(method => {
         if (results[method]) {
             const data = results[method];
-            const avgScore = data.results.length > 0
-                ? (data.results.reduce((sum, r) => sum + r.score, 0) / data.results.length)
-                : 0;
             performanceData.push({
                 method: searchMethods[method].name,
                 results: data.results.length,
-                time: data.time / 1000,
-                score: avgScore
+                time: data.time / 1000
             });
         }
     });
@@ -55,9 +51,8 @@ function renderPerformanceTable() {
         const nameCell = document.createElement('td'); nameCell.textContent = data.method;
         const countCell = document.createElement('td'); countCell.textContent = data.results;
         const timeCell = document.createElement('td'); timeCell.textContent = `${data.time.toFixed(2)}s`;
-        const scoreCell = document.createElement('td'); scoreCell.textContent = data.score.toFixed(2);
         row.appendChild(nameCell); row.appendChild(countCell);
-        row.appendChild(timeCell); row.appendChild(scoreCell);
+        row.appendChild(timeCell);
         performanceTableBody.appendChild(row);
     });
 }

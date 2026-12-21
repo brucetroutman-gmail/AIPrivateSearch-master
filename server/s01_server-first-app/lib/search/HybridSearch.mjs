@@ -97,11 +97,8 @@ export class HybridSearch {
       return {
         results: topResults.map(doc => {
           const documentPath = `http://localhost:56306/api/documents/${doc.collection}/${encodeURIComponent(doc.filename)}/view`;
-          const scoreBreakdown = `**Hybrid Score: ${Math.round(doc.hybridScore * 100)}%**\n` +
-            `Keyword: ${Math.round(doc.keywordScore * 100)}% × ${keywordWeight} + ` +
-            `Semantic: ${Math.round(doc.semanticScore * 100)}% × ${semanticWeight}`;
           const contentExcerpt = doc.content.substring(0, 200) + '...';
-          const formattedExcerpt = `${scoreBreakdown}\n\n${contentExcerpt}\n\n[View Document](${documentPath})`;
+          const formattedExcerpt = `${contentExcerpt}\n\n[View Document](${documentPath})`;
           
           return {
             id: doc.id,

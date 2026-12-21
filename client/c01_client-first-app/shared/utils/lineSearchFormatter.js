@@ -103,7 +103,6 @@ function processInlineMarkdown(text) {
 function formatLineSearchResults(results, collection = 'unknown') {
     return CommonResultFormatter.formatSearchResults(results, {
         resultType: 'line-search',
-        showScore: true,
         defaultCollection: collection
     });
 }

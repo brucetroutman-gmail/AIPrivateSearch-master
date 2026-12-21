@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.23 (current)
+## v22.24 (current)
+- Removed every per-result relevance / match / similarity percentage from the search pages: the percentage badge on result cards (Line, Document, Smart, AI Direct), "NN% match" in Smart Search, the "Hybrid Score / Keyword / Semantic" lines in Hybrid Search excerpts, the fake default of 0.5 on results with no score, and the "Relevance Score" column of the Exact Search table. These numbers were keyword or embedding measures (or fixed constants), not judged quality. The scores kept are the scoring-process results (Accuracy, Relevance, Organization criteria and the weighted total). The internal numbers are still used to rank results, and the API still returns `score` on each result; the pages no longer display it. The Test Search tool in the collection editor, the sentence-transformers test page and the test-analysis pages still show similarity values, as diagnostics
+
+## v22.23
 - AI Search Performance Comparison: the "Relevance Score" column is now **Score** and shows the scoring-process result (for example 96%) for answers scored with **Score answers**, "—" when not scored, and "Error" (reason on hover) when scoring failed. The old value was an average of per-result relevance numbers, a fixed 0.8 for Hybrid Search and AI Document Chat
 
 ## v22.22

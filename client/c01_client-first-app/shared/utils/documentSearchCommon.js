@@ -38,7 +38,6 @@ class DocumentSearchCommon {
   formatDocumentSearchResults(results, collection = 'unknown') {
     return CommonResultFormatter.formatSearchResults(results, {
       resultType: 'document-search',
-      showScore: true,
       defaultCollection: collection
     });
   }

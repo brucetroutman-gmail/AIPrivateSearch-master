@@ -185,7 +185,6 @@ window.responseDisplayCommon = {
         if (searchResult.method === 'ai-direct' || searchResult.method === 'smart-search') {
             const formattedElement = window.CommonResultFormatter.formatSearchResults(searchResult.results, {
                 resultType: searchResult.method,
-                showScore: true,
                 defaultCollection: collection || searchResult.collection || 'unknown'
             });
             container.appendChild(formattedElement);
@@ -210,12 +209,7 @@ window.responseDisplayCommon = {
             const title = document.createElement('h4');
             title.textContent = result.title;
             
-            const score = document.createElement('span');
-            score.className = 'score';
-            score.textContent = `${Math.round(result.score * 100)}%`;
-            
             header.appendChild(title);
-            header.appendChild(score);
             
             const excerpt = document.createElement('div');
             excerpt.className = 'result-excerpt';

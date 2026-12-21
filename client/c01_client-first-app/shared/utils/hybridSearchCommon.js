@@ -48,32 +48,11 @@ window.hybridSearchCommon = {
             };
         }
 
-        // Format results as markdown with score breakdowns
+        // Format results as markdown (no numeric match score is shown)
         const responseText = searchResult.results.map((result, index) => {
-            const score = result.score || 0.5;
-            const percentage = Math.round(score * 100);
             const title = result.title || `Result ${index + 1}`;
-            
-            // Extract score breakdown from excerpt if present
-            let scoreBreakdown = '';
-            let cleanExcerpt = result.excerpt;
-            
-            if (result.excerpt && result.excerpt.includes('**Hybrid Score:') && result.excerpt.includes('Keyword:')) {
-                const parts = result.excerpt.split('\n\n');
-                if (parts.length >= 2) {
-                    scoreBreakdown = parts[0] + '\n' + parts[1]; // Include both score lines
-                    cleanExcerpt = parts.slice(2).join('\n\n');
-                }
-            } else {
-                // Create score breakdown if not present
-                scoreBreakdown = `**Hybrid Score: ${percentage}%**\nCombined keyword and semantic similarity`;
-            }
-            
             let formattedResult = `**Result ${index + 1}: ${title}**\n`;
-            if (scoreBreakdown) {
-                formattedResult += `${scoreBreakdown}\n\n`;
-            }
-            formattedResult += `${cleanExcerpt}`;
+            formattedResult += `${result.excerpt}`;
             
             return formattedResult;
         }).join('\n\n---\n\n');
@@ -82,7 +61,7 @@ window.hybridSearchCommon = {
             response: responseText,
             searchType: 'hybrid',
             collection,
-            results: searchResult.results.map(r => ({ ...r, score: r.score || 0.5 }))
+            results: searchResult.results
         };
     }
 };

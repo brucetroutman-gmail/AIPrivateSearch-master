@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.23
+**Version**: 22.24
 
 ---
 
@@ -102,7 +102,7 @@ All AI methods call Ollama on `localhost:11434`. Context size is clamped to the 
 Semantic similarity over embedded chunks.
 
 - The query is embedded and compared by cosine similarity with every chunk of the collection (chunks and vectors are in the collection's `embeddings.db`, an SQLite file read with sql.js).
-- Returns the top chunks (5 from the AI Search page), each with a match percentage, a short excerpt and a document link.
+- Returns the top chunks (5 from the AI Search page), each with a short "why it matched" line, an excerpt and a document link (no match percentage is shown).
 - No generated answer.
 
 **Requires:** the collection processed (**Process Source Files**). Otherwise it returns a setup message. **Speed:** medium.
@@ -117,7 +117,7 @@ Retrieves chunks two ways, merges them, and has the model write an answer.
 4. The top `topK` reranked chunks go into a prompt, and the selected model writes an answer that cites source numbers.
 5. Source links are appended to the answer. The saved result includes the chunks and the full prompt.
 
-If no model is passed (API use), it returns ranked excerpts with a score breakdown instead of an answer.
+If no model is passed (API use), it returns ranked excerpts instead of an answer (the keyword and semantic scores are used only to rank them and are not shown).
 
 **Requires:** processed collection and a model. **Speed:** slow (retrieval + generation). **Scored on:** the model's answer only, not the appended source links.
 

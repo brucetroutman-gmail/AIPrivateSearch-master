@@ -24,7 +24,7 @@ export class SmartSearch {
       }
       
       const results = relevantChunks.map((chunk, index) => {
-        const relevanceReason = this.explainRelevance(query, chunk.content, chunk.similarity);
+        const relevanceReason = this.explainRelevance(query, chunk.content);
         const cleanTitle = this.generateUserFriendlyTitle(chunk.filename, chunk.content, query);
         const smartExcerpt = this.createSmartExcerpt(chunk.content, query);
         
@@ -51,8 +51,8 @@ export class SmartSearch {
     }
   }
 
-  explainRelevance(query, content, similarity) {
-    const percentage = Math.round(similarity * 100);
+  // Short text on why a chunk matched (no numeric score is shown to the user).
+  explainRelevance(query, content) {
     const queryWords = query.toLowerCase().split(/\s+/);
     const contentLower = content.toLowerCase();
     
@@ -76,14 +76,13 @@ export class SmartSearch {
       conceptualMatches.push('identification numbers');
     }
     
-    let explanation = `<strong>${percentage}% match</strong> - `;
-    
+    let explanation;
     if (directMatches.length > 0) {
-      explanation += `Contains: ${directMatches.join(', ')}`;
+      explanation = `Contains: ${directMatches.join(', ')}`;
     } else if (conceptualMatches.length > 0) {
-      explanation += `Related to: ${conceptualMatches.join(', ')}`;
+      explanation = `Related to: ${conceptualMatches.join(', ')}`;
     } else {
-      explanation += 'Conceptually similar content';
+      explanation = 'Conceptually similar content';
     }
     
     return explanation;
