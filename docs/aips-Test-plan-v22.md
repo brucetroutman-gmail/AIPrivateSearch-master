@@ -15,15 +15,15 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **A1 — Fresh install.** Install from the current DMG on a clean machine (or after Uninstall).
   - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the six `Sample_*` folders (ten before v22.22) and no `test-collection`; `/Users/Shared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
   - Result: PASS. `.env-aips` is an empty file (no settings), as intended: it is optional and only the remote test DB reads it.
-- [ ] **A2 — Update keeps your data.** Add a collection of your own, then run Update.
+- [x] **A2 — Update keeps your data.** Add a collection of your own, then run Update.
   - Pass: the `Sample_*` folders are refreshed and your own collection and its documents are unchanged.
-  - Result:
-- [ ] **A3 — Start App.** Launch from the app icon three times (quit Chrome between launches).
+  - Result: PASS (v22.29 on the mini). Update to v22.29 kept the data.
+- [x] **A3 — Start App.** Launch from the app icon three times (quit Chrome between launches).
   - Pass: the window never opens blank; it shows the home page with header and footer.
-  - Result:
-- [ ] **A4 — Home page state.** Check the home page logged out, then logged in.
+  - Result: PASS (v22.29 on the mini). Passed.
+- [x] **A4 — Home page state.** Check the home page logged out, then logged in.
   - Pass: logged out shows "You are not logged in" and **Log In**; logged in shows "Logged in as …" with **Open AI Search**, **Exact Search**, **Collections** and the menu.
-  - Result:
+  - Result: PASS (v22.29 on the mini). Passed.
 
 ---
 
