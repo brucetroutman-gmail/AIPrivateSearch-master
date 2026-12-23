@@ -88,9 +88,7 @@ tokenLimit  = 1024 (default) | 2048 (long prose)
 **Examples**:
 | Collection | Chunks | topK | temp | ctx | tokens |
 |---|---|---|---|---|---|
-| Sample_My-Emails | 500 | 25 | 0.1 | 4096 | 1024 |
 | Sample_Federalist-Papers | 658 | 30 | 0.3 | 16384 | 2048 |
-| Sample_My-Literature | 1366 | 30 | 0.3 | 16384 | 2048 |
 | Sample_Medical-Practice | 25 | 10 | 0.1 | 8192 | 1024 |
 | Sample_Human-Resources | 46 | 10 | 0.1 | 8192 | 1024 |
 

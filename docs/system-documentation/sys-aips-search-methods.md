@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.26
+**Version**: 22.27
 
 ---
 

@@ -66,12 +66,6 @@
       <div id="tests-federalist"></div>
     </div>
 
-    <div class="section">
-      <div class="section-header">
-        <label><input type="checkbox" id="selectEmails"> Sample_My-Emails (4 queries)</label>
-      </div>
-      <div id="tests-emails"></div>
-    </div>
 
     <!-- Progress -->
     <div id="progressSection" class="hidden tc-progress-section">
@@ -123,17 +117,12 @@
       { id:'F1', testCode:'t27411135461', collection:'Sample_Federalist-Papers', type:'fact',     query:'What arguments does Hamilton make for a strong central government?',                promptPos:1, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
       { id:'F2', testCode:'t27412135461', collection:'Sample_Federalist-Papers', type:'analysis', query:'Compare the arguments for Union vs arguments against it in these papers',          promptPos:2, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
       { id:'F3', testCode:'t27413135461', collection:'Sample_Federalist-Papers', type:'creative', query:'Summarize the main themes of the Federalist Papers',                              promptPos:3, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
-      { id:'E1', testCode:'t27811114351', collection:'Sample_My-Emails',         type:'fact',     query:'Find emails about parts orders',                                                    promptPos:1, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:25 },
-      { id:'E2', testCode:'t27812114351', collection:'Sample_My-Emails',         type:'fact',     query:'What parts were ordered from the supplier?',                                       promptPos:2, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:25 },
-      { id:'E3', testCode:'t27813114351', collection:'Sample_My-Emails',         type:'analysis', query:'What is the main business relationship described in these emails?',                promptPos:3, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:25 },
-      { id:'E4', testCode:'t27814114351', collection:'Sample_My-Emails',         type:'fact',     query:'Find emails about monthly reports',                                                 promptPos:4, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:25 },
     ];
 
     const GROUPS = {
       medical:    { selector: 'selectMedical',    container: 'tests-medical',    ids: ['M1','M2','M3','M4','M5'] },
       law:        { selector: 'selectLaw',         container: 'tests-law',        ids: ['L1','L2','L3'] },
       federalist: { selector: 'selectFederalist',  container: 'tests-federalist', ids: ['F1','F2','F3'] },
-      emails:     { selector: 'selectEmails',      container: 'tests-emails',     ids: ['E1','E2','E3','E4'] },
     };
 
     let allResults = [];
@@ -294,7 +283,7 @@
 
     function setUIState(processing) {
       document.querySelector('.execute-btn').disabled = processing;
-      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #selectFederalist, #selectEmails, #scoreModelSelect').forEach(el => el.disabled = processing);
+      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #selectFederalist, #scoreModelSelect').forEach(el => el.disabled = processing);
     }
 
     function updateProgress(i, total, test, model) {

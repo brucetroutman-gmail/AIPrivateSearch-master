@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.26 | Active task tracking
+**Version**: 22.27 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
@@ -38,9 +38,6 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 - [ ] **Q-07 Long requests time out at 5 minutes.** A search or score taking over about 5 minutes fails with
   `fetch failed` / `Load failed` (HTTP client default timeout). Seen once in Benchmark All (llama3.1:8b,
   Federalist, 3m 53s, browser side); a 9,000-token scoring prompt took about 4 minutes on the dev Mac.
-- [ ] **Q-08 Collections that do not separate models.** Sample_My-Emails and Sample_My-Literature score
-  nearly every model 67% on the generic prompts, so they add no ranking information. Find out why
-  (retrieval, prompt fit, or scorer) or exclude them from Benchmark All.
 - [ ] **Q-09 Mixed recommender history.** Each Mac's `recommender-<PcCode>.json` mixes authored-prompt
   runs, `gemma4:12b`-scorer runs and pre-v22.16 inflated scores. Decide whether to back up, delete and
   re-benchmark for clean rankings.

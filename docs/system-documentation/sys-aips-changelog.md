@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.26 (current)
+## v22.27 (current)
+- Removed the `Sample_My-Emails` and `Sample_My-Literature` sample collections (files, `user-prompts.json` and `meta-prompts.json` entries, and the Emails group on the Test Collections page). Almost every model scored 67% on them, so they did not help rank models. New installs get seven sample collections; Update does not delete them from installed Macs (use **Remove Collection**). TestCode collection indexes 8 and 9 still name them, so a TestCode that uses them fails with a clear error
+
+## v22.26
 - The scorer now runs at temperature 0 with a fixed seed (42). Test on `granite4.2:3b`, 5 answers × 5 runs: before (temperature 0.1) one good answer scored 96 or 100 on repeat runs; after, all 25 runs repeated exactly. `ScoringService.score()` no longer takes a temperature argument
 - Checked and not adopted: the `search_document:` / `search_query:` prefixes for `nomic-embed-text`. On 32 questions over 3 collections the right document ranked first for 30 with and without them (reciprocal rank 0.964 vs 0.969), too little to justify re-embedding every collection and invalidating stored scores
 
