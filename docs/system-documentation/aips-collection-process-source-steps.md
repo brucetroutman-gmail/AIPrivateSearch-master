@@ -88,7 +88,6 @@ tokenLimit  = 1024 (default) | 2048 (long prose)
 **Examples**:
 | Collection | Chunks | topK | temp | ctx | tokens |
 |---|---|---|---|---|---|
-| Sample_Federalist-Papers | 658 | 30 | 0.3 | 16384 | 2048 |
 | Sample_Medical-Practice | 25 | 10 | 0.1 | 8192 | 1024 |
 | Sample_Human-Resources | 46 | 10 | 0.1 | 8192 | 1024 |
 
@@ -131,12 +130,11 @@ Used when no `##` headers are present.
 - Splits on blank lines (`\n\n`)
 - Accumulates paragraphs up to `chunkSize` with `overlap` carry-forward
 - Large paragraphs are split by sentences, then by fixed size if needed
-- Best for: prose documents (Literature, USA-History, Federalist Papers)
+- Best for: prose documents (Literature, USA-History)
 
 ### Chunk size rationale
 - `chunkSize=2000` chars ≈ 400-500 tokens — fits within `nomic-embed-text`'s 2048 token context
 - Medical-Practice patient records average ~1422 chars — one patient per chunk
-- Federalist Papers sections average ~1754 chars — one section per chunk
 
 ---
 

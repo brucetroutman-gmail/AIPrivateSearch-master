@@ -1,6 +1,6 @@
 # AIPrivateSearch Licensing System
 
-**Version**: 22.27
+**Version**: 22.28
 
 ---
 

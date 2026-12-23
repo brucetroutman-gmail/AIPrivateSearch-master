@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.27 (current)
+## v22.28 (current)
+- Removed the `Sample_Federalist-Papers` sample collection (files, `user-prompts.json` entry, and the Federalist group on the Test Collections page). New installs get six sample collections; Update does not delete it from installed Macs (use **Remove Collection**). TestCode collection index 4 still names it, so a TestCode that uses it fails with a clear error
+
+## v22.27
 - Removed the `Sample_My-Emails` and `Sample_My-Literature` sample collections (files, `user-prompts.json` and `meta-prompts.json` entries, and the Emails group on the Test Collections page). Almost every model scored 67% on them, so they did not help rank models. New installs get seven sample collections; Update does not delete them from installed Macs (use **Remove Collection**). TestCode collection indexes 8 and 9 still name them, so a TestCode that uses them fails with a clear error
 
 ## v22.26

@@ -59,12 +59,6 @@
       <div id="tests-law"></div>
     </div>
 
-    <div class="section">
-      <div class="section-header">
-        <label><input type="checkbox" id="selectFederalist"> Sample_Federalist-Papers (3 queries)</label>
-      </div>
-      <div id="tests-federalist"></div>
-    </div>
 
 
     <!-- Progress -->
@@ -114,15 +108,11 @@
       { id:'L1', testCode:'t27611114321', collection:'Sample_Law-Office',        type:'fact',     query:'Which clients have durable power of attorney documents?',                           promptPos:1, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
       { id:'L2', testCode:'t27612114321', collection:'Sample_Law-Office',        type:'fact',     query:'Show upcoming appointments',                                                        promptPos:2, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
       { id:'L3', testCode:'t27613114321', collection:'Sample_Law-Office',        type:'analysis', query:'What are the most common types of estate planning documents in this collection?',  promptPos:3, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
-      { id:'F1', testCode:'t27411135461', collection:'Sample_Federalist-Papers', type:'fact',     query:'What arguments does Hamilton make for a strong central government?',                promptPos:1, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
-      { id:'F2', testCode:'t27412135461', collection:'Sample_Federalist-Papers', type:'analysis', query:'Compare the arguments for Union vs arguments against it in these papers',          promptPos:2, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
-      { id:'F3', testCode:'t27413135461', collection:'Sample_Federalist-Papers', type:'creative', query:'Summarize the main themes of the Federalist Papers',                              promptPos:3, temperature:0.3, contextSize:16384, tokenLimit:2048, topK:30 },
     ];
 
     const GROUPS = {
       medical:    { selector: 'selectMedical',    container: 'tests-medical',    ids: ['M1','M2','M3','M4','M5'] },
       law:        { selector: 'selectLaw',         container: 'tests-law',        ids: ['L1','L2','L3'] },
-      federalist: { selector: 'selectFederalist',  container: 'tests-federalist', ids: ['F1','F2','F3'] },
     };
 
     let allResults = [];
@@ -283,7 +273,7 @@
 
     function setUIState(processing) {
       document.querySelector('.execute-btn').disabled = processing;
-      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #selectFederalist, #scoreModelSelect').forEach(el => el.disabled = processing);
+      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #scoreModelSelect').forEach(el => el.disabled = processing);
     }
 
     function updateProgress(i, total, test, model) {

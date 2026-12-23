@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.27 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.28 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -13,7 +13,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 ## A. Install and start
 
 - [x] **A1 — Fresh install.** Install from the current DMG on a clean machine (or after Uninstall).
-  - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the seven `Sample_*` folders (ten before v22.22) and no `test-collection`; `/Users/Shared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
+  - Pass: install completes; `/Users/Shared/AIPrivateSearch/sources/local-documents/` contains the six `Sample_*` folders (ten before v22.22) and no `test-collection`; `/Users/Shared/AIPrivateSearch/.env-aips` has no `API_KEY`, `NODE_ENV` or `EMAIL_*` lines.
   - Result: PASS. `.env-aips` is an empty file (no settings), as intended: it is optional and only the remote test DB reads it.
 - [ ] **A2 — Update keeps your data.** Add a collection of your own, then run Update.
   - Pass: the `Sample_*` folders are refreshed and your own collection and its documents are unchanged.
@@ -105,7 +105,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **E4 — All document types.** Sample_DocType-Test was removed in v22.22; add a collection with one file of each supported type (see the Document Formats page).
   - Pass: every file converts and embeds; any failure names the file and the reason.
   - Result:
-- [ ] **E5 — Display checks.** Long collection names (e.g. `Sample_Federalist-Papers`) are not cut off in the Search and AI Search dropdowns; parameter labels show; premium-only controls are hidden for a standard account.
+- [ ] **E5 — Display checks.** Long collection names (e.g. `Sample_Family-Documents`) are not cut off in the Search and AI Search dropdowns; parameter labels show; premium-only controls are hidden for a standard account.
   - Result:
 
 ---

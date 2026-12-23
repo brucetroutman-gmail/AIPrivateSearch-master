@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.27
+**Version**: 22.28
 
 ---
 
@@ -26,7 +26,7 @@ A collection needs a `collection.json` manifest. One without a manifest is repor
 
 ## Sample Collections
 
-The repo ships `sources/local-documents/` with these samples, named `Sample_*`: `A-Poem`, `Family-Documents`, `Federalist-Papers`, `Human-Resources`, `Law-Office`, `Medical-Practice`, `USA-History` (`DocType-Test`, `My-Emails` and `My-Literature` were removed in v22.22 and v22.27). Update does not delete a sample collection already on a Mac; remove it with **Remove Collection**. Which ones exist on a given machine depends on the install.
+The repo ships `sources/local-documents/` with these samples, named `Sample_*`: `A-Poem`, `Family-Documents`, `Human-Resources`, `Law-Office`, `Medical-Practice`, `USA-History` (`DocType-Test`, `My-Emails`, `My-Literature` and `Federalist-Papers` were removed in v22.22, v22.27 and v22.28). Update does not delete a sample collection already on a Mac; remove it with **Remove Collection**. Which ones exist on a given machine depends on the install.
 
 ---
 
