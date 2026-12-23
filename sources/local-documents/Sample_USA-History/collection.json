@@ -29,12 +29,12 @@
   ],
   "searchSettings": {
     "topK": 10,
-    "temperature": 0.1,
+    "temperature": 0.3,
     "contextSize": 8192,
-    "tokenLimit": 1024,
-    "totalChunks": 7,
+    "tokenLimit": 2048,
+    "totalChunks": 46,
     "totalDocs": 3,
-    "avgChunkSize": 1345,
-    "generatedAt": "2026-07-03T21:08:28.028Z"
+    "avgChunkSize": 1818,
+    "generatedAt": "2026-12-23T17:16:53.078Z"
   }
 }

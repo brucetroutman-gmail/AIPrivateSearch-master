@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.28 (current)
+## v22.29 (current)
+- Fixed the shipped `Sample_USA-History` collection: `The US Constitution.md` and `The Articles of Confederation.md` contained only `Error extracting PDF content … pdftotext: command not found` (left by an old converter), so the collection's 7 chunks were mostly error text. They now hold the real text (Constitution 48,751 characters, Articles 20,360), taken with the rebuilt `embeddings.db` (46 chunks) and `collection.json` search settings (topK 10, temperature 0.3, context 8192, tokens 2048) from the test mini. A search of the whole sample set found no other file with that error text. Fresh installs now start with correct USA-History data; on installed Macs, Update does not replace an existing collection, so run **Process Source Files** on it if its chunk count is still 7
+
+## v22.28
 - Removed the `Sample_Federalist-Papers` sample collection (files, `user-prompts.json` entry, and the Federalist group on the Test Collections page). New installs get six sample collections; Update does not delete it from installed Macs (use **Remove Collection**). TestCode collection index 4 still names it, so a TestCode that uses it fails with a clear error
 
 ## v22.27
