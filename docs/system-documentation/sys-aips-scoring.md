@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.25
+**Version**: 22.26
 
 ---
 
@@ -19,7 +19,7 @@ The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs
 
 1. A search runs through `POST /api/search` and produces an answer from the search model.
 2. If scoring is on and a score model is given, `ScoringService.score()` sends the judge the query, the answer and (when available) the retrieved source chunks.
-3. The judge returns a JSON object with Accuracy, Relevance and Organization (each 1 to 3), enforced by Ollama structured output. Settings: temperature 0.1, `num_predict` 200, thinking off. `num_ctx` is the smallest of 8192 / 16384 / 32768 (capped at the model's maximum) that holds the prompt, estimated at 3 characters per token; with no sources the floor is 2048. A prompt too large for 32768 is a scoring error. Large prompts are slow: a 9,000-token prompt took about 4 minutes with `granite4.2:3b` on the dev Mac, close to the 5-minute request timeout.
+3. The judge returns a JSON object with Accuracy, Relevance and Organization (each 1 to 3), enforced by Ollama structured output. Settings: temperature 0, fixed `seed` 42 (the same answer gets the same score on repeat runs), `num_predict` 200, thinking off. `num_ctx` is the smallest of 8192 / 16384 / 32768 (capped at the model's maximum) that holds the prompt, estimated at 3 characters per token; with no sources the floor is 2048. A prompt too large for 32768 is a scoring error. Large prompts are slow: a 9,000-token prompt took about 4 minutes with `granite4.2:3b` on the dev Mac, close to the 5-minute request timeout.
 4. The service parses the JSON, applies the deterministic short-answer and refusal guards, and computes a weighted percentage.
 
 ### What the judge sees

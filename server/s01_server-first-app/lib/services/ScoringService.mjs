@@ -17,6 +17,10 @@ const SCORE_SCHEMA = {
 };
 const SHORT_ANSWER_WORDS = 15;
 const SCORE_MAX_TOKENS = 200;
+// The judge runs at temperature 0 with a fixed seed so the same answer gets the same score
+// on every run (a 0.1 temperature let a good answer score 96 or 100 on repeat runs).
+const SCORE_TEMPERATURE = 0;
+const SCORE_SEED = 42;
 // Context sizes tried for the judge, smallest first. Ollama refuses a prompt larger than
 // num_ctx ("request (N tokens) exceeds the available context size"), and 12 chunks plus a
 // long answer can pass 8192.
@@ -30,7 +34,7 @@ class ScoringService {
     this.ollama = new Ollama({ host: 'http://localhost:11434' });
   }
 
-  async score(query, answer, scoreModel, temperature = 0.1, context = 2048, chunks = null) {
+  async score(query, answer, scoreModel, context = 2048, chunks = null) {
     try {
       logger.log('Starting scoring process');
       
@@ -76,7 +80,8 @@ Respond with only this JSON object and nothing else:
         think: false,
         format: SCORE_SCHEMA,
         options: {
-          temperature: temperature,
+          temperature: SCORE_TEMPERATURE,
+          seed: SCORE_SEED,
           num_ctx: numCtx,
           num_predict: SCORE_MAX_TOKENS
         }
@@ -108,7 +113,8 @@ Respond with only this JSON object and nothing else:
           eval_count: res.eval_count,
           eval_duration: res.eval_duration,
           context_size: numCtx,
-          temperature: temperature,
+          temperature: SCORE_TEMPERATURE,
+          seed: SCORE_SEED,
           max_tokens: SCORE_MAX_TOKENS
         }
       };

@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.25
+**Version**: 22.26
 
 ## Environments
 

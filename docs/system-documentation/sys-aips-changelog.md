@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.25 (current)
+## v22.26 (current)
+- The scorer now runs at temperature 0 with a fixed seed (42). Test on `granite4.2:3b`, 5 answers × 5 runs: before (temperature 0.1) one good answer scored 96 or 100 on repeat runs; after, all 25 runs repeated exactly. `ScoringService.score()` no longer takes a temperature argument
+- Checked and not adopted: the `search_document:` / `search_query:` prefixes for `nomic-embed-text`. On 32 questions over 3 collections the right document ranked first for 30 with and without them (reciprocal rank 0.964 vs 0.969), too little to justify re-embedding every collection and invalidating stored scores
+
+## v22.25
 - Fixed AI Search refusing to search with "Search settings are not loaded. Reload the page." Likely cause: a collection's computed settings (for example Top K 12, Tokens 1024, Context 32768) are saved in the browser and are not in the fixed Top K / Tokens / Context lists. On the next page load the saved value matched no `<option>` and blanked the list. The saved value is now added as an option first. The message now names the empty lists. Not reproduced on the dev box (no browser run); confirm on the mini
 
 ## v22.24

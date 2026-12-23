@@ -313,7 +313,7 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
         // Strip display-only markup from chunks so the judge sees clean document text,
         // consistent with what the RAG prompt builders now feed the answering model.
         const scoringChunks = sanitizeChunks(chunks);
-        const scoringResult = await scoringService.score(query, answerForScoring || searchResponse, scoreModel, 0.1, 2048, scoringChunks);
+        const scoringResult = await scoringService.score(query, answerForScoring || searchResponse, scoreModel, 2048, scoringChunks);
         scores = scoringResult.scores;
         scoringMetrics = scoringResult.metrics;
       } catch (error) {

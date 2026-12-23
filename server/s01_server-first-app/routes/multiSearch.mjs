@@ -57,7 +57,7 @@ async function recordAndScore(query, options, body) {
   }
   let total = null;
   try {
-    const scored = await scoringService.score(query, first.answerOnly, scoreModel, 0.1, 2048, sanitizeChunks(first.chunks || []));
+    const scored = await scoringService.score(query, first.answerOnly, scoreModel, 2048, sanitizeChunks(first.chunks || []));
     out.scores = scored.scores;
     total = scored.scores && Number.isFinite(scored.scores.total) ? scored.scores.total : null;
     if (total == null) out.scoringError = `Not scored: ${(scored.scores && scored.scores.error) || 'the scorer returned no score'}`;
