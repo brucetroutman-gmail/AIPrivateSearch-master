@@ -258,15 +258,37 @@
       selectedIds.forEach(id => selectedModels.forEach(model => queue.push({ test: TESTS.find(t => t.id === id), model })));
       const total = queue.length;
 
+      // List every run as waiting; each row is replaced by its result when the run finishes.
+      const waitingRows = queue.map(({ test, model }) => {
+        const row = document.createElement('div');
+        row.className = 'waiting-row';
+        row.textContent = `⏸ ${test.id} [${model}] - waiting`;
+        document.getElementById('liveResults').appendChild(row);
+        return row;
+      });
+
+      let ticker = null;
       for (let i = 0; i < queue.length; i++) {
         const { test, model } = queue[i];
-        updateProgress(i, total, test, model);
-        const result = await runQuery(test, model, scoreModel);
+        const started = Date.now();
+        let stage = 'starting';
+        const paint = () => {
+          const seconds = ((Date.now() - started) / 1000).toFixed(0);
+          updateProgress(i, total, test, model, `${stage} - ${seconds}s`);
+          waitingRows[i].textContent = `⏳ ${i + 1}/${total} ${test.id} [${model}] - ${stage} - ${seconds}s`;
+        };
+        waitingRows[i].classList.add('running');
+        paint();
+        clearInterval(ticker);
+        ticker = setInterval(paint, 1000);
+        const result = await runQuery(test, model, scoreModel, (newStage) => { stage = newStage; paint(); });
+        clearInterval(ticker);
         allResults.push(result);
-        renderResultRow(result);
+        renderResultRow(result, waitingRows[i]);
         updateAvgScore();
         if (i < queue.length - 1) await new Promise(r => setTimeout(r, 1000));
       }
+      clearInterval(ticker);
 
       document.getElementById('progressSection').classList.add('hidden');
       showCollectionSummaries();
@@ -280,11 +302,17 @@
       document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #scoreModelSelect').forEach(el => el.disabled = processing);
     }
 
-    function updateProgress(i, total, test, model) {
+    function updateProgress(i, total, test, model, stage = '') {
       document.getElementById('progressLabel').textContent = `Running ${i + 1} of ${total}...`;
       document.getElementById('progressBar').style.width = `${(i / total) * 100}%`;
-      document.getElementById('currentQueryInfo').innerHTML =
-        `<span class="running-indicator">⏳</span> <strong>${test.id}</strong> [${model}] — ${test.query}`;
+      const info = document.getElementById('currentQueryInfo');
+      info.textContent = '';
+      const spinner = document.createElement('span');
+      spinner.className = 'running-indicator';
+      spinner.textContent = '⏳';
+      const id = document.createElement('strong');
+      id.textContent = test.id;
+      info.append(spinner, ' ', id, ` [${model}] — ${test.query}${stage ? ' — ' + stage : ''}`);
     }
 
     function updateAvgScore() {
@@ -294,9 +322,10 @@
       document.getElementById('scoreLabel').textContent = `Avg score: ${avg}%`;
     }
 
-    async function runQuery(test, model, scoreModel) {
+    async function runQuery(test, model, scoreModel, onStage = () => {}) {
       const start = Date.now();
       try {
+        onStage('loading the collection settings');
         // Prefer the collection's saved search settings (what Process Source Files
         // computed) over the values hardcoded in TESTS, so the benchmark tracks the
         // live formula. Fall back to the test's own value when settings are missing.
@@ -306,6 +335,7 @@
         const tokenLimit  = s.tokenLimit  ?? test.tokenLimit;
         const temperature = s.temperature ?? test.temperature;
 
+        onStage(`searching with ${model}, then scoring with ${scoreModel}`);
         const data = await search(
           test.query,
           true,
@@ -326,6 +356,7 @@
         );
 
         const elapsed = Date.now() - start;
+        onStage('saving to the database');
         const dbSaved = await saveToDB({ ...data, testCode: test.testCode, tokenLimit }, test);
 
         return {
@@ -359,7 +390,7 @@
       }
     }
 
-    function renderResultRow(r) {
+    function renderResultRow(r, waitingRow = null) {
       const container = document.getElementById('liveResults');
       const row = document.createElement('div');
       row.className = 'result-row';
@@ -380,7 +411,8 @@
           <span class="elapsed">${(r.elapsed_ms/1000).toFixed(1)}s</span>
           <span class="db-badge">${r.db_saved ? '✅' : '❌'}</span>
         </span>`;
-      container.appendChild(row);
+      if (waitingRow && waitingRow.parentNode === container) waitingRow.replaceWith(row);
+      else container.appendChild(row);
     }
 
     // ── Per-collection scoring footer ─────────────────────────────────────────

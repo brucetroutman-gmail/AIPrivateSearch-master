@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.37 (current)
+## v22.38 (current)
+- Test Collections page: every selected run is listed as soon as you press Execute (⏸ waiting). The current run shows its number, test, model, the step (loading the collection settings, searching and scoring, saving to the database) and a live seconds counter, in its row and in the progress box. A finished run's row is replaced by its result (score, time, database status), as before
+
+## v22.37
 - The message shown to non-tester accounts on a Test page no longer names the tester email: "The Test pages are only available when logged in as the tester account."
 
 ## v22.36

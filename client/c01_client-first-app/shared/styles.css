@@ -4050,6 +4050,8 @@ mark.search-highlight,
 .ra-page .reviewer-block-body { padding: 0.75rem 0.8rem; font-size: 0.83rem; line-height: 1.55; white-space: pre-wrap; }
 
 /* ===== test-collections.html ===== */
+.test-collections-page .waiting-row { margin: 4px 0; padding: 8px 10px; border-radius: 4px; border: 1px dashed var(--border-color); opacity: 0.6; }
+.test-collections-page .waiting-row.running { opacity: 1; border: 1px solid var(--primary-color, #007bff); }
 .test-collections-page .section { margin: 20px 0; border: 1px solid var(--border-color); padding: 15px; border-radius: 5px; background: var(--card-bg); }
 .test-collections-page .section-header { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
 .test-collections-page .test-item { margin: 4px 0; padding: 4px 0; }
