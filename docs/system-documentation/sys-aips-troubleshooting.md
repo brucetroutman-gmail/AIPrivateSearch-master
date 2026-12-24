@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.30
+**Version**: 22.31
 
 ---
 
@@ -179,12 +179,12 @@ The remote MySQL database is optional and used only by the tester test pages. No
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `Database not configured` | One or more of `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` missing in `/Users/Shared/AIPrivateSearch/.env-aips` | Testers: check `/Users/Shared/AIPrivateSearch/.env-aips-db` exists and has all five lines, then log in as `adm-prem-test@a.com` (the login adds the lines). Others: nothing to fix |
-| Test results not saving | Database off, wrong credentials, or MySQL unreachable | Log in as the tester again so the settings are re-read from `.env-aips-db`; verify `DB_HOST` / `DB_PORT` and the credentials in that file |
+| `Database not configured` | One or more of `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` missing in `/Users/Shared/AIPrivateSearch/.env-aips` | Testers: put the `.env-aips-db` file you were given in `/Users/Shared/AIPrivateSearch/` (it needs all five `DB_*` lines); no restart. Others: nothing to fix |
+| Test results not saving | Database off, wrong credentials, or MySQL unreachable | Verify `DB_HOST` / `DB_PORT` and the credentials in `.env-aips-db`; `DB_*` lines in `.env-aips` are ignored |
 | Database call returns 403 | Not logged in as the tester account, or tester licence check failed | See Tester account above |
 | Recommender or Benchmark data missing | These use the local store, never the remote DB | Check `/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json` |
 
-Logging in as any non-tester user removes the five `DB_*` lines from `.env-aips` (when `.env-aips-db` exists and no tester session is active); the server then has no database until the next tester login.
+Delete or rename `.env-aips-db` to stop using the remote database on a machine.
 
 ---
 

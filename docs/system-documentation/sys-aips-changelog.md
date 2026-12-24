@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.30 (current)
+## v22.31 (current)
+- Simplified the v22.30 design: the remote test DB settings are now read directly from `/Users/Shared/AIPrivateSearch/.env-aips-db` and nowhere else. The app no longer copies them into `.env-aips` at tester login or removes them at other logins; `DB_*` lines in `.env-aips` or the environment are ignored (remove old ones). The file is re-read on each use while it is missing, so a tester can add it without a restart. A missing or incomplete file gives `Database not configured: add the .env-aips-db file you were given to /Users/Shared/AIPrivateSearch/ ...`. Checked on this Mac with the real file: absent, incomplete, then restored without a restart
+- `test-db-connection.mjs` reads `.env-aips-db`
+
+## v22.30
 - The remote test database settings now follow the login. Logging in as `adm-prem-test@a.com` adds the five `DB_*` lines to `.env-aips` from `/Users/Shared/AIPrivateSearch/.env-aips-db` (a file you hand to each tester; added to `.gitignore`); any other login removes them, unless a tester session is still active. The settings are never removed unless `.env-aips-db` exists and is complete. The running server is updated at once (no restart). Both files are written with mode 600
 - `tools/testdb.sh` removed (its "off" would be undone at the next tester login). The `Database not configured` message now says to add `.env-aips-db`
 - Checked with 17 unit cases on temporary files (enable, repeat, other login with and without a tester session, missing or incomplete `.env-aips-db`, special characters in values, 4 logins at once); not yet run on a Mac with the real login

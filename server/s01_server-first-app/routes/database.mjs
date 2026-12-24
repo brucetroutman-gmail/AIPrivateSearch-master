@@ -13,9 +13,9 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
-// A tester machine gets its DB settings at tester login from the .env-aips-db file (see
-// lib/utils/testDbConfig.mjs); without that file the saves fail with this message.
-const DB_NOT_CONFIGURED = 'Database not configured (the tester login adds the settings from /Users/Shared/AIPrivateSearch/.env-aips-db; this machine has no such file or it is incomplete)';
+// The remote test DB settings come only from /Users/Shared/AIPrivateSearch/.env-aips-db, a file the
+// owner gives each tester machine (see lib/db.mjs).
+const DB_NOT_CONFIGURED = 'Database not configured: add the .env-aips-db file you were given to /Users/Shared/AIPrivateSearch/ (it must contain DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD)';
 
 router.post('/save', rateLimit(50, 60000), async (req, res) => {
   let connection;

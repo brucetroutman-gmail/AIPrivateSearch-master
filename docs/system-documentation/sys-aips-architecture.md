@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.30
+**Version**: 22.31
 
 ## System Overview
 
@@ -219,7 +219,7 @@ System Logs reads only the tail of a file (at most 8 MB, 5000 lines) and masks b
 - `lib/db.mjs` creates the MySQL pool lazily. `getPool()` returns `null` when any of `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` is missing, and the server starts normally.
 - Only the test pages use it, through `/api/database/save`, `/tests`, `/searches-filter-options` and `/transfer-to-testresults`.
 - `/api/database/*` requires a session, a tester session and a passing tester licence check. Without DB settings these endpoints return `Database not configured`.
-- `lib/utils/testDbConfig.mjs` adds the five `DB_*` lines to `.env-aips` at tester login (from `/Users/Shared/AIPrivateSearch/.env-aips-db`) and removes them at other logins when no tester session is active; it also updates `process.env` and resets the cached pool, so no restart is needed.
+- `lib/db.mjs` reads the five `DB_*` settings only from `/Users/Shared/AIPrivateSearch/.env-aips-db` (re-read on each use until the pool exists, so no restart is needed); `.env-aips` and the environment are ignored for them.
 
 ---
 

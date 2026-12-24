@@ -7,8 +7,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env-aips from /Users/Shared/AIPrivateSearch/
-const envPath = '/Users/Shared/AIPrivateSearch/.env-aips';
+// Load the tester DB settings from /Users/Shared/AIPrivateSearch/.env-aips-db
+const envPath = '/Users/Shared/AIPrivateSearch/.env-aips-db';
 dotenv.config({ path: envPath, quiet: true, debug: false });
 
 console.log('🔍 Testing database connection...');

@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.30
+**Version**: 22.31
 
 ## Environments
 
@@ -124,7 +124,7 @@ DB_DATABASE=your_database
 ```
 
 - The five `DB_*` settings are all-or-nothing. If any is missing, `getPool()` returns `null`, the server starts anyway, and `/api/database/*` returns `Database not configured`.
-- The `DB_*` lines follow the login: tester login adds them to `.env-aips` from `/Users/Shared/AIPrivateSearch/.env-aips-db` (a file the owner gives each tester machine; git-ignored), any other login removes them unless a tester session is active. They are never removed unless `.env-aips-db` exists and is complete. No restart is needed. Details in `docs/aips-tester-setup.md`.
+- The five `DB_*` settings are read only from `/Users/Shared/AIPrivateSearch/.env-aips-db`, a file the owner gives each tester machine (git-ignored, never shipped, never written by the app). `DB_*` lines in `.env-aips` or the environment are ignored. The file is re-read on each use while it is missing, so no restart is needed. Details in `docs/aips-tester-setup.md`.
 - `/api/database/*` is available only to the tester account (`adm-prem-test@a.com`) on a machine licensed to the tester customer. There are no `TESTER_*` settings; delete old `TESTER_EMAIL` / `TESTER_PASSWORD` lines. See `docs/aips-tester-setup.md`.
 - `NODE_ENV` does not affect authentication or CSRF (since v22.02). Every `/api` request is origin-checked, state-changing requests need a CSRF token, and protected routes need a login session. Both servers also bind to loopback.
 - `NODE_ENV`, `API_KEY`, `ADMIN_KEY` and the old `EMAIL_*` lines are not read by the app; installs from before v22.07 may still have them in `.env-aips`, and they can be deleted. `PORT` overrides the backend port.

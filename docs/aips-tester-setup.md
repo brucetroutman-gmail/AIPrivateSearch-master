@@ -19,16 +19,16 @@ install.
 1. **Activate** the machine with the customer email `bonnie.troutman@gmail.com`. This registers
    the device under her customer account in custmgr and creates the machine's own admin login.
 2. **Database connection.** Copy the `.env-aips-db` file you were given to
-   `/Users/Shared/AIPrivateSearch/.env-aips-db` (same folder as `.env-aips`). Nothing else: the
-   app adds the settings to `.env-aips` when the tester logs in.
+   `/Users/Shared/AIPrivateSearch/.env-aips-db` (same folder as `.env-aips`). No restart is needed.
+   Do not put `DB_*` lines in `.env-aips`; the app ignores them.
 3. **Create the tester account.** Log in as the machine's admin, open **Manage → User Management**,
    and add the user `adm-prem-test@a.com` with the shared tester password. Role and tier do not
    matter; the app always treats this account as admin + premium + tester.
-4. **Log in** as `adm-prem-test@a.com`. The five `DB_*` lines are added to `.env-aips` (no restart
-   needed), the Test menu appears and test results are saved to the remote DB.
+4. **Log in** as `adm-prem-test@a.com`. The Test menu appears and test results are saved to the
+   remote DB.
 
 The `.env-aips-db` file has five lines. It is kept out of git (`.gitignore`) and is handed to each
-tester by the owner; keep it private (the app writes it and `.env-aips` with mode 600):
+tester by the owner; keep it private (`chmod 600` it). The app only reads it:
 
 ```
 DB_HOST=...
@@ -38,20 +38,17 @@ DB_USERNAME=...
 DB_PASSWORD=...
 ```
 
-## How the database connection follows the login
+## Where the database settings come from
 
-| Login | What happens to the `DB_*` lines in `.env-aips` |
-|---|---|
-| `adm-prem-test@a.com` | Added from `.env-aips-db` if missing (or if its values changed) |
-| Any other user | Removed, unless a tester session is still active (then they stay until the next other login) |
-
-- The settings are never removed unless `.env-aips-db` exists and is complete, so they can always
-  be restored. The `.env-aips-db` file itself is never changed or deleted by the app.
-- To stop using the remote DB on a machine: delete its `.env-aips-db` and log in once as a normal
-  user after the tester session ends. The `DB_*` lines then stay (nothing to restore them from), so
-  also delete them from `.env-aips` by hand.
-- Without the DB settings the tester account still logs in and sees the Test menu, but saving
-  results fails with `Database not configured (...)`.
+- Only from `/Users/Shared/AIPrivateSearch/.env-aips-db`. The app reads it the first time a test
+  result is saved, and again on each later save while it is missing or incomplete, so you can add
+  the file while the app is running.
+- `DB_*` lines in `.env-aips` or the environment are ignored. Remove any old ones from `.env-aips`.
+- Without the file (or with fewer than the five lines) the tester account still logs in and sees the
+  Test menu, but saving results fails with `Database not configured: add the .env-aips-db file you
+  were given to /Users/Shared/AIPrivateSearch/ ...`.
+- To stop using the remote DB on a machine, delete or rename `.env-aips-db`.
+- Only a tester session on a licensed machine can use the database routes, whatever is in the file.
 
 ## Licence check
 

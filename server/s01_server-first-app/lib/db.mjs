@@ -8,54 +8,48 @@ const { logger } = loggerPkg;
 // must start and run fine without it: this module never throws at import, and the pool is
 // created lazily on first use.
 //
-// Loading .env-aips here is deliberately kept at import time. It is harmless (never fails)
-// and other modules depend on it: ES imports are hoisted above server.mjs's own dotenv call,
-// and other modules read process.env at their top level. Moving this into getPool() would
-// silently break those.
+// The settings come ONLY from /Users/Shared/AIPrivateSearch/.env-aips-db, a file the owner hands
+// to each tester machine (git-ignored, never shipped, never written by the app). DB_* lines in
+// .env-aips or in the process environment are ignored. The file is read when the pool is first
+// needed and again on each later call while it is missing, so a tester can add it without a
+// restart.
+//
+// .env-aips is still loaded here for the other settings: ES imports are hoisted above
+// server.mjs's own dotenv call and other modules read process.env at their top level, so moving
+// this would silently break them.
 dotenv.config({ path: '/Users/Shared/AIPrivateSearch/.env-aips', quiet: true });
 
+export const DB_SETTINGS_FILE = '/Users/Shared/AIPrivateSearch/.env-aips-db';
 const REQUIRED_DB_VARS = ['DB_HOST', 'DB_PORT', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE'];
 
 let pool = null;
-let initialized = false;
 
-// Names of required DB settings that are not set (empty when fully configured).
-export function getMissingDbVars() {
-  return REQUIRED_DB_VARS.filter(v => !process.env[v]);
+// The five settings from .env-aips-db and the names that are missing or empty. A missing file
+// gives all five as missing.
+function readDbSettings() {
+  const values = {};
+  dotenv.config({ path: DB_SETTINGS_FILE, processEnv: values, quiet: true });
+  return { values, missing: REQUIRED_DB_VARS.filter(v => !values[v]) };
 }
 
-// Drop the cached pool so the next getPool() reads the current process.env. Used when the
-// DB settings are added or removed at login (lib/utils/testDbConfig.mjs).
-export function resetDbPool() {
-  const old = pool;
-  pool = null;
-  initialized = false;
-  if (old) old.end().catch(error => logger.log(`Closing the old DB pool failed: ${error.message}`));
-}
-
-export function isDbConfigured() {
-  return getMissingDbVars().length === 0;
-}
-
-// The shared pool, created on first call. Returns null (never throws) when the DB is not
-// configured, so callers must handle null — e.g. respond "Database not configured".
+// The shared pool, created on first successful call. Returns null (never throws) when the DB is
+// not configured, so callers must handle null, e.g. respond "Database not configured".
 // No credential defaults are ever substituted: missing config means no pool.
 export function getPool() {
-  if (initialized) return pool;
-  initialized = true;
+  if (pool) return pool;
 
-  const missing = getMissingDbVars();
+  const { values, missing } = readDbSettings();
   if (missing.length > 0) {
-    logger.log(`Remote database not configured (missing: ${missing.join(', ')}); database-backed test endpoints are disabled.`);
+    logger.log(`Remote database not configured (${DB_SETTINGS_FILE} missing or lacks: ${missing.join(', ')}); database-backed test endpoints are disabled.`);
     return null;
   }
 
   pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_DATABASE,
+    host: values.DB_HOST,
+    port: values.DB_PORT,
+    user: values.DB_USERNAME,
+    password: values.DB_PASSWORD,
+    database: values.DB_DATABASE,
     connectionLimit: 10,
     idleTimeout: 300000,
     typeCast: (field, next) => field.type === 'BLOB' || field.type === 'VAR_STRING' || field.type === 'STRING' || field.type === 'LONG_BLOB' || field.type === 'MEDIUM_BLOB' ? field.string() : next()

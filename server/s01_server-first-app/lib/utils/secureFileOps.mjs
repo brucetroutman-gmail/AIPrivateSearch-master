@@ -13,9 +13,6 @@ const ALLOWED_DIRS = [
     '/Users/Shared/AIPrivateSearch/sources',
     '/Users/Shared/AIPrivateSearch/config',
     '/Users/Shared/AIPrivateSearch/logs',
-    // The remote test DB settings: .env-aips, its temp file, and the tester's .env-aips-db
-    // (lib/utils/testDbConfig.mjs). Prefix match, so these three names only.
-    '/Users/Shared/AIPrivateSearch/.env-aips',
     // Machine-local recommender store (observed model resource + score aggregates).
     // Deliberately NOT under data/: data/ is git-tracked and rsynced into the repo on
     // release, and this file is per-machine state that must never be committed.
