@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.34 (current)
+## v22.35 (current)
+- Test-n-Save page: under **Test Results**, every selected run is listed as soon as you press Execute (⏸ waiting) and updates as it goes: ⏳ run number, test code, model, the current step (searching, scoring, saving to the database) and a live seconds counter, then ✅ with the database ID, ✅ with the save error, or ❌ with the error. The full summary replaces the list when all runs finish
+
+## v22.34
 - Tester account: when `.env-aips-db` is missing or incomplete, every Test menu item (and any Test page opened directly) stops at once with a message to add the file, instead of failing after a long test run. The check is the new `GET /api/database/status` (tester session only; it never returns the values). The message is a dialog that stays until dismissed (`secureNotice` in `shared/common.js`). Other accounts are not affected
 
 ## v22.33

@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.34 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.35 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -56,7 +56,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
   - Result:
-- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page.
+- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
   - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first (no `DB_*` lines in `.env-aips`).
   - Result:
 - [ ] **C3 — Other accounts.** Log in as your own admin account.

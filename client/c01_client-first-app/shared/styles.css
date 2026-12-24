@@ -4118,6 +4118,11 @@ body.test-nodocuments-page { font-family: Arial, sans-serif; margin: 0; padding:
 .test-nodocuments-page .execute-btn:hover { background: #0056b3; }
 .test-nodocuments-page .execute-btn:disabled { background: #ccc; cursor: not-allowed; }
 .test-nodocuments-page .results { margin: 20px 0; padding: 15px; background: var(--card-bg); border-radius: 5px; min-height: 100px; transition: background-color 0.3s; }
+.test-nodocuments-page .progress-row { margin: 6px 0; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); }
+.test-nodocuments-page .progress-row.waiting { opacity: 0.6; }
+.test-nodocuments-page .progress-row.running { border-color: var(--primary-color, #007bff); }
+.test-nodocuments-page .progress-row.done { border-color: var(--success-border); background: var(--success-bg); }
+.test-nodocuments-page .progress-row.failed { border-color: var(--error-border); background: var(--error-bg); }
 .test-nodocuments-page .test-item.disabled { opacity: 0.5; }
 .test-nodocuments-page .test-item.disabled input { cursor: not-allowed; }
 .test-nodocuments-page .test-item.disabled label { color: #999; cursor: not-allowed; }
