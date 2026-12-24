@@ -111,6 +111,69 @@ function securePrompt(message, defaultValue = '') {
   });
 }
 
+// A message the user must dismiss (unlike showUserMessage, which disappears after 3 seconds).
+function secureNotice(message) {
+  const sanitizedMessage = DOMSanitizer.sanitizeText(message).substring(0, 600);
+  return new Promise((resolve) => {
+    const themeClass = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    const dialog = document.createElement('div');
+    dialog.className = `modal-dialog ${themeClass}`;
+    const messageEl = document.createElement('p');
+    messageEl.textContent = sanitizedMessage;
+    const buttons = document.createElement('div');
+    buttons.className = 'modal-buttons';
+    const okBtn = document.createElement('button');
+    okBtn.textContent = 'OK';
+    okBtn.className = 'modal-button ok';
+    okBtn.onclick = () => { document.body.removeChild(modal); resolve(); };
+    buttons.appendChild(okBtn);
+    dialog.appendChild(messageEl);
+    dialog.appendChild(buttons);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+    okBtn.focus();
+  });
+}
+
+// Tester account only: the Test menu needs the remote test DB settings (.env-aips-db). Returns the
+// warning to show, or null when all is well (or the user is not the tester).
+async function testDbWarning() {
+  if (localStorage.getItem('userIsTester') !== 'true') return null;
+  try {
+    const response = await fetch(`${window.API_BASE_URL}/api/database/status`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return `The test database cannot be used: ${data.error || 'HTTP ' + response.status}`;
+    return data.configured ? null : data.message;
+  } catch (error) {
+    return `The test database check failed: ${error.message}`;
+  }
+}
+
+// Test menu items (and the Test pages opened directly) fail at once, with the warning, when the
+// tester's database settings are missing.
+function setupTestMenuGuard() {
+  const links = Array.from(document.querySelectorAll('.menu-test .dropdown-content a[href]'));
+  if (links.length === 0) return;
+  links.forEach(link => {
+    link.addEventListener('click', async (event) => {
+      if (localStorage.getItem('userIsTester') !== 'true') return;
+      event.preventDefault();
+      const warning = await testDbWarning();
+      if (warning) {
+        await secureNotice(warning);
+      } else {
+        window.location.href = link.getAttribute('href');
+      }
+    });
+  });
+  const here = window.location.pathname.split('/').pop();
+  if (links.some(link => link.getAttribute('href').split('/').pop() === here)) {
+    testDbWarning().then(warning => { if (warning) secureNotice(warning); });
+  }
+}
+
 // Confirm replacement with rate limiting
 function secureConfirm(message) {
   // Rate limiting - max 5 confirms per 60 seconds
@@ -817,6 +880,7 @@ if (typeof window !== 'undefined') {
   window.showUserMessage = showUserMessage;
   window.securePrompt = securePrompt;
   window.secureConfirm = secureConfirm;
+  window.secureNotice = secureNotice;
   window.toggleDarkMode = toggleDarkMode;
   window.toggleDeveloperMode = toggleDeveloperMode;
   window.setUserRole = setUserRole;
@@ -998,6 +1062,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   
   sharedComponentsReady.then(async () => {
     setupLoginIcon();
+    setupTestMenuGuard();
     // Apply tier access after header is loaded
     if (window.tierAccessManager) {
       await window.tierAccessManager.applyAccessControl();

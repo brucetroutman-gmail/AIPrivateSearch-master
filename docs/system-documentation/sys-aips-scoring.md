@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.33
+**Version**: 22.34
 
 ---
 

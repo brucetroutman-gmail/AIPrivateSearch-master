@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.33 (current)
+## v22.34 (current)
+- Tester account: when `.env-aips-db` is missing or incomplete, every Test menu item (and any Test page opened directly) stops at once with a message to add the file, instead of failing after a long test run. The check is the new `GET /api/database/status` (tester session only; it never returns the values). The message is a dialog that stays until dismissed (`secureNotice` in `shared/common.js`). Other accounts are not affected
+
+## v22.33
 - Removed `config/model-tests.json`. Only the Test-n-Save page (`test-nodocuments.html`) used it, and it now lists its four tests (t1112310, t1112311, t1543311, t1553411) in the page itself. Update does not delete the file from installed Macs; it is harmless and can be removed from `/Users/Shared/AIPrivateSearch/config/`
 
 ## v22.32

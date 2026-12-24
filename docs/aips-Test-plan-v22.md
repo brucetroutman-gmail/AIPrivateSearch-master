@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.33 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.34 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -63,7 +63,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: no Test menu; opening `test-nodocuments.html` directly and running a test fails to save with "only available when logged in as the tester account".
   - Result:
 - [ ] **C4 — Settings file missing or incomplete.** On the tester machine: rename `/Users/Shared/AIPrivateSearch/.env-aips-db` to `.env-aips-db.off`, log in as the tester and run a test; then rename it back and run a test again (no restart).
-  - Pass: with the file missing the save fails with "Database not configured: add the .env-aips-db file you were given …"; after renaming it back, saving works without a restart.
+  - Pass: with the file missing, clicking any **Test** menu item (Run, Analyze, Transfer or Error Log) shows "Database not configured: add the .env-aips-db file you were given …" at once and does not open the page; opening a Test page by its address shows the same message. After renaming the file back, the menu items open the pages and saving works without a restart. Logged in as another account, the Test menu is absent and nothing changes.
   - Result:
 
 ---

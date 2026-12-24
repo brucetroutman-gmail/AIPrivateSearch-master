@@ -47,6 +47,7 @@ DB_PASSWORD=...
 - Without the file (or with fewer than the five lines) the tester account still logs in and sees the
   Test menu, but saving results fails with `Database not configured: add the .env-aips-db file you
   were given to /Users/Shared/AIPrivateSearch/ ...`.
+- While the tester account is logged in and `.env-aips-db` is missing or incomplete, every Test menu item (and any Test page opened directly) stops at once with a message that says to add the file. Nothing is run first. Other accounts are not affected.
 - To stop using the remote DB on a machine, delete or rename `.env-aips-db`.
 - Only a tester session on a licensed machine can use the database routes, whatever is in the file.
 

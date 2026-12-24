@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import loggerPkg from '../../../shared/utils/logger.mjs';
 const { logger } = loggerPkg;
 import { rateLimit } from '../middleware/auth.mjs';
-import { getPool } from '../lib/db.mjs';
+import { getPool, getDbSettingsStatus } from '../lib/db.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,6 +16,13 @@ const router = express.Router();
 // The remote test DB settings come only from /Users/Shared/AIPrivateSearch/.env-aips-db, a file the
 // owner gives each tester machine (see lib/db.mjs).
 const DB_NOT_CONFIGURED = 'Database not configured: add the .env-aips-db file you were given to /Users/Shared/AIPrivateSearch/ (it must contain DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD)';
+
+// Is the tester's .env-aips-db in place? Used by the Test menu to fail at once with a warning.
+// (Mounted behind the tester check, so only a tester session on a licensed machine gets here.)
+router.get('/status', rateLimit(60, 60000), (req, res) => {
+  const status = getDbSettingsStatus();
+  res.json({ success: true, configured: status.configured, missing: status.missing, message: status.configured ? null : DB_NOT_CONFIGURED });
+});
 
 router.post('/save', rateLimit(50, 60000), async (req, res) => {
   let connection;

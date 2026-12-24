@@ -196,6 +196,8 @@ All accept `{ query, options }` and return that method's result. **A failure in 
 | POST `/api/multi-search/ai-direct` | Direct Ollama response |
 | POST `/api/multi-search/ai-document-chat` | Ollama + document context |
 
+`GET /api/database/status` (tester session only) returns `{ success, configured, missing, message }` for the tester's `.env-aips-db` settings; it never returns the values. The Test menu calls it before opening a page.
+
 `hybrid-search` and `ai-document-chat` accept `options.score: true` with `options.scoreModel` and `options.collection`. The answer is then scored and the response gains `scores` (with `total` 0-100) or `scoringError`; the score is recorded in the recommender store (settings are not). `ai-direct` is not scored. `hybrid-search`, `ai-direct` and `ai-document-chat` also record the answering model's resident memory in the local recommender store (best effort).
 
 ### GET `/api/multi-search/methods`
@@ -373,4 +375,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.33 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.34 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

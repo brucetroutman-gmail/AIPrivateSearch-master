@@ -32,6 +32,12 @@ function readDbSettings() {
   return { values, missing: REQUIRED_DB_VARS.filter(v => !values[v]) };
 }
 
+// Whether the settings file is complete, for the Test menu check (never returns the values).
+export function getDbSettingsStatus() {
+  const { missing } = readDbSettings();
+  return { configured: missing.length === 0, missing, file: DB_SETTINGS_FILE };
+}
+
 // The shared pool, created on first successful call. Returns null (never throws) when the DB is
 // not configured, so callers must handle null, e.g. respond "Database not configured".
 // No credential defaults are ever substituted: missing config means no pool.
