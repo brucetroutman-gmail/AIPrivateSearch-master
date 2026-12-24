@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.35 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.36 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -53,18 +53,18 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## C. Tester account
 
-- [ ] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
+- [x] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
-  - Result:
-- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
+  - Result: PASS (mini).
+- [x] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
   - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first (no `DB_*` lines in `.env-aips`).
-  - Result:
+  - Result: PASS (mini).
 - [ ] **C3 — Other accounts.** Log in as your own admin account.
-  - Pass: no Test menu; opening `test-nodocuments.html` directly and running a test fails to save with "only available when logged in as the tester account".
-  - Result:
-- [ ] **C4 — Settings file missing or incomplete.** On the tester machine: rename `/Users/Shared/AIPrivateSearch/.env-aips-db` to `.env-aips-db.off`, log in as the tester and run a test; then rename it back and run a test again (no restart).
+  - Pass: no Test menu; opening `test-nodocuments.html` (or any other Test page) by its address shows "The Test pages are only available when logged in as the tester account" and returns to the home page, and no test can be run. (v22.36 and later; v22.35 let the test run and failed only at the save.)
+  - Result: FAIL on v22.35 (the test ran as admin and was refused only at the save). Fixed in v22.36; re-test.
+- [x] **C4 — Settings file missing or incomplete.** On the tester machine: rename `/Users/Shared/AIPrivateSearch/.env-aips-db` to `.env-aips-db.off`, log in as the tester and run a test; then rename it back and run a test again (no restart).
   - Pass: with the file missing, clicking any **Test** menu item (Run, Analyze, Transfer or Error Log) shows "Database not configured: add the .env-aips-db file you were given …" at once and does not open the page; opening a Test page by its address shows the same message. After renaming the file back, the menu items open the pages and saving works without a restart. Logged in as another account, the Test menu is absent and nothing changes.
-  - Result:
+  - Result: PASS (mini).
 
 ---
 

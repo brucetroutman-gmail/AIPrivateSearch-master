@@ -231,6 +231,10 @@
 
     // ── Execute ──────────────────────────────────────────────────────────────
     window.executeSelected = async function() {
+      if (localStorage.getItem('userIsTester') !== 'true') {
+        window.showUserMessage('Only the tester account can run tests.', 'error');
+        return;
+      }
       if (isProcessing) return;
 
       const selectedIds = Array.from(document.querySelectorAll('.test-checkbox:checked')).map(cb => cb.dataset.id);

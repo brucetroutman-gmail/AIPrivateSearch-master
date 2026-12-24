@@ -137,6 +137,8 @@ function secureNotice(message) {
   });
 }
 
+const TESTER_ONLY_MESSAGE = 'The Test pages are only available when logged in as the tester account (adm-prem-test@a.com).';
+
 // Tester account only: the Test menu needs the remote test DB settings (.env-aips-db). Returns the
 // warning to show, or null when all is well (or the user is not the tester).
 async function testDbWarning() {
@@ -170,7 +172,12 @@ function setupTestMenuGuard() {
   });
   const here = window.location.pathname.split('/').pop();
   if (links.some(link => link.getAttribute('href').split('/').pop() === here)) {
-    testDbWarning().then(warning => { if (warning) secureNotice(warning); });
+    if (localStorage.getItem('userIsTester') !== 'true') {
+      // A Test page opened by its address by anyone but the tester: refuse before anything runs.
+      secureNotice(TESTER_ONLY_MESSAGE).then(() => { window.location.href = './'; });
+    } else {
+      testDbWarning().then(warning => { if (warning) secureNotice(warning); });
+    }
   }
 }
 
@@ -881,6 +888,7 @@ if (typeof window !== 'undefined') {
   window.securePrompt = securePrompt;
   window.secureConfirm = secureConfirm;
   window.secureNotice = secureNotice;
+  window.TESTER_ONLY_MESSAGE = TESTER_ONLY_MESSAGE;
   window.toggleDarkMode = toggleDarkMode;
   window.toggleDeveloperMode = toggleDeveloperMode;
   window.setUserRole = setUserRole;

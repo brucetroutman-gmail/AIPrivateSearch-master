@@ -216,6 +216,10 @@
         }
 
         async function executeSelectedTests() {
+            if (localStorage.getItem('userIsTester') !== 'true') {
+                showUserMessage('Only the tester account can run tests.', 'error');
+                return;
+            }
             const selected = Array.from(document.querySelectorAll('.test-checkbox:checked'))
                 .map(cb => cb.dataset.testcode);
             
