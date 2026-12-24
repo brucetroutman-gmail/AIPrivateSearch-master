@@ -137,7 +137,7 @@ function secureNotice(message) {
   });
 }
 
-const TESTER_ONLY_MESSAGE = 'The Test pages are only available when logged in as the tester account (adm-prem-test@a.com).';
+const TESTER_ONLY_MESSAGE = 'The Test pages are only available when logged in as the tester account.';
 
 // Tester account only: the Test menu needs the remote test DB settings (.env-aips-db). Returns the
 // warning to show, or null when all is well (or the user is not the tester).

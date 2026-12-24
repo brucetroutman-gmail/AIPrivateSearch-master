@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.36 (current)
+## v22.37 (current)
+- The message shown to non-tester accounts on a Test page no longer names the tester email: "The Test pages are only available when logged in as the tester account."
+
+## v22.36
 - Test pages are now refused up front for everyone but the tester account. Test plan C3 failed on v22.35: logged in as an admin, `test-nodocuments.html` opened by its address let a test run and failed only at the database save. Now any Test page (Run, Analyze, Transfer, Error Log) opened by its address shows "The Test pages are only available when logged in as the tester account" and returns to the home page, and the Execute buttons on Test-n-Save and Test Collections refuse to run. The database routes were already tester-only on the server. The checks in the page use the login's tester flag, so they are a convenience, not a security boundary
 
 ## v22.35
