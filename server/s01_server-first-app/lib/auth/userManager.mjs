@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { USER_DEFAULTS } from './userDefaults.mjs';
 import { hashPassword, verifyPassword, needsRehash } from './passwordHasher.mjs';
-import { applyTesterIdentity } from './testerAccount.mjs';
+import { applyTesterIdentity, isTesterEmail } from './testerAccount.mjs';
 
 export class UserManager {
   constructor() {
@@ -178,6 +178,14 @@ export class UserManager {
 
     const { passwordHash, ...userWithoutPassword } = user;
     return applyTesterIdentity(userWithoutPassword);
+  }
+
+  // True when an unexpired session belongs to the tester account.
+  async hasActiveTesterSession() {
+    const [sessions, users] = await Promise.all([this.loadSessions(), this.loadUsers()]);
+    const now = new Date();
+    const testerIds = new Set(users.filter(u => u.active && isTesterEmail(u.email)).map(u => u.id));
+    return Object.values(sessions).some(s => testerIds.has(s.userId) && new Date(s.expiresAt) > now);
   }
 
   async deleteSession(sessionId) {

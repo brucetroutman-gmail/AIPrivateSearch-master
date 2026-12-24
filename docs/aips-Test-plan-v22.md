@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.29 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.30 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -57,13 +57,13 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
   - Result:
 - [ ] **C2 — Results saved to the test database.** Run one No Documents test and one Documents test.
-  - Pass: each shows `Saved to database (ID: n)`.
+  - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first.
   - Result:
 - [ ] **C3 — Other accounts.** Log in as your own admin account.
   - Pass: no Test menu; opening `test-nodocuments.html` directly and running a test fails to save with "only available when logged in as the tester account".
   - Result:
-- [ ] **C4 — Database switched off.** Run `tools/testdb.sh off`, restart, log in as the tester, run a test; then `tools/testdb.sh on` and restart.
-  - Pass: with it off the save fails with "Database not configured"; with it on, saving works again.
+- [ ] **C4 — Database settings follow the login.** On a tester machine with `/Users/Shared/AIPrivateSearch/.env-aips-db`: (a) log in as the tester and run a test; (b) log out, log in as your own admin account and open `.env-aips`; (c) log in as the tester again.
+  - Pass: (a) saves work with no restart; (b) the five `DB_*` lines are gone from `.env-aips` and `.env-aips-db` is unchanged; (c) the lines are back and saving works. If a tester session is still open when the other user logs in, the lines stay (log that session out first).
   - Result:
 
 ---

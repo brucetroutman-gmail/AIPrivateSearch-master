@@ -13,6 +13,10 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
+// A tester machine gets its DB settings at tester login from the .env-aips-db file (see
+// lib/utils/testDbConfig.mjs); without that file the saves fail with this message.
+const DB_NOT_CONFIGURED = 'Database not configured (the tester login adds the settings from /Users/Shared/AIPrivateSearch/.env-aips-db; this machine has no such file or it is incomplete)';
+
 router.post('/save', rateLimit(50, 60000), async (req, res) => {
   let connection;
   let retries = 3;
@@ -20,7 +24,7 @@ router.post('/save', rateLimit(50, 60000), async (req, res) => {
   while (retries > 0) {
     try {
       if (!getPool()) {
-        return res.status(500).json({ success: false, error: 'Database not configured' });
+        return res.status(500).json({ success: false, error: DB_NOT_CONFIGURED });
       }
       
       const data = req.body;
@@ -138,7 +142,7 @@ router.get('/tests', rateLimit(20, 60000), async (req, res) => {
   while (retries > 0) {
     try {
       if (!getPool()) {
-        return res.status(500).json({ success: false, error: 'Database not configured' });
+        return res.status(500).json({ success: false, error: DB_NOT_CONFIGURED });
       }
       connection = await getPool().getConnection();
       const [rows] = await connection.execute(
@@ -165,7 +169,7 @@ router.get('/tests', rateLimit(20, 60000), async (req, res) => {
 router.get('/searches-filter-options', rateLimit(20, 60000), async (req, res) => {
   let connection;
   try {
-    if (!getPool()) return res.status(500).json({ success: false, error: 'Database not configured' });
+    if (!getPool()) return res.status(500).json({ success: false, error: DB_NOT_CONFIGURED });
     connection = await getPool().getConnection();
     const [categories] = await connection.execute('SELECT DISTINCT TestCategory FROM `searches` WHERE TestCategory IS NOT NULL ORDER BY TestCategory');
     const [pcCodes] = await connection.execute('SELECT DISTINCT PcCode FROM `searches` WHERE PcCode IS NOT NULL ORDER BY PcCode');
@@ -182,7 +186,7 @@ router.get('/searches-filter-options', rateLimit(20, 60000), async (req, res) =>
 router.post('/transfer-to-testresults', rateLimit(10, 60000), async (req, res) => {
   let connection;
   try {
-    if (!getPool()) return res.status(500).json({ success: false, error: 'Database not configured' });
+    if (!getPool()) return res.status(500).json({ success: false, error: DB_NOT_CONFIGURED });
     const { testCategory, pcCode } = req.body;
     if (!testCategory || !pcCode) return res.status(400).json({ success: false, error: 'testCategory and pcCode are required' });
     connection = await getPool().getConnection();

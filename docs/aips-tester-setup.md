@@ -18,15 +18,17 @@ install.
 
 1. **Activate** the machine with the customer email `bonnie.troutman@gmail.com`. This registers
    the device under her customer account in custmgr and creates the machine's own admin login.
-2. **Database connection.** Put the five `DB_*` lines in `/Users/Shared/AIPrivateSearch/.env-aips`
-   (`tools/testdb.sh on /path/to/db.env`) and restart with **Start App**.
+2. **Database connection.** Copy the `.env-aips-db` file you were given to
+   `/Users/Shared/AIPrivateSearch/.env-aips-db` (same folder as `.env-aips`). Nothing else: the
+   app adds the settings to `.env-aips` when the tester logs in.
 3. **Create the tester account.** Log in as the machine's admin, open **Manage → User Management**,
    and add the user `adm-prem-test@a.com` with the shared tester password. Role and tier do not
    matter; the app always treats this account as admin + premium + tester.
-4. **Log in** as `adm-prem-test@a.com`. The Test menu appears and test results are saved to the
-   remote DB.
+4. **Log in** as `adm-prem-test@a.com`. The five `DB_*` lines are added to `.env-aips` (no restart
+   needed), the Test menu appears and test results are saved to the remote DB.
 
-The DB settings file has five lines and is kept out of git:
+The `.env-aips-db` file has five lines. It is kept out of git (`.gitignore`) and is handed to each
+tester by the owner; keep it private (the app writes it and `.env-aips` with mode 600):
 
 ```
 DB_HOST=...
@@ -36,16 +38,20 @@ DB_USERNAME=...
 DB_PASSWORD=...
 ```
 
-## Switching the database connection on and off
+## How the database connection follows the login
 
-| Goal | Command | Then |
-|---|---|---|
-| Stop using the remote DB | `tools/testdb.sh off` | Start App |
-| Use it again | `tools/testdb.sh on` | Start App |
-| Check the state (values are never shown) | `tools/testdb.sh status` | |
+| Login | What happens to the `DB_*` lines in `.env-aips` |
+|---|---|
+| `adm-prem-test@a.com` | Added from `.env-aips-db` if missing (or if its values changed) |
+| Any other user | Removed, unless a tester session is still active (then they stay until the next other login) |
 
-Without the DB settings the tester account still logs in and sees the Test menu, but saving
-results fails with `Database not configured`.
+- The settings are never removed unless `.env-aips-db` exists and is complete, so they can always
+  be restored. The `.env-aips-db` file itself is never changed or deleted by the app.
+- To stop using the remote DB on a machine: delete its `.env-aips-db` and log in once as a normal
+  user after the tester session ends. The `DB_*` lines then stay (nothing to restore them from), so
+  also delete them from `.env-aips` by hand.
+- Without the DB settings the tester account still logs in and sees the Test menu, but saving
+  results fails with `Database not configured (...)`.
 
 ## Licence check
 

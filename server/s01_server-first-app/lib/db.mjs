@@ -24,6 +24,15 @@ export function getMissingDbVars() {
   return REQUIRED_DB_VARS.filter(v => !process.env[v]);
 }
 
+// Drop the cached pool so the next getPool() reads the current process.env. Used when the
+// DB settings are added or removed at login (lib/utils/testDbConfig.mjs).
+export function resetDbPool() {
+  const old = pool;
+  pool = null;
+  initialized = false;
+  if (old) old.end().catch(error => logger.log(`Closing the old DB pool failed: ${error.message}`));
+}
+
 export function isDbConfigured() {
   return getMissingDbVars().length === 0;
 }

@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.29
+**Version**: 22.30
 
 ## System Overview
 
@@ -105,7 +105,6 @@ aiprivatesearch/
 │
 ├── sources/local-documents/        # Sample collections shipped in the repo (release copy)
 ├── data/                           # Release copy of users.json (sessions.json is git-ignored)
-├── tools/testdb.sh                 # Turn the remote test DB settings on/off
 ├── start.sh                        # Dev/manual launcher
 ├── docs/system-documentation/      # Project docs
 └── security/                       # ESLint security config, pre-commit checks
@@ -220,7 +219,7 @@ System Logs reads only the tail of a file (at most 8 MB, 5000 lines) and masks b
 - `lib/db.mjs` creates the MySQL pool lazily. `getPool()` returns `null` when any of `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` is missing, and the server starts normally.
 - Only the test pages use it, through `/api/database/save`, `/tests`, `/searches-filter-options` and `/transfer-to-testresults`.
 - `/api/database/*` requires a session, a tester session and a passing tester licence check. Without DB settings these endpoints return `Database not configured`.
-- `tools/testdb.sh on|off|status` comments/uncomments the five `DB_*` lines in `.env-aips`; restart the app afterwards.
+- `lib/utils/testDbConfig.mjs` adds the five `DB_*` lines to `.env-aips` at tester login (from `/Users/Shared/AIPrivateSearch/.env-aips-db`) and removes them at other logins when no tester session is active; it also updates `process.env` and resets the cached pool, so no restart is needed.
 
 ---
 

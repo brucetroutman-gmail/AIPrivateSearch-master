@@ -1,6 +1,6 @@
 # AIPrivateSearch Security Guide
 
-**Version**: 22.29
+**Version**: 22.30
 
 ---
 
@@ -146,8 +146,8 @@ Failed logins are throttled per email (see [Login throttle](#login-throttle)); t
 
 - Session tokens are no longer logged. The **System Logs** viewer (`/api/system-logs`, admin only, read-only, tail of files in `/Users/Shared/AIPrivateSearch/logs`) redacts Bearer tokens, session IDs, passwords/hashes, API keys and tokens before returning lines (v21.89). Redaction is pattern-based; older log lines may contain other sensitive text.
 - Session lookups (`userManager.validateSession`) no longer log user emails or ids (v22.02).
-- `.env-aips` lives at `/Users/Shared/AIPrivateSearch/.env-aips`, outside the repo. `.gitignore` excludes `.env` and `.env-aips`.
-- The installer no longer writes database or default-admin credentials into `.env-aips`. Database settings are added by hand, only for tester machines (`tools/testdb.sh`).
+- `.env-aips` lives at `/Users/Shared/AIPrivateSearch/.env-aips`, outside the repo. `.gitignore` excludes `.env`, `.env-aips` and `.env-aips-db`.
+- The installer no longer writes database or default-admin credentials into `.env-aips`. Database settings reach a tester machine only as the `.env-aips-db` file the owner hands over (git-ignored); the tester login copies them into `.env-aips` (mode 600) and any other login removes them again.
 - No credentials are hardcoded in source.
 
 ---

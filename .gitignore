@@ -2,6 +2,8 @@
 /electron-app
 .env
 .env-aips
+.env-aips-db
+.env_aips-db
 node_modules
 .DS_Store
 yarn.lock

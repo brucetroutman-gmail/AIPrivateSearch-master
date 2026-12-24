@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from '../middleware/authMiddleware.mjs';
 import { USER_DEFAULTS, VALID_SUBSCRIPTION_TIERS, VALID_USER_ROLES } from '../lib/auth/userDefaults.mjs';
 import { checkTesterLicense } from '../lib/licensing/testerLicense.mjs';
 import { loginThrottle } from '../lib/auth/loginThrottle.mjs';
+import { syncTestDbForLogin } from '../lib/utils/testDbConfig.mjs';
 
 const router = express.Router();
 const userManager = new UserManager();
@@ -72,7 +73,9 @@ router.post('/login', async (req, res) => {
     const blocked = await testerLoginBlocked(user);
     if (blocked) return res.status(403).json({ error: blocked });
     const sessionId = await userManager.createSession(user.id);
-    
+    // Tester login adds the remote test DB settings, any other login removes them (never fails the login).
+    await syncTestDbForLogin(user, () => userManager.hasActiveTesterSession());
+
     res.json({ success: true, user, sessionId });
   } catch (error) {
     res.status(401).json({ error: error.message });

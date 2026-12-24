@@ -1,6 +1,6 @@
 # AIPrivateSearch Deployment Guide
 
-**Version**: 22.29
+**Version**: 22.30
 
 ## Environments
 
@@ -124,7 +124,7 @@ DB_DATABASE=your_database
 ```
 
 - The five `DB_*` settings are all-or-nothing. If any is missing, `getPool()` returns `null`, the server starts anyway, and `/api/database/*` returns `Database not configured`.
-- `tools/testdb.sh on [FILE] | off | status` comments or restores the five `DB_*` lines (values are never printed). Restart the app after any change.
+- The `DB_*` lines follow the login: tester login adds them to `.env-aips` from `/Users/Shared/AIPrivateSearch/.env-aips-db` (a file the owner gives each tester machine; git-ignored), any other login removes them unless a tester session is active. They are never removed unless `.env-aips-db` exists and is complete. No restart is needed. Details in `docs/aips-tester-setup.md`.
 - `/api/database/*` is available only to the tester account (`adm-prem-test@a.com`) on a machine licensed to the tester customer. There are no `TESTER_*` settings; delete old `TESTER_EMAIL` / `TESTER_PASSWORD` lines. See `docs/aips-tester-setup.md`.
 - `NODE_ENV` does not affect authentication or CSRF (since v22.02). Every `/api` request is origin-checked, state-changing requests need a CSRF token, and protected routes need a login session. Both servers also bind to loopback.
 - `NODE_ENV`, `API_KEY`, `ADMIN_KEY` and the old `EMAIL_*` lines are not read by the app; installs from before v22.07 may still have them in `.env-aips`, and they can be deleted. `PORT` overrides the backend port.
@@ -161,7 +161,7 @@ See `sys-aips-troubleshooting.md` for the full list.
 | Models not loading | Check `ollama list`, ensure Ollama service is running |
 | Config not updating | Verify `/Users/Shared/AIPrivateSearch/config/` has the latest files |
 | No scores | Ensure a score model is selected when scoring is enabled |
-| `Database not configured` | `DB_*` missing; the DB is optional. Use `tools/testdb.sh on` if you are a tester, then restart |
+| `Database not configured` | `DB_*` missing; the DB is optional. Testers: put `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` and log in as the tester |
 | Server errors | View Logs → System Logs (admin), or `/Users/Shared/AIPrivateSearch/logs/` |
 
 ---
