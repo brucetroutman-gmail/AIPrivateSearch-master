@@ -70,7 +70,20 @@
     </div>
 
     <script>
-        let modelTests = {};
+        // The tests this page offers. TestCode layout: t + source, assistant, prompt, temperature,
+        // context, tokens, scores (see parseTestCode); positions index the lists in config/.
+        const modelTests = {
+            performance_tests_model: {
+                title: 'Performance Tests Local Model Only',
+                enabled: true,
+                tests: [
+                    { testcode: 't1112310', description: 'KNOWLEDGE-Quantum, No Scoring' },
+                    { testcode: 't1112311', description: 'KNOWLEDGE-Quantum, Scoring' },
+                    { testcode: 't1543311', description: 'Edge: CODE-Pseudo, Temp=0.9, Context=8192, No Token Limit, Scoring' },
+                    { testcode: 't1553411', description: 'Edge: INSTRUCT-Fix wifi, Creative Temp=0.9, Context=16384, No Token Limit, Scoring' }
+                ]
+            }
+        };
         let isProcessing = false;
         
         // Global processing state management
@@ -81,7 +94,7 @@
             const buttons = document.querySelectorAll('button, .execute-btn');
             
             checkboxes.forEach(cb => {
-                // Don't enable permanently disabled checkboxes (a section with enabled: false in model-tests.json)
+                // Don't enable permanently disabled checkboxes (a section with enabled: false in modelTests)
                 if (!cb.hasAttribute('data-permanently-disabled')) {
                     cb.disabled = processing;
                 }
@@ -90,16 +103,8 @@
             buttons.forEach(btn => btn.disabled = processing);
         }
 
-        async function loadModelTests() {
-            try {
-                const response = await fetch(`${window.API_BASE_URL}/api/config/model-tests.json`);
-                const data = await response.json();
-                modelTests = data['model-tests'];
-                renderTests();
-            } catch (error) {
-                console.error('Error loading model tests:', error);
-                document.getElementById('testSections').innerHTML = '<div class="section">Error loading test configuration</div>';
-            }
+        function loadModelTests() {
+            renderTests();
         }
 
         function renderTests() {
@@ -306,7 +311,7 @@
         function parseTestCode(testCode, sourceTypes, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions) {
             // Two TestCode layouts exist and are told apart unambiguously by length:
             //   8 chars  t + 7 digits: source, assistant, prompt, temp, context, tokens, scores
-            //            (the layout config/model-tests.json uses for these no-document tests)
+            //            (the layout the modelTests list above uses for these no-document tests)
             //   10 chars t + 9 digits: source, collection, searchType, assistant, prompt, temp,
             //            context, tokens, scores   (the layout in docs/.../aips-testcodes.md)
             // Both normalise to the same fields below. Collection and searchType are not used

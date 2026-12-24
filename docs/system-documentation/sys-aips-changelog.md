@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.32 (current)
+## v22.33 (current)
+- Removed `config/model-tests.json`. Only the Test-n-Save page (`test-nodocuments.html`) used it, and it now lists its four tests (t1112310, t1112311, t1543311, t1553411) in the page itself. Update does not delete the file from installed Macs; it is harmless and can be removed from `/Users/Shared/AIPrivateSearch/config/`
+
+## v22.32
 - Test-n-Save page (`test-nodocuments.html`): removed the disabled "Performance Tests - Local Docs Only (Coming Soon)" card (`performance_tests_docs` in `model-tests.json`, tests t2112310 to t2553411). The Test Collections page replaces it. The "Performance Tests Local Model Only" card stays
 
 ## v22.31
