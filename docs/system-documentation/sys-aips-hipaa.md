@@ -1,6 +1,6 @@
 # AIPrivateSearch HIPAA & PII Posture
 
-**Version**: 22.31
+**Version**: 22.32
 
 ---
 

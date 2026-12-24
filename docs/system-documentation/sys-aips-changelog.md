@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.31 (current)
+## v22.32 (current)
+- Test-n-Save page (`test-nodocuments.html`): removed the disabled "Performance Tests - Local Docs Only (Coming Soon)" card (`performance_tests_docs` in `model-tests.json`, tests t2112310 to t2553411). The Test Collections page replaces it. The "Performance Tests Local Model Only" card stays
+
+## v22.31
 - Simplified the v22.30 design: the remote test DB settings are now read directly from `/Users/Shared/AIPrivateSearch/.env-aips-db` and nowhere else. The app no longer copies them into `.env-aips` at tester login or removes them at other logins; `DB_*` lines in `.env-aips` or the environment are ignored (remove old ones). The file is re-read on each use while it is missing, so a tester can add it without a restart. A missing or incomplete file gives `Database not configured: add the .env-aips-db file you were given to /Users/Shared/AIPrivateSearch/ ...`. Checked on this Mac with the real file: absent, incomplete, then restored without a restart
 - `test-db-connection.mjs` reads `.env-aips-db`
 

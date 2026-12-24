@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.31 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.32 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -45,7 +45,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **B5 — Not reachable from the network.** From another computer: `curl -m 5 http://<mini-ip>:56306/api/version` and `curl -m 5 http://<mini-ip>:56305/`.
   - Pass: both fail to connect.
   - Result: PASS (v22.29 on the mini).
-- [x] **B6 — Session survives a long run.** Start **Benchmark All Collections** and leave it running past one hour.
+  - [x] **B6 — Session survives a long run.** Start **Benchmark All Collections** and leave it running past one hour.
   - Pass: it finishes without "Authentication required" errors in its log.
   - Result: PASS (v22.20 and v22.22): Benchmark All ran 5h 54m and 2h 1m with no "Authentication required" errors.
 
@@ -56,7 +56,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
   - Result:
-- [ ] **C2 — Results saved to the test database.** Run one No Documents test and one Documents test.
+- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page.
   - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first (no `DB_*` lines in `.env-aips`).
   - Result:
 - [ ] **C3 — Other accounts.** Log in as your own admin account.

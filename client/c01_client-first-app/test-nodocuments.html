@@ -81,7 +81,7 @@
             const buttons = document.querySelectorAll('button, .execute-btn');
             
             checkboxes.forEach(cb => {
-                // Don't enable permanently disabled checkboxes (like performance_tests_docs)
+                // Don't enable permanently disabled checkboxes (a section with enabled: false in model-tests.json)
                 if (!cb.hasAttribute('data-permanently-disabled')) {
                     cb.disabled = processing;
                 }

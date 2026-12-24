@@ -22,29 +22,6 @@
           "description": "Edge: INSTRUCT-Fix wifi, Creative Temp=0.9, Context=16384, No Token Limit, Scoring"
         }
       ]
-    },
-    "performance_tests_docs": {
-      "title": "Performance Tests - Local Docs Only",
-      "enabled": false,
-      "test_count": 4,
-      "tests": [
-        {
-          "testcode": "t2112310",
-          "description": "KNOWLEDGE-Quantum, No Scoring"
-        },
-        {
-          "testcode": "t2112311",
-          "description": "KNOWLEDGE-Quantum, Scoring"
-        },
-        {
-          "testcode": "t2543311",
-          "description": "Edge: CODE-Pseudo, Temp=0.9, Context=8192, No Token Limit, Scoring"
-        },
-        {
-          "testcode": "t2553411",
-          "description": "Edge: INSTRUCT-Fix wifi, Creative Temp=0.9, Context=16384, No Token Limit, Scoring"
-        }
-      ]
     }
   }
 }
