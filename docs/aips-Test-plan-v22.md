@@ -29,19 +29,19 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## B. Login and security
 
-- [ ] **B1 — Login/logout cycles.** Log in, log out, log in, log out (from User Management and from the user icon).
+- [x] **B1 — Login/logout cycles.** Log in, log out, log in, log out (from User Management and from the user icon).
   - Pass: every step lands on a page with content; after login you return to the home page.
-  - Result:
-- [ ] **B2 — Failed-login limit.** On a spare account, enter a wrong password 6 times.
+  - Result: PASS (v22.29 on the mini).
+- [x] **B2 — Failed-login limit.** On a spare account, enter a wrong password 6 times.
   - Pass: the 6th attempt says "Too many failed logins for this account. Try again in N minute(s)." The correct password is also refused until the time passes.
-  - Result:
-- [ ] **B3 — Admin-only areas.** Log in as a searcher (non-admin) account.
+  - Result: PASS (v22.29 on the mini).
+- [x] **B3 — Admin-only areas.** Log in as a searcher (non-admin) account.
   - Pass: no **System Logs** tab on View Logs; saving a config file in Configurations is refused.
-  - Result:
-- [ ] **B4 — Other origins refused.** On the mini in Terminal:
+  - Result: PASS (v22.29 on the mini).
+- [x] **B4 — Other origins refused.** On the mini in Terminal:
   `curl -s -X POST -H "Origin: https://example.com" http://localhost:56306/api/search -d '{}'`
   - Pass: `{"error":"Forbidden origin"}`.
-  - Result:
+  - Result: PASS (v22.29 on the mini).
 - [ ] **B5 — Not reachable from the network.** From another computer: `curl -m 5 http://<mini-ip>:56306/api/version` and `curl -m 5 http://<mini-ip>:56305/`.
   - Pass: both fail to connect.
   - Result:
