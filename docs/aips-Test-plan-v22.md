@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.40 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.41 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -76,7 +76,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
   - Pass: results with working document links (they open in a new tab). Result cards and the table show no percentage badge or score column (removed in v22.24).
   - Result: PASS (mini).
-- [x] **D3 — Classic Search.** One search with Source = Local Model Only and one with a document source and Hybrid Search.
+- [x] **D3 — Classic Search.** (From v22.41 the Search page is not in the menu: open `search.html` by its address.) One search with Source = Local Model Only and one with a document source and Hybrid Search.
   - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled. The Hybrid Search answer shows no "Hybrid Score" or keyword/semantic lines.
   - Result: PASS (mini).
 - [x] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.

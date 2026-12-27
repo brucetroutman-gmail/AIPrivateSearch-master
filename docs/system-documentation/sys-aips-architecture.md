@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.40
+**Version**: 22.41
 
 ## System Overview
 
@@ -70,7 +70,7 @@ aiprivatesearch/
 │   │   └── ...
 │   ├── exact-search.html/.js       # Exact methods
 │   ├── ai-search.html/.js          # AI methods, Auto mode (query intelligence)
-│   ├── search.html/.js             # Classic search page (no Auto/Advanced toggle)
+│   ├── search.html/.js             # Classic search page (no Auto/Advanced toggle); not in the menu since v22.41 (tier-access.json)
 │   ├── collections.html            # Collection list, bulk process/benchmark
 │   ├── collections-editor.html     # Per-collection files, Process Source Files, Benchmark
 │   ├── search-logs.html            # View Logs: search logs + System Logs (admin)

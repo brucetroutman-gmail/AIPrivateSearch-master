@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.40
+**Version**: 22.41
 
 ---
 
@@ -26,7 +26,7 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 | Find conceptually related passages | Smart Search |
 | Fact question answered from your documents | Hybrid Search |
 | Analysis, comparison or summary from your documents | AI Document Chat |
-| Ask the model without documents | Search page, source type **Local Model Only** |
+| Ask the model without documents | Search page (`search.html`, hidden from the menu since v22.41), source type **Local Model Only** |
 
 ---
 

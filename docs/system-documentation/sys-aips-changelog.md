@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.40 (current)
+## v22.41 (current)
+- The **Search** (classic page) item is hidden from the main menu for every account: `.menu-search-classic` is removed from the `cssShow` lists in `config/tier-access.json`. The page itself still works at `search.html` (and Local Model Only searches, Generate scores and the Search page's logs are unchanged), so this is reversible by adding `.menu-search-classic` back to those lists. Decision pending: whether the app should allow searches without documents at all
+
+## v22.40
 - Fixed the Result Analyst page (Test menu → Analyze): its peer-review and chairman steps called `/api/search/ai-direct`, a route that never existed (since the page was added in v21.34), so they could not work. They now call `POST /api/search` with the plain-model path (Local Model Only, no query rewriting, no scoring; context 8192, up to 2048 tokens). A failed or empty model answer now shows "Failed: <reason>" in the progress text instead of leaving it stuck. Not run on a Mac yet
 
 ## v22.39

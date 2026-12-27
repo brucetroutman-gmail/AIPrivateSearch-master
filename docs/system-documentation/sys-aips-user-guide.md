@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.40 | For end users of the AIPrivateSearch platform
+**Version**: 22.41 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -35,7 +35,7 @@ The home page is the start page. It shows the current state:
 
 | Menu item | Purpose |
 |-----------|---------|
-| **Search** | Classic search page: one search type at a time, optional scoring |
+| **Search** | (hidden from the menu since v22.41) Classic search page: one search type at a time, optional scoring. It still opens at `search.html` |
 | **Exact Search** | Non-AI methods: Line Search, Document Search |
 | **AI Search** | AI methods with Auto and Advanced modes; several models at once |
 | **Test** | Testers only (see [Tester accounts](#tester-accounts)) |
