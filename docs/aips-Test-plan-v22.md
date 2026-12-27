@@ -82,9 +82,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.
   - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search and AI Direct.)
   - Result: PASS (mini). T-02 did not reproduce on the Exact Search steps.
-- [ ] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
+- [x] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
   - Pass: the result area shows "Search failed: …", not "No results found".
-  - Result:
+  - Result: PASS (mini). With Ollama quit, AI Search showed the search failure message; after restarting Ollama, searches worked again.
 - [ ] **D6 — Score answers.** AI Search, tick **Score answers**, pick a score model, check two models, run Hybrid Search and AI Document Chat.
   - Pass: each answer ends with "Score: NN%" and the Performance Comparison **Score** column shows the same percentage (— for unscored rows); the `scores` run counts for those models in `recommender-<PcCode>.json` rise by 1; the collection's contextSize/topK/temperature/tokenLimit entries in that file are unchanged. AI Direct shows no score. With the toggle on and no score model, a message appears and nothing runs.
   - Result:
