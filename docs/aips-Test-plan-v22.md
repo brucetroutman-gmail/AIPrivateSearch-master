@@ -79,8 +79,8 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **D3 — Classic Search.** One search with Source = Local Model Only and one with a document source and Hybrid Search.
   - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled. The Hybrid Search answer shows no "Hybrid Score" or keyword/semantic lines.
   - Result: PASS (mini).
-- [ ] **D4 — Fewer results than the previous run** (touch-up T-02). Run a search that returns 3 cards, then one that returns 2.
-  - Pass: only 2 cards are shown. (Expected to fail until T-02 is fixed. If it fails, write down the page, the search method and the model, and whether Models or Methods had more than one selection: the code of AI Search and Exact Search clears the result area before each run, so the page and method matter.)
+- [ ] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.
+  - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search and AI Direct.)
   - Result:
 - [ ] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
   - Pass: the result area shows "Search failed: …", not "No results found".
