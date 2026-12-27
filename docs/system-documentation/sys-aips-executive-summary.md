@@ -1,6 +1,6 @@
 # AIPrivateSearch Executive Summary
 
-**Version**: 22.38 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
+**Version**: 22.39 | **License**: CC BY-NC-ND | **Website**: AIPrivateSearch
 
 ---
 
@@ -18,9 +18,9 @@ Most AI search tools send your documents to cloud servers for processing. For me
 
 ## Key Capabilities
 
-**6 Search Methods**
+**5 Search Methods**
 - Exact methods: Line Search, Document Search
-- AI methods: Smart Search, Hybrid Search, AI Direct, AI Document Chat
+- AI methods: Smart Search, Hybrid Search, AI Document Chat
 - Focused pages: Exact Search (non-AI methods) and AI Search (AI methods, with a Models checkbox list; recommended models are pre-checked and starred, and checked models run one after another)
 - Query Intelligence: AI Search can analyze a query, improve vague ones, and pick the search method and parameters
 
@@ -94,7 +94,7 @@ Most AI search tools send your documents to cloud servers for processing. For me
 
 - **Privacy-first**: All processing on-device, zero cloud dependency for core features
 - **No per-query cost**: Local models mean no API fees
-- **6 search methods**: Exact and AI methods in one platform
+- **5 search methods**: Exact and AI methods in one platform
 - **Model agnostic**: Use any Ollama-compatible model
 - **Open scoring**: Transparent weighted scoring methodology
 - **CC BY-NC-ND license**: Source available, non-commercial use protected
@@ -103,7 +103,7 @@ Most AI search tools send your documents to cloud servers for processing. For me
 
 ## Current Status (v22.00)
 
-✅ All 6 search methods implemented
+✅ All 5 search methods implemented
 ✅ Scoring system with weighted percentage output
 ✅ Document collections with processing, embedding and per-collection benchmark
 ✅ Model/PC-aware recommender

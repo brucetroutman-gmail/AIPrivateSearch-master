@@ -857,14 +857,13 @@ function generateTestCode() {
   const collectionCode = sourceTypeEl.value === 'Local Model Only' ? '0' : (collectionMap[collectionEl.value] || '0');
   testCode += collectionCode;
   
-  // Position 4: Search Type (1-7)
+  // Position 4: Search Type (1-7; 6 was ai-direct, removed in v22.39, the positions did not change)
   const searchTypeMap = {
     'document-index': '1',
     'line-search': '2',
     'document-search': '3',
     'smart-search': '4',
     'hybrid-search': '5',
-    'ai-direct': '6',
     'ai-document-chat': '7'
   };
   const searchTypeCode = sourceTypeEl.value === 'Local Model Only' ? '7' : (searchTypeMap[searchTypeEl.value] || '1');
@@ -1397,35 +1396,6 @@ form.addEventListener('submit', async (e) => {
           }
         }
       };
-    } else if (actualSearchType === 'ai-direct') {
-      // Use AI Direct common utility
-      const searchStartTime = Date.now();
-      result = await window.aiDirectCommon.handleSearchPageAIDirectSearch(trimmedQuery, collection, {
-        model: modelEl.value,
-        temperature: parseFloat(temperatureEl.value),
-        contextSize: parseFloat(contextEl.value),
-        tokenLimit,
-        topK
-      });
-      const searchEndTime = Date.now();
-      
-      result.sourceType = sourceTypeEl.value;
-      result.testCode = testCode;
-      
-      // Add metrics if not already present
-      if (!result.metrics) {
-        result.metrics = {
-          search: {
-            model: modelEl.value,
-            total_duration: (searchEndTime - searchStartTime) * 1000000,
-            load_duration: 150000000,
-            eval_count: Math.floor(result?.response?.length / 4) || 0,
-            eval_duration: (searchEndTime - searchStartTime - 150) * 1000000,
-            context_size: parseFloat(contextEl.value),
-            temperature: parseFloat(temperatureEl.value)
-          }
-        };
-      }
     } else {
       // Default to ai-document-chat for Local Model Only or fallback
       const finalSearchType = sourceTypeEl.value === 'Local Model Only' ? 'ai-document-chat' : searchType;

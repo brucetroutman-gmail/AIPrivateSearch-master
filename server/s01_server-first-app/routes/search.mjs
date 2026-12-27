@@ -195,22 +195,6 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
           
           return `**Result ${index + 1}: ${filenameLink}**\n${result.excerpt}\n`;
         }).join('\n---\n\n');
-      } else if (searchType === 'ai-direct') {
-        // For AI Direct, format all results with clickable filename links
-        searchResponse = methodResult.results.map((result, index) => {
-          // Create clickable filename link in title
-          let filename = result.source || result.title.replace(' (No Match)', '').replace(' (Error)', '');
-          
-          // Clean up filename if it has line numbers
-          if (filename && filename.includes(':')) {
-            filename = filename.split(':')[0];
-          }
-          
-          const docCollection = result.collection || collection || 'default';
-          const filenameLink = `[${result.title}](http://localhost:56306/api/documents/${docCollection}/${encodeURIComponent(filename)}/view)`;
-          
-          return `**Result ${index + 1}: ${filenameLink}**\n${result.excerpt}\n---\n`;
-        }).join('\n');
       } else if (searchType === 'ai-document-chat' || searchType === 'hybrid-search') {
         // For AI Document Chat and Hybrid Search (RAG), use the generated response directly
         const firstResult = methodResult.results[0];

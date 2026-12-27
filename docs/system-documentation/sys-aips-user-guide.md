@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.38 | For end users of the AIPrivateSearch platform
+**Version**: 22.39 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -101,7 +101,7 @@ The app classifies the query as a fact, an analysis or a creative request. It im
 
 ### Advanced mode
 1. Select **⚙️ Advanced**.
-2. Choose a collection, models, and one or more methods (Smart Search, Hybrid Search, AI Direct, AI Document Chat).
+2. Choose a collection, models, and one or more methods (Smart Search, Hybrid Search, AI Document Chat).
 3. Click **Search Selected Methods**.
 
 Your method choice is used as given.
@@ -116,8 +116,6 @@ Your method choice is used as given.
 **Smart Search** — finds text with similar meaning, even with different wording. Needs the collection to be processed.
 
 **Hybrid Search** — combines keyword matching and meaning-based matching, ranks the best passages, and has the model write an answer from them. Needs a processed collection and a model.
-
-**AI Direct** — asks the model, document by document, whether the start of each document (first 800 characters) contains your topic. It does not read whole documents or answer from the collection as a whole.
 
 **AI Document Chat** — finds the most relevant passages and has the model write an answer from them, with source links.
 

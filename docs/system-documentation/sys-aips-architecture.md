@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.38
+**Version**: 22.39
 
 ## System Overview
 
@@ -95,7 +95,7 @@ aiprivatesearch/
 │       ├── auth/                   # userManager, passwordHasher, loginThrottle, testerAccount, subscriptionManager
 │       ├── licensing/              # device-license-client, licenseClientProvider, testerLicense
 │       ├── search/                 # LineSearch, DocumentSearch, SmartSearch,
-│       │                           # HybridSearch, AIDirectSearch, AIDocumentChat,
+│       │                           # HybridSearch, AIDocumentChat,
 │       │                           # SearchOrchestrator, QueryAnalyzer
 │       ├── documents/              # documentProcessor, unifiedEmbeddingService
 │       ├── services/               # OllamaService, ScoringService
@@ -131,7 +131,7 @@ Runtime data lives outside the repo, under `/Users/Shared/AIPrivateSearch/`. The
 
 ---
 
-## 6 Search Methods
+## 5 Search Methods
 
 | Method | Type | Description |
 |--------|------|-------------|
@@ -139,7 +139,6 @@ Runtime data lives outside the repo, under `/Users/Shared/AIPrivateSearch/`. The
 | Document Search | Exact | Indexed full-text search with ranking and stemming |
 | Smart Search | AI | Semantic similarity using the collection's stored embeddings |
 | Hybrid Search | AI | Combined keyword + semantic scoring, then an answer generation step (RAG) |
-| AI Direct | AI | Direct Ollama model response, no document context |
 | AI Document Chat | AI | Ollama response with retrieved document chunks as context |
 
 `SearchOrchestrator` runs the methods. `search()` records a failing method as `{ error }` so a multi-method run can still return the other methods. `searchOne()` throws instead, so single-method requests (`POST /api/search` with a collection, `/api/multi-search/<method>`) return HTTP 500 rather than "no results".
@@ -162,7 +161,7 @@ The recommender is local and never uses the remote DB:
 - Store: `/Users/Shared/AIPrivateSearch/recommender/recommender-<PcCode>.json`, schema version 2.
   - `resource[model|digest|context]`: runs, sum and max resident MB.
   - `scores[collection|model]`: runs, sum/min/max weighted score, plus `contextSize`, `topK`, `temperature`, `tokenLimit` from the last benchmark.
-- Writers: interactive multi-search runs of `hybrid-search`, `ai-direct` and `ai-document-chat` (resident memory only, recorded server-side), and the client's `POST /api/recommender/record` (used by the per-collection Benchmark).
+- Writers: interactive multi-search runs of `hybrid-search` and `ai-document-chat` (resident memory only, recorded server-side), and the client's `POST /api/recommender/record` (used by the per-collection Benchmark).
 - Readers: `GET /api/recommender/models` (best models for a collection; `source` is `collection`, `global` or `none`) and `GET /api/recommender/context` (context advice against measured RAM headroom).
 
 ---

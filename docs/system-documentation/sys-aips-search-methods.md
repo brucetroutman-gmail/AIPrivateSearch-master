@@ -1,17 +1,17 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.38
+**Version**: 22.39
 
 ---
 
 ## Overview
 
-The server implements 6 search methods (`lib/search/`, run by `SearchOrchestrator`):
+The server implements 5 search methods (`lib/search/`, run by `SearchOrchestrator`):
 
 | Category | Methods | Where offered in the UI |
 |----------|---------|-------------------------|
 | Exact (no AI model) | Line Search, Document Search | **Exact Search**: both |
-| AI | Smart Search, Hybrid Search, AI Direct, AI Document Chat | **AI Search** (all four). The **Search** page offers Line, Document, Smart, Hybrid, AI Direct, AI Document Chat one at a time |
+| AI | Smart Search, Hybrid Search, AI Document Chat | **AI Search** (all three). The **Search** page offers Line, Document, Smart, Hybrid, AI Document Chat one at a time |
 
 Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Search** and **AI Document Chat**. Smart Search returns ranked passages with no generated answer.
 
@@ -26,7 +26,6 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 | Find conceptually related passages | Smart Search |
 | Fact question answered from your documents | Hybrid Search |
 | Analysis, comparison or summary from your documents | AI Document Chat |
-| Check which documents mention a topic, using the model | AI Direct |
 | Ask the model without documents | Search page, source type **Local Model Only** |
 
 ---
@@ -64,7 +63,7 @@ The Search page, the collection Benchmark and the test pages all call `POST /api
 Checked models run **one after another**, never in parallel, so two large models are not resident at the same time. Methods selected in Advanced mode run together for one model. Each model gets its own result section.
 
 ### Elapsed time
-Results of the AI-backed methods (AI Document Chat, Hybrid Search, AI Direct, Smart Search) show `⏱ Elapsed time: N.Ns` under the results. The value is the browser-measured time for that call.
+Results of the AI-backed methods (AI Document Chat, Hybrid Search, Smart Search) show `⏱ Elapsed time: N.Ns` under the results. The value is the browser-measured time for that call.
 
 ### Errors
 A single method that fails returns an error (HTTP 500, `{ error }`), and the page shows `Search failed: <message>`. It is no longer reported as "No results". When several methods run in one `/api/multi-search/multi-method` call, a failing method is returned as `{ error, results: [] }` while the others still return.
@@ -121,22 +120,7 @@ If no model is passed (API use), it returns ranked excerpts instead of an answer
 
 **Requires:** processed collection and a model. **Speed:** slow (retrieval + generation). **Scored on:** the model's answer only, not the appended source links.
 
-### 5. AI Direct
-
-Asks the model, for each document in the collection, whether that document is about the query.
-
-- Reads every `.md` and `.json` file in the collection (or all collections if none is chosen), and sends the **first 800 characters** of each with the prompt "Does this text contain information about <query>?".
-- A document counts as a match when any query word literally appears in its text. If it matches but the model's reply contains "no" or is very short, the reply is replaced with "This document contains: <words>".
-- Matches are listed first, then non-matches marked `(No Match)`. A failed call for one document is shown as `(Error)` for that document.
-- Runs the per-document calls in parallel.
-
-It does not use embeddings, and it does not read past the first 800 characters. This is a document-by-document check, not an answer to the question.
-
-On the Search page with source type **Local Model Only** (no collection), the query goes straight to the model and the model's answer is returned.
-
-**Requires:** a model. **Speed:** slow for large collections (one model call per document).
-
-### 6. AI Document Chat (RAG)
+### 5. AI Document Chat (RAG)
 
 Answers the question from the most relevant chunks.
 
@@ -159,7 +143,6 @@ Answers the question from the most relevant chunks.
 | Document Search | Fast | None | No | Ranked documents |
 | Smart Search | Medium | Process | Embedding model only | Similar chunks |
 | Hybrid Search | Slow | Process | Yes | Generated answer + sources |
-| AI Direct | Slow | None | Yes | Per-document yes/no style replies |
 | AI Document Chat | Slowest | Process | Yes | Generated answer + sources |
 
 ## Collection Setup Requirements
@@ -170,7 +153,6 @@ Answers the question from the most relevant chunks.
 | Document Search | No |
 | Smart Search | Yes |
 | Hybrid Search | Yes |
-| AI Direct | No |
 | AI Document Chat | Yes |
 
-Line Search, Document Search and AI Direct read the converted `.md` (and `.json`) files, so the files must be converted. **Process Source Files** does conversion, embedding and search settings in one step (see `sys-aips-collections.md`).
+Line Search and Document Search read the converted `.md` (and `.json`) files, so the files must be converted. **Process Source Files** does conversion, embedding and search settings in one step (see `sys-aips-collections.md`).

@@ -36,7 +36,7 @@ The AI runs locally using open-source models. There's no cloud upload, no per-qu
 
 ## What It Does
 
-**AIPrivateSearch** — the core product — gives users six ways to search their documents:
+**AIPrivateSearch** — the core product — gives users five ways to search their documents:
 - Exact methods: find specific phrases, rank documents by topic
 - AI methods: semantic search, hybrid search, direct AI answers, AI document chat
 
@@ -94,7 +94,7 @@ All tiers include a **60-day free trial** — users can search their own documen
 - **No per-query cost** — local models mean no API fees, ever
 - **Works offline for search** — documents and AI processing stay on the computer; internet is needed only for install, model downloads and licence validation
 - **Model agnostic** — works with any Ollama-compatible model
-- **6 search methods** — exact and AI methods in one platform
+- **5 search methods** — exact and AI methods in one platform
 - **60-day free trial** — low barrier to try, high confidence to buy
 
 ---

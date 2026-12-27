@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.38 (current)
+## v22.39 (current)
+- Removed the AI Direct search method (it asked the model about the first 800 characters of every file, decided matches by keyword, cost one model call per file, and could not be scored). Removed: `AIDirectSearch.mjs`, `aiDirectCommon.js`, the `POST /api/multi-search/ai-direct` route, its column on AI Search, its entries on the Search page, `search-types.json`, `show-hide.json`, the logs filter and the guide link. The app now has 5 search methods (Line, Document, Smart, Hybrid, AI Document Chat). TestCode position 6 (search type) is unused but not renumbered, so older test codes keep their meaning; a code that uses it fails with a clear error. Old search logs that mention `ai-direct` stay readable
+
+## v22.38
 - Test Collections page: every selected run is listed as soon as you press Execute (⏸ waiting). The current run shows its number, test, model, the step (loading the collection settings, searching and scoring, saving to the database) and a live seconds counter, in its row and in the progress box. A finished run's row is replaced by its result (score, time, database status), as before
 
 ## v22.37

@@ -33,16 +33,6 @@
         "showChunks": "N",
         "generateScores": "N"
       },
-      "ai-direct": {
-        "collectionSection": "Y",
-        "searchTypeSection": "Y",
-        "wildcardCheckbox": "N",
-        "modelField": "Y",
-        "modelOptions": "Y",
-        "assistantType": "N",
-        "showChunks": "N",
-        "generateScores": "N"
-      },
       "ai-document-chat": {
         "collectionSection": "Y",
         "searchTypeSection": "Y",
@@ -101,16 +91,6 @@
         "wildcardCheckbox": "Y",
         "modelField": "N",
         "modelOptions": "N",
-        "assistantType": "N",
-        "showChunks": "N",
-        "generateScores": "N"
-      },
-      "ai-direct": {
-        "collectionSection": "Y",
-        "searchTypeSection": "Y",
-        "wildcardCheckbox": "N",
-        "modelField": "Y",
-        "modelOptions": "Y",
         "assistantType": "N",
         "showChunks": "N",
         "generateScores": "N"

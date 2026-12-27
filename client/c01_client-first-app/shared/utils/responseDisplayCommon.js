@@ -2,7 +2,7 @@
 
 window.responseDisplayCommon = {
     // Methods that show an elapsed-time line under their results (the AI-backed methods).
-    ELAPSED_METHODS: ['ai-document-chat', 'hybrid-search', 'ai-direct', 'smart-search', 'vector'],
+    ELAPSED_METHODS: ['ai-document-chat', 'hybrid-search', 'smart-search', 'vector'],
 
     // Render search results using multi-mode format, then add the elapsed-time line.
     // searchResult.time is the milliseconds measured by searchManager (same value as the
@@ -182,7 +182,7 @@ window.responseDisplayCommon = {
         }
         
         // Use common formatter for search types that need document links
-        if (searchResult.method === 'ai-direct' || searchResult.method === 'smart-search') {
+        if (searchResult.method === 'smart-search') {
             const formattedElement = window.CommonResultFormatter.formatSearchResults(searchResult.results, {
                 resultType: searchResult.method,
                 defaultCollection: collection || searchResult.collection || 'unknown'

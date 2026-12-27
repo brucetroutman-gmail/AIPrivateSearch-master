@@ -302,8 +302,7 @@ Response format (valid JSON only):
       'line-search': 'Line Search',
       'document-search': 'Document Search',
       'smart-search': 'Smart Search',
-      'document-index': 'Document Index Cards',
-      'ai-direct': 'AI Direct'
+      'document-index': 'Document Index Cards'
     };
 
     let explanation = `Query type: ${typeLabels[analysis.type] || 'Unknown'}\n`;

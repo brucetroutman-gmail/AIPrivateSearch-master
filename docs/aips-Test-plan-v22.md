@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.38 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.39 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -80,14 +80,14 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled. The Hybrid Search answer shows no "Hybrid Score" or keyword/semantic lines.
   - Result: PASS (mini).
 - [x] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.
-  - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search and AI Direct.)
+  - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search.)
   - Result: PASS (mini). T-02 did not reproduce on the Exact Search steps.
 - [x] **D5 — Search failure is reported.** Quit Ollama, run an AI Search, then restart Ollama.
   - Pass: the result area shows "Search failed: …", not "No results found".
   - Result: PASS (mini). With Ollama quit, AI Search showed the search failure message; after restarting Ollama, searches worked again.
-- [ ] **D6 — Score answers.** (1) In Terminal on the mini, run the command below and save its output. (2) In AI Search choose collection `Sample_Law-Office`, mode **Advanced**, check only `gemma4:12b` and `qwen3.5:4b`, and check Hybrid Search, AI Document Chat and AI Direct. (3) Tick **Score answers** and pick `granite4.2:3b`. (4) Search `Who is the executor of John Smith's will?` and wait for both models. (5) Run the command again and compare.
+- [ ] **D6 — Score answers.** (1) In Terminal on the mini, run the command below and save its output. (2) In AI Search choose collection `Sample_Law-Office`, mode **Advanced**, check only `gemma4:12b` and `qwen3.5:4b`, and check Hybrid Search and AI Document Chat. (3) Tick **Score answers** and pick `granite4.2:3b`. (4) Search `Who is the executor of John Smith's will?` and wait for both models. (5) Run the command again and compare.
   `node -e "const fs=require('fs');const d='/Users/Shared/AIPrivateSearch/recommender/';const f=fs.readdirSync(d).find(n=>/^recommender-.*\.json$/.test(n));const j=JSON.parse(fs.readFileSync(d+f));for(const [k,v] of Object.entries(j.scores)) if(k.startsWith('Sample_Law-Office|')) console.log(k,'| runs',v.runs,'| avg',(v.sumScore/v.runs).toFixed(1),'| ctx',v.contextSize,'topK',v.topK,'temp',v.temperature,'tokens',v.tokenLimit)"`
-  - Pass: each Hybrid Search and AI Document Chat answer ends with "Score: NN%" and the Performance Comparison **Score** column shows the same percentage; AI Direct shows no score ("—"); in the command output `runs` for `Sample_Law-Office|gemma4:12b` and `Sample_Law-Office|qwen3.5:4b` each rise by 2 (one per scored method) and `ctx`, `topK`, `temp` and `tokens` are unchanged. With Score answers off, a further search changes nothing.
+  - Pass: each Hybrid Search and AI Document Chat answer ends with "Score: NN%" and the Performance Comparison **Score** column shows the same percentage;  in the command output `runs` for `Sample_Law-Office|gemma4:12b` and `Sample_Law-Office|qwen3.5:4b` each rise by 2 (one per scored method) and `ctx`, `topK`, `temp` and `tokens` are unchanged. With Score answers off, a further search changes nothing.
   - Result:
 
 ---

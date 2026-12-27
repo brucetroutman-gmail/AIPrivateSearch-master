@@ -21,11 +21,6 @@
       "description": "Combined traditional and vector methods"
     },
     {
-      "value": "ai-direct",
-      "name": "AI Direct",
-      "description": "Question-answering models for contextual understanding"
-    },
-    {
       "value": "ai-document-chat",
       "name": "AI Document Chat",
       "description": "Chunked documents with AI retrieval"

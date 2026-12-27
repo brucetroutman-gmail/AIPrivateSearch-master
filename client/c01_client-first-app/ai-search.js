@@ -3,7 +3,7 @@ import { DOMSanitizer } from './shared/utils/domSanitizer.js';
 import { loadScoreModels } from './shared/common.js';
 
 // AI search methods only
-const AI_METHODS = ['smart-search', 'hybrid-search', 'ai-direct', 'ai-document-chat'];
+const AI_METHODS = ['smart-search', 'hybrid-search', 'ai-document-chat'];
 
 const searchQueryEl = document.getElementById('searchQuery');
 const userPromptsEl = document.getElementById('userPrompts');
@@ -27,7 +27,6 @@ const improvedQueryEl = document.getElementById('improvedQuery');
 const searchMethods = {
     'smart-search': { name: 'Smart Search' },
     'hybrid-search': { name: 'Hybrid Search' },
-    'ai-direct': { name: 'AI Direct' },
     'ai-document-chat': { name: 'AI Document Chat' }
 };
 

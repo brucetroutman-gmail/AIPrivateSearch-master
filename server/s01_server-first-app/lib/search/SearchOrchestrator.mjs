@@ -5,7 +5,6 @@ import { LineSearch } from './LineSearch.mjs';
 import { DocumentSearch } from './DocumentSearch.mjs';
 import { SmartSearch } from './SmartSearch.mjs';
 import { HybridSearch } from './HybridSearch.mjs';
-import { AIDirectSearch } from './AIDirectSearch.mjs';
 import { AIDocumentChat } from './AIDocumentChat.mjs';
 import { CollectionsUtil } from '../utils/collectionsUtil.mjs';
 
@@ -17,7 +16,6 @@ export class SearchOrchestrator {
       'document-search': new DocumentSearch(),
       'smart-search': new SmartSearch(),
       'hybrid-search': new HybridSearch(),
-      'ai-direct': new AIDirectSearch(),
       'ai-document-chat': new AIDocumentChat(),
     };
   }

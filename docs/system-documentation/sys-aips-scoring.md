@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.38
+**Version**: 22.39
 
 ---
 
@@ -34,7 +34,7 @@ The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs
 | Search type | Text scored |
 |-------------|-------------|
 | Hybrid Search, AI Document Chat (RAG) | **Only the model's answer.** The server-appended source links and truncation notes are excluded (`answerOnly`), so a long list of links cannot make a non-answer look substantial |
-| Line Search, Document Search, AI Direct, direct model answer | The full response text |
+| Line Search, Document Search, direct model answer | The full response text |
 
 Chunks are passed to the judge for RAG methods. For other document methods the first 8 result excerpts are used as chunks.
 
@@ -120,7 +120,7 @@ The Benchmark runs the 3 generic prompts (the same for every collection) on each
 | Score data | Per collection and model: run count, summed, min and max weighted score |
 | Settings used | contextSize, topK, temperature, tokenLimit (most recent run wins) |
 
-Interactive searches add resource data. Scores come from the Benchmark and from AI Search runs with **Score answers** on (Hybrid Search and AI Document Chat only; AI Direct returns many per-file cards and is not scored). A scored AI Search run adds its score to the `collection|model` running total but does not change the stored contextSize/topK/temperature/tokenLimit: only the Benchmark writes those.
+Interactive searches add resource data. Scores come from the Benchmark and from AI Search runs with **Score answers** on (Hybrid Search and AI Document Chat only; Smart Search returns passages with no generated answer and is not scored). A scored AI Search run adds its score to the `collection|model` running total but does not change the stored contextSize/topK/temperature/tokenLimit: only the Benchmark writes those.
 
 ### When a model is recommended (`lib/utils/modelRecommender.mjs`)
 A model is eligible for a collection when **both** hold:

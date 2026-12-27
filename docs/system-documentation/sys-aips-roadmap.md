@@ -1,6 +1,6 @@
 # AIPrivateSearch Product Roadmap
 
-**Version**: 22.38 | **Last Updated**: v22.04
+**Version**: 22.39 | **Last Updated**: v22.04
 
 ---
 
@@ -12,7 +12,7 @@ AIPrivateSearch becomes the standard tool for private AI document search in regu
 
 ## Current State (v22.04)
 
-✅ 6 search methods (exact + AI); Hybrid Search is chunk-level and acts as a RAG method
+✅ 5 search methods (exact + AI); Hybrid Search is chunk-level and acts as a RAG method
 ✅ Focused pages: Exact Search, AI Search (Models checkbox list, recommender, Query Intelligence)
 ✅ AI scoring with weighted percentage
 ✅ Document collections with processing, embedding, per-collection Benchmark and Bulk Operations

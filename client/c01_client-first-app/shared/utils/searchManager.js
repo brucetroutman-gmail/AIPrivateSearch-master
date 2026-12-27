@@ -77,9 +77,6 @@ class SearchManager {
         case 'hybrid-search':
           result = await this.performHybridSearch(query, options);
           break;
-        case 'ai-direct':
-          result = await window.aiDirectCommon.performAIDirectSearch(query, options.collection, options);
-          break;
         case 'ai-document-chat':
           result = await this.performAIDocumentChat(query, options);
           break;

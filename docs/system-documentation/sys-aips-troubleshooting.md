@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.38
+**Version**: 22.39
 
 ---
 
@@ -102,7 +102,6 @@ Open browser DevTools → Application → Local Storage → delete `sessionId`, 
 | Document Search | Collection empty or no matches | Verify documents exist in collection |
 | Smart Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 | Hybrid Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
-| AI Direct | Model not loaded | Wait for model to load, check Ollama is running |
 | AI Document Chat | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 
 A search method that throws returns HTTP 500 with the error text (for example `smart-search failed: ...`) instead of an empty result. Check the message and the Error Log before assuming the collection is empty. A method that runs but finds nothing returns `No relevant documents found using the selected search method.`
@@ -117,7 +116,7 @@ A search method that throws returns HTTP 500 with the error text (for example `s
 - **Settings changed unexpectedly**: Collection settings resolve as benchmark-stored values, then values computed by Process Source Files, then defaults. Re-running Benchmark or Process Source Files changes them.
 
 ### Search is very slow
-- AI methods (AI Direct, AI Document Chat) can take many seconds; this is normal
+- AI methods (Hybrid Search, AI Document Chat) can take many seconds; this is normal
 - Large models are slower; try a smaller one
 - The first query after startup is slower because the model loads into memory
 - A large context size needs more RAM. `GET /api/recommender/context?model=<name>` advises a context from measured memory use; the computed context is capped at 16384

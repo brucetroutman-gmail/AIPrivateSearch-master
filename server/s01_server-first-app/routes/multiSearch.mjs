@@ -157,17 +157,6 @@ router.post('/hybrid-search', async (req, res) => {
   }
 });
 
-router.post('/ai-direct', async (req, res) => {
-  try {
-    const { query, options = {} } = req.body;
-    const result = await searchOrchestrator.searchOne(query, 'ai-direct', options);
-    await recordInteractiveResources(options);
-    res.json(result.results['ai-direct']);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
 router.post('/ai-document-chat', async (req, res) => {
   try {
     const { query, options = {} } = req.body;
@@ -189,7 +178,6 @@ router.get('/methods', (req, res) => {
       'document-search': 'Indexed search with ranking and stemming',
       'smart-search': 'Semantic similarity using embeddings',
       'hybrid-search': 'Combined keyword and semantic methods',
-      'ai-direct': 'Question-answering models for contextual understanding',
       'ai-document-chat': 'Chunked documents with AI retrieval',
 
     }

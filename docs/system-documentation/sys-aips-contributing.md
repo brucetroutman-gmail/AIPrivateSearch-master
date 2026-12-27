@@ -1,6 +1,6 @@
 # AIPrivateSearch Contributing Guide
 
-**Version**: 22.38
+**Version**: 22.39
 
 ---
 
