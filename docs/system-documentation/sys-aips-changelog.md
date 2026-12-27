@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.39 (current)
+## v22.40 (current)
+- Fixed the Result Analyst page (Test menu → Analyze): its peer-review and chairman steps called `/api/search/ai-direct`, a route that never existed (since the page was added in v21.34), so they could not work. They now call `POST /api/search` with the plain-model path (Local Model Only, no query rewriting, no scoring; context 8192, up to 2048 tokens). A failed or empty model answer now shows "Failed: <reason>" in the progress text instead of leaving it stuck. Not run on a Mac yet
+
+## v22.39
 - Removed the AI Direct search method (it asked the model about the first 800 characters of every file, decided matches by keyword, cost one model call per file, and could not be scored). Removed: `AIDirectSearch.mjs`, `aiDirectCommon.js`, the `POST /api/multi-search/ai-direct` route, its column on AI Search, its entries on the Search page, `search-types.json`, `show-hide.json`, the logs filter and the guide link. The app now has 5 search methods (Line, Document, Smart, Hybrid, AI Document Chat). TestCode position 6 (search type) is unused but not renumbered, so older test codes keep their meaning; a code that uses it fails with a clear error. Old search logs that mention `ai-direct` stay readable
 
 ## v22.38

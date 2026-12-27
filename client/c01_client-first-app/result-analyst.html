@@ -255,7 +255,16 @@
       }
 
       renderShell(advisors, missing, testLabel);
-      await runPeerReview(advisors, chairmanModel, testLabel);
+      try {
+        await runPeerReview(advisors, chairmanModel, testLabel);
+      } catch (error) {
+        // Say what failed instead of leaving the progress text stuck.
+        ['reviewStatus', 'verdictStatus'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.closest('.hidden')) el.textContent = `Failed: ${error.message}`;
+        });
+        console.error('Result Analyst failed:', error);
+      }
     }
 
     function renderShell(advisors, missing, testLabel) {
@@ -291,14 +300,22 @@
         </div>`;
     }
 
+    // One plain model answer (no documents, no query rewriting, no scoring) through POST /api/search.
+    // Fails with the reason instead of returning an empty answer.
     async function ollamaGenerate(model, prompt) {
-      const res = await fetch(`${window.API_BASE_URL}/api/search/ai-direct`, {
+      const res = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/search`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-User-Email': localStorage.getItem('userEmail') },
-        body: JSON.stringify({ model, query: prompt, stream: false })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: prompt, score: false, model, temperature: 0.3, context: 8192, tokenLimit: 2048,
+          sourceType: 'Local Model Only', collection: null, searchType: null, useIntelligence: false
+        })
       });
-      const data = await res.json();
-      return data.answer || data.response || '';
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`${model}: ${data.message || data.error || 'HTTP ' + res.status}`);
+      const text = String(data.response || '').trim();
+      if (!text || text === 'No response generated') throw new Error(`${model} returned no answer`);
+      return text;
     }
 
     async function runPeerReview(advisors, chairmanModel, testLabel) {
