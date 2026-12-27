@@ -280,8 +280,7 @@
             };
             
             // Load configuration data
-            const [sourceTypes, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions] = await Promise.all([
-                fetch(`${window.API_BASE_URL}/api/config/source-types.json`).then(r => r.json()),
+            const [systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions] = await Promise.all([
                 fetch(`${window.API_BASE_URL}/api/config/system-prompts.json`).then(r => r.json()),
                 fetch(`${window.API_BASE_URL}/api/config/user-prompts.json`).then(r => r.json()),
                 fetch(`${window.API_BASE_URL}/api/config/temperature.json`).then(r => r.json()),
@@ -298,7 +297,7 @@
                     const row = rows.get(`${testCode}|${model}`);
                     const setStage = startRow(row, `${testCode} (${model})`, completedTests + 1);
                     try {
-                        const params = parseTestCode(testCode, sourceTypes, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions);
+                        const params = parseTestCode(testCode, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions);
                         
                         // Apply token override if selected
                         const tokenOverride = document.getElementById('tokenOverride').value;
@@ -346,7 +345,7 @@
             setProcessingState(false);
         }
         
-        function parseTestCode(testCode, sourceTypes, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions) {
+        function parseTestCode(testCode, systemPrompts, userPrompts, temperatureOptions, contextOptions, tokensOptions) {
             // Two TestCode layouts exist and are told apart unambiguously by length:
             //   8 chars  t + 7 digits: source, assistant, prompt, temp, context, tokens, scores
             //            (the layout the modelTests list above uses for these no-document tests)
@@ -384,6 +383,9 @@
             };
 
             const sourceType = pick(sourceTypeMap, pos.source, 'source type');
+            if (sourceType !== 'Local Model Only') {
+                throw new Error(`TestCode "${testCode}": this page runs only tests with no documents (source type 1). Use the Test Collections page for document tests.`);
+            }
             const collection = pos.collection === null ? null : collectionMap[parseInt(pos.collection, 10)];
             const searchType = pos.searchType === null ? null : pick(searchTypeMap, pos.searchType, 'search type');
             const assistantType = pick(assistantTypeMap, pos.assistant, 'assistant type');
@@ -398,11 +400,9 @@
             // System prompt by id (the assistant digit)
             const systemPrompt = systemPrompts.system_prompts.find(p => p.id === pos.assistant);
 
-            // User prompt by position. config/user-prompts.json is { local_model_only: [...],
-            // local_documents: { <collection>: [...] } }. This page runs without documents, so it
-            // uses local_model_only unless a 10-char code names a collection that has its own list.
-            const docsKey = collection && collection !== 'None' ? [`Sample_${collection}`, collection].find(k => userPrompts.local_documents && userPrompts.local_documents[k]) : null;
-            const promptList = (sourceType !== 'Local Model Only' && docsKey) ? userPrompts.local_documents[docsKey] : userPrompts.local_model_only;
+            // User prompt by position in config/user-prompts.json local_model_only (this page runs
+            // without documents).
+            const promptList = userPrompts.local_model_only;
             const userPromptEntry = Array.isArray(promptList) ? promptList[parseInt(pos.prompt, 10) - 1] : undefined;
             if (!userPromptEntry || !userPromptEntry.prompt) {
                 throw new Error(`TestCode "${testCode}": no user prompt at position ${pos.prompt} in config/user-prompts.json`);
@@ -429,14 +429,14 @@
         }
         
         async function executeTest(params, model, testCode, testCategory, testDescription, onStage = () => {}) {
-            const response = await fetch('./services/api.js');
             const apiModule = await import('./services/api.js');
             
             // Get selected score model
             const scoreModel = document.getElementById('scoreModelSelect').value || model;
             
             onStage(params.generateScores ? `searching with ${model}, then scoring with ${scoreModel}` : `searching with ${model}`);
-            const result = await apiModule.search(
+            // Tester-only plain model answer (no documents); the server refuses it for anyone else.
+            const result = await apiModule.modelOnlySearch(
                 params.userPrompt,
                 params.generateScores,
                 model,
@@ -445,10 +445,7 @@
                 params.systemPrompt,
                 params.systemPromptName,
                 params.tokens,
-                params.sourceType,
                 testCode,
-                null, // collection
-                false, // showChunks
                 scoreModel
             );
             

@@ -105,7 +105,7 @@ tokenLimit  = 1024 (default) | 2048 (long prose)
 }
 ```
 
-**Used by**: AI Search page and Search page — `searchManager.js` reads all 4 settings from the manifest when a collection is selected, using them as defaults. User can override in the UI.
+**Used by**: AI Search page — `searchManager.js` reads all 4 settings from the manifest when a collection is selected, using them as defaults. User can override in the UI.
 
 **Important**: The `collection.json` `name` field must match the folder name or settings will not be saved correctly.
 
@@ -146,7 +146,7 @@ After a successful Process Source Files run, the collection folder contains:
 |------|-----------|---------| 
 | `*.md` | Step 1 | All search methods |
 | `embeddings.db` | Step 2 | Smart Search, Hybrid Search, AI Document Chat |
-| `collection.json` (updated) | Step 3 | AI Search, Search page (all 4 settings) |
+| `collection.json` (updated) | Step 3 | AI Search (all 4 settings) |
 
 ---
 

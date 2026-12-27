@@ -18,15 +18,27 @@ async function handleApiResponse(res) {
   return res.json();
 }
 
-export async function search(query, score = false, model = null, temperature = 0.3, context = 0.3, systemPrompt = null, systemPromptName = null, tokenLimit = null, sourceType = null, testCode = null, collection = null, showChunks = false, scoreModel = null, addMetaPrompt = false, searchType = null, topK = null, useIntelligence = undefined) {
+// A search over ONE collection (a collection is required; the server refuses searches without
+// documents). searchType is a method name or 'auto'.
+export async function search(query, score = false, model = null, temperature = 0.3, context = 0.3, systemPrompt = null, systemPromptName = null, tokenLimit = null, testCode = null, collection = null, showChunks = false, scoreModel = null, searchType = null, topK = null, useIntelligence = undefined) {
   const res = await window.csrfManager.fetch(`${API_ROOT}/api/search`, {
     method: 'POST',
-    headers: { 
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ query, score, model, temperature, context, systemPrompt, systemPromptName, tokenLimit, sourceType, testCode, collection, showChunks, scoreModel, addMetaPrompt, searchType, topK, useIntelligence })
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, score, model, temperature, context, systemPrompt, systemPromptName, tokenLimit, testCode, collection, showChunks, scoreModel, searchType, topK, useIntelligence })
   });
-  
+
+  return handleApiResponse(res);
+}
+
+// A plain model answer with no documents, for the tester pages only (Test-n-Save, Result
+// Analyst). The server accepts it only from a tester session.
+export async function modelOnlySearch(query, score = false, model = null, temperature = 0.3, context = 2048, systemPrompt = null, systemPromptName = null, tokenLimit = null, testCode = null, scoreModel = null, useIntelligence = undefined) {
+  const res = await window.csrfManager.fetch(`${API_ROOT}/api/tester-model`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, score, model, temperature, context, systemPrompt, systemPromptName, tokenLimit, testCode, scoreModel, useIntelligence })
+  });
+
   return handleApiResponse(res);
 }
 

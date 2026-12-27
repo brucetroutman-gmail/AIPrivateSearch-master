@@ -1,6 +1,6 @@
 # AIPrivateSearch Architecture
 
-**Version**: 22.41
+**Version**: 22.42
 
 ## System Overview
 
@@ -70,7 +70,6 @@ aiprivatesearch/
 │   │   └── ...
 │   ├── exact-search.html/.js       # Exact methods
 │   ├── ai-search.html/.js          # AI methods, Auto mode (query intelligence)
-│   ├── search.html/.js             # Classic search page (no Auto/Advanced toggle); not in the menu since v22.41 (tier-access.json)
 │   ├── collections.html            # Collection list, bulk process/benchmark
 │   ├── collections-editor.html     # Per-collection files, Process Source Files, Benchmark
 │   ├── search-logs.html            # View Logs: search logs + System Logs (admin)
@@ -144,7 +143,7 @@ Runtime data lives outside the repo, under `/Users/Shared/AIPrivateSearch/`. The
 `SearchOrchestrator` runs the methods. `search()` records a failing method as `{ error }` so a multi-method run can still return the other methods. `searchOne()` throws instead, so single-method requests (`POST /api/search` with a collection, `/api/multi-search/<method>`) return HTTP 500 rather than "no results".
 
 ### Query intelligence (Auto mode)
-`QueryAnalyzer` classifies a query (fact / analysis / creative), may rewrite it, picks a method and default parameters. It is on by default for `POST /api/search` and is disabled with `useIntelligence: false`. Explicit parameters are never overwritten. The Auto mode UI is on `ai-search.html`; the classic `search.html` no longer has the Auto/Advanced toggle.
+`QueryAnalyzer` classifies a query (fact / analysis / creative), may rewrite it, picks a method and default parameters. It is on by default for `POST /api/search` and is disabled with `useIntelligence: false`. Explicit parameters are never overwritten. The Auto mode UI is on `ai-search.html`.
 
 ---
 

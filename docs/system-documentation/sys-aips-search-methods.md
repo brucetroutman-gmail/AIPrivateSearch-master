@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.41
+**Version**: 22.42
 
 ---
 
@@ -26,7 +26,6 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 | Find conceptually related passages | Smart Search |
 | Fact question answered from your documents | Hybrid Search |
 | Analysis, comparison or summary from your documents | AI Document Chat |
-| Ask the model without documents | Search page (`search.html`, hidden from the menu since v22.41), source type **Local Model Only** |
 
 ---
 
@@ -57,7 +56,7 @@ Two of the AI methods generate an answer from retrieved text (RAG): **Hybrid Sea
 ### Query intelligence on `POST /api/search`
 AI Search scores Hybrid Search and AI Document Chat answers when **Score answers** is on (see `sys-aips-scoring.md`).
 
-The Search page, the collection Benchmark and the test pages all call `POST /api/search`. The route applies the Query Intelligence layer to every request unless the body has `useIntelligence: false`, and no page in the client sets that. For these callers the query may be improved. A supplied `searchType` is respected (`auto` or missing means "choose"), and Temperature, Top K, Context and System prompt are filled only when not supplied. If the layer fails, the request fails with an error; it does not continue with defaults.
+The collection Benchmark and the test pages call `POST /api/search`; Test-n-Save and Result Analyst call the tester-only `POST /api/tester-model` (a plain model answer, no documents). The route applies the Query Intelligence layer to every request unless the body has `useIntelligence: false`, and no page in the client sets that. For these callers the query may be improved. A supplied `searchType` is respected (`auto` or missing means "choose"), and Temperature, Top K, Context and System prompt are filled only when not supplied. If the layer fails, the request fails with an error; it does not continue with defaults.
 
 ### Several models at once (AI Search)
 Checked models run **one after another**, never in parallel, so two large models are not resident at the same time. Methods selected in Advanced mode run together for one model. Each model gets its own result section.

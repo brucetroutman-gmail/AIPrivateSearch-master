@@ -1,6 +1,6 @@
 # AIPrivateSearch Contributing Guide
 
-**Version**: 22.41
+**Version**: 22.42
 
 ---
 
@@ -158,7 +158,7 @@ If the hook blocks your commit, fix the reported problems before committing. Do 
 1. Create `server/s01_server-first-app/lib/search/YourSearch.mjs`
 2. Add route handler in `server/s01_server-first-app/routes/multiSearch.mjs`
 3. Register the method in the methods list endpoint
-4. Add it to `client/c01_client-first-app/config/search-types.json` (classic Search page dropdown) and a `case` in `shared/utils/searchManager.js` `executeSearch`
+4. Add a `case` in `shared/utils/searchManager.js` `executeSearch`
 5. Handle results in `client/c01_client-first-app/shared/utils/commonResultFormatter.js`
 6. Decide if it belongs on Exact Search, AI Search, or both — add it to `EXACT_METHODS` in `exact-search.js` and/or `AI_METHODS` in `ai-search.js` (and the page's checkbox list)
 

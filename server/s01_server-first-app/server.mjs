@@ -24,7 +24,7 @@ if (!envLoadedFrom) {
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
-import searchRouter from './routes/search.mjs';
+import searchRouter, { modelOnlyRouter } from './routes/search.mjs';
 import multiSearchRouter from './routes/multiSearch.mjs';
 import modelsRouter from './routes/models.mjs';
 import databaseRouter from './routes/database.mjs';
@@ -184,6 +184,8 @@ app.delete('/api/error-log', requireSession, requireRole(['admin']), (req, res) 
 
 // Apply routes with specific middleware
 app.use('/api/search', validateOrigin, validateCSRFToken, searchRouter);
+// Plain model answer with no documents: tester pages only (Test-n-Save, Result Analyst).
+app.use('/api/tester-model', validateOrigin, validateCSRFToken, requireSession, requireTester, modelOnlyRouter);
 app.use('/api/multi-search', validateOrigin, requireSession, multiSearchRouter);
 app.use('/api/models', validateOrigin, validateCSRFToken, modelsRouter);
 // Remote test DB: only for a session of the tester account on a machine licensed to the tester customer.

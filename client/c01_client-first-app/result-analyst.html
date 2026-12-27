@@ -300,16 +300,13 @@
         </div>`;
     }
 
-    // One plain model answer (no documents, no query rewriting, no scoring) through POST /api/search.
+    // One plain model answer (no documents, no query rewriting, no scoring) through the tester-only POST /api/tester-model.
     // Fails with the reason instead of returning an empty answer.
     async function ollamaGenerate(model, prompt) {
-      const res = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/search`, {
+      const res = await window.csrfManager.fetch(`${window.API_BASE_URL}/api/tester-model`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: prompt, score: false, model, temperature: 0.3, context: 8192, tokenLimit: 2048,
-          sourceType: 'Local Model Only', collection: null, searchType: null, useIntelligence: false
-        })
+        body: JSON.stringify({ query: prompt, score: false, model, temperature: 0.3, context: 8192, tokenLimit: 2048, useIntelligence: false })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`${model}: ${data.message || data.error || 'HTTP ' + res.status}`);

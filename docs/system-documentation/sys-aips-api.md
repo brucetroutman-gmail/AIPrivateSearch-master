@@ -70,14 +70,15 @@ Used once by license activation. Loopback requests only (`403` otherwise).
 ## Search
 
 ### POST `/api/search`
-Primary search with optional AI scoring.
+Search ONE collection, with optional AI scoring. `collection` is required: a request without one (or without a `searchType` when `useIntelligence` is false) is refused with `400`. There is no search without documents. `sourceType` is no longer sent; responses carry `"sourceType": "Local Documents Only"`.
+
+A plain model answer with no documents exists only for the tester pages: `POST /api/tester-model` (tester session on a licensed machine only; same body without `collection`, `searchType` and `topK`; the response has `"sourceType": "Local Model Only"`). Test-n-Save and Result Analyst use it.
 
 ```json
 // Request
 {
   "query": "string",
   "model": "gemma4:12b",
-  "sourceType": "local-documents | local-model",
   "collection": "collection-name",
   "searchType": "auto | line-search | document-search | smart-search | hybrid-search | ai-document-chat",
   "score": false,
@@ -374,4 +375,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.41 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.42 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.41
+**Version**: 22.42
 
 ---
 
@@ -8,10 +8,10 @@
 
 The scoring system rates an AI answer with a second local Ollama model (the **judge**). It is optional. Scores are used in two places:
 
-- The **Search** page, when **Generate scores** is checked.
 - The collection **Benchmark** (Collections editor and Bulk Operations), which scores every run and feeds the model recommender.
+- **AI Search**, when **Score answers** is checked (Hybrid Search and AI Document Chat answers only).
 
-The AI Search page has no scoring option. Code: `lib/services/ScoringService.mjs`, called from `routes/search.mjs`.
+Code: `lib/services/ScoringService.mjs`, called from `routes/search.mjs` and `routes/multiSearch.mjs`.
 
 ---
 
@@ -101,10 +101,10 @@ Organization is left as the judge gave it. A comment is added to `overallComment
 
 ## Enabling Scoring
 
-1. Open **Search**.
-2. Check **Generate scores**.
-3. Pick a **Score Model** (separate from the search model). Premium users can also set the judge's temperature, context and tokens.
-4. Submit. Scores appear with the result.
+1. Open **AI Search**.
+2. Check **Score answers**.
+3. Pick a **Score Model** (separate from the search models).
+4. Search. Each Hybrid Search and AI Document Chat answer ends with its score.
 
 Score models are the entries in `models-list.json` with category `score`.
 

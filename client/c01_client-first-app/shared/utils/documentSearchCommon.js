@@ -73,11 +73,6 @@ class DocumentSearchCommon {
 
 
 
-  // Check if document search is available for current source type
-  isDocumentSearchAvailable(sourceType) {
-    return sourceType && sourceType.includes('Docu');
-  }
-
   // Get document search display name
   getDisplayName() {
     return 'Document Search';

@@ -1136,8 +1136,8 @@
           const testCode = `bench-${Date.now()}-${qi}`;
           const data = await search(
             q, true, model, temperature, contextSize,
-            null, null, tokenLimit, 'Local Documents Only', testCode,
-            collection, false, scoreModel, false, 'auto', topK
+            null, null, tokenLimit, testCode,
+            collection, false, scoreModel, 'auto', topK
           );
           const total_pct = data.scores?.total ?? null;
           // An unscored run is a failure, not a skip: dropping it would leave only the runs the

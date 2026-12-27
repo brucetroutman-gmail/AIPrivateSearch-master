@@ -5,7 +5,12 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.41 (current)
+## v22.42 (current)
+- No searches without documents. Removed the classic **Search** page (`search.html`, `search.js`), its menu item, its Guides link, the **Source Type** list, and the config files only it used (`search-types.json`, `show-hide.json`, `source-types.json`; Update does not delete them from installed Macs). `POST /api/search` now requires a `collection` (`400` otherwise; `sourceType` is no longer sent and is recorded as "Local Documents Only"). The client `search()` function lost its `sourceType` and `addMetaPrompt` parameters, so the Benchmark, Bulk Benchmark and Test Collections calls were updated
+- The Test-n-Save and Result Analyst pages need a plain model answer, so they now call a new tester-only route, `POST /api/tester-model` (session, CSRF and the tester licence check apply; recorded as "Local Model Only"). Nobody else can ask the model without documents. Test-n-Save only runs test codes whose source type is "Local Model Only" and says so for others
+- Not touched: the page styles that were only for `search.html` stay in `styles.css` (other pages share the `.page-content` rules), and the TestCode layouts keep their positions
+
+## v22.41
 - The **Search** (classic page) item is hidden from the main menu for every account: `.menu-search-classic` is removed from the `cssShow` lists in `config/tier-access.json`. The page itself still works at `search.html` (and Local Model Only searches, Generate scores and the Search page's logs are unchanged), so this is reversible by adding `.menu-search-classic` back to those lists. Decision pending: whether the app should allow searches without documents at all
 
 ## v22.40

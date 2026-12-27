@@ -5,7 +5,7 @@ import { SearchOrchestrator } from '../lib/search/SearchOrchestrator.mjs';
 import ScoringService from '../lib/services/ScoringService.mjs';
 import loggerPkg from '../../../shared/utils/logger.mjs';
 const { logger } = loggerPkg;
-import { requireAuthWithRateLimit } from '../middleware/auth.mjs';
+import { requireAuthWithRateLimit, rateLimit } from '../middleware/auth.mjs';
 import { DeviceLicenseClient } from '../lib/licensing/device-license-client.mjs';
 import { SearchLogger } from '../lib/utils/searchLogger.mjs';
 import { sanitizeChunks } from '../lib/utils/chunkSanitizer.mjs';
@@ -22,14 +22,24 @@ const queryAnalyzer = new QueryAnalyzer();
 
 
 
-// Define the POST route
-router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
+// POST /api/search is a search over ONE collection: a collection is required, there is no search
+// without documents. The tester-only plain-model path (no documents) used by the Test-n-Save and
+// Result Analyst pages is the same handler with modelOnly set, mounted at /api/tester-model.
+function searchHandler({ modelOnly }) {
+  return async (req, res) => {
   try {
     logger.log('Received request with keys:', Object.keys(req.body));
-    let { query, score, model, temperature, context, systemPrompt, systemPromptName, tokenLimit, topK, sourceType, testCode, collection, showChunks, scoreModel, searchType, useIntelligence } = req.body;
+    let { query, score, model, temperature, context, systemPrompt, systemPromptName, tokenLimit, topK, testCode, collection, showChunks, scoreModel, searchType, useIntelligence } = req.body;
+    const sourceType = modelOnly ? 'Local Model Only' : 'Local Documents Only';
     
     if (!query) {
       return res.status(400).json({ error: 'Query is required' });
+    }
+    if (modelOnly) {
+      collection = null;
+      searchType = null;
+    } else if (!collection || typeof collection !== 'string') {
+      return res.status(400).json({ error: 'A collection is required: searches without documents are not available' });
     }
 
     // ============================================================
@@ -126,6 +136,10 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
     // ============================================================
     // END QUERY INTELLIGENCE LAYER
     // ============================================================
+
+    if (!modelOnly && !searchType) {
+      return res.status(400).json({ error: 'A search type is required (or use "auto" with the query intelligence layer on)' });
+    }
 
     logger.log('Processing query:', query);
     logger.log('Scoring enabled:', score);
@@ -373,7 +387,14 @@ router.post('/', requireAuthWithRateLimit(30, 60000), async (req, res) => {
       message: error.message 
     });
   }
-});
+  };
+}
+
+router.post('/', requireAuthWithRateLimit(30, 60000), searchHandler({ modelOnly: false }));
+
+// Session, CSRF and the tester check are applied where this router is mounted (server.mjs).
+export const modelOnlyRouter = express.Router();
+modelOnlyRouter.post('/', rateLimit(30, 60000), searchHandler({ modelOnly: true }));
 
 // Exact Match Search endpoint
 router.post('/line-search', async (req, res) => {

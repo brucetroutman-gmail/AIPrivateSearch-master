@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.41 | For end users of the AIPrivateSearch platform
+**Version**: 22.42 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -35,7 +35,6 @@ The home page is the start page. It shows the current state:
 
 | Menu item | Purpose |
 |-----------|---------|
-| **Search** | (hidden from the menu since v22.41) Classic search page: one search type at a time, optional scoring. It still opens at `search.html` |
 | **Exact Search** | Non-AI methods: Line Search, Document Search |
 | **AI Search** | AI methods with Auto and Advanced modes; several models at once |
 | **Test** | Testers only (see [Tester accounts](#tester-accounts)) |
@@ -121,23 +120,9 @@ Your method choice is used as given.
 
 ---
 
-## Search (classic page)
-
-The **Search** page runs one search at a time. It no longer has an Auto/Advanced toggle (v21.99); the controls are always shown. If the Temperature, Context, Tokens or Top K lists do not load, the page shows "Search settings are not loaded. Reload the page." and does not search.
-
-1. Choose a **Source Type**: Local Model Only, Local Documents Only, or Local Model and Documents.
-2. For documents, choose a **Collection** and a **Search Type**.
-3. Choose a **Search Model**, and enter your prompt (or pick a saved **User Prompt**).
-4. Optionally check **Generate scores** and pick a **Score Model**.
-5. Click **Submit**.
-
-Premium users can also set Temperature, Context, Tokens and Top K, and show the source chunks.
-
----
-
 ## Scoring
 
-Scoring asks a second model to rate an answer. It is on the **Search** page (check **Generate scores**), and is used automatically by the collection **Benchmark**. On the AI Search page, check **Score answers** and pick a score model to score Hybrid Search and AI Document Chat answers. Search results no longer show per-result match or relevance percentages; the only scores shown come from the scoring process. The Performance Comparison table's **Score** column shows each answer's score (— when not scored). Each score is added to that collection's model ranking, so everyday use improves the stars. It needs one collection selected and adds time per answer.
+Scoring asks a second model to rate an answer. It is used automatically by the collection **Benchmark**. On the AI Search page, check **Score answers** and pick a score model to score Hybrid Search and AI Document Chat answers. Search results no longer show per-result match or relevance percentages; the only scores shown come from the scoring process. The Performance Comparison table's **Score** column shows each answer's score (— when not scored). Each score is added to that collection's model ranking, so everyday use improves the stars. It needs one collection selected and adds time per answer.
 
 | Criterion | Weight | What it measures |
 |-----------|--------|-----------------|
@@ -176,7 +161,7 @@ Many file types are supported (for example `.md`, `.txt`, `.pdf`, `.docx`, `.xls
 ## View Logs
 
 **Manage → View Logs** has two tabs:
-- **Search Logs**: searches run from the Search page, filterable by date and search type.
+- **Search Logs**: searches run through the app, filterable by date and search type.
 - **System Logs**: administrators only. A read-only view of the server, installer and other log files. Passwords and session tokens are hidden.
 
 ---
@@ -213,6 +198,6 @@ The shared tester login is `adm-prem-test@a.com`. It only works on a machine lic
 | AI methods show an error right after a search | Read the message. Common causes: the model is not installed, Ollama is not running, the collection is not processed. Auto mode and every search also need the analysis model (`granite4.2:3b`, the `analysis` entry in `models-list.json`) |
 | No stars in the Models list | The collection has not been benchmarked yet |
 | ⚠ context note | Lower **Context** to the suggested value |
-| Scores not appearing | On the Search page, check **Generate scores** and pick a score model |
+| Scores not appearing | On AI Search, check **Score answers** and pick a score model |
 | Cannot log in as the tester account | The computer is not licensed to the tester customer account |
 | Document viewer not highlighting | Try a simpler search term |

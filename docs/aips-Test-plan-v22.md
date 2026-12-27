@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.41 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.42 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -56,15 +56,19 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
   - Result: PASS (mini).
-- [x] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
+- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
   - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first (no `DB_*` lines in `.env-aips`).
-  - Result: PASS (mini).
+  - Result: PASS on v22.31 (mini). Re-test on v22.42: Test-n-Save now calls the tester-only `/api/tester-model` route.
 - [x] **C3 — Other accounts.** Log in as your own admin account.
   - Pass: no Test menu; opening `test-nodocuments.html` (or any other Test page) by its address shows "The Test pages are only available when logged in as the tester account." and returns to the home page, and no test can be run. (v22.36 and later; v22.35 let the test run and failed only at the save.)
   - Result: FAIL on v22.35; PASS on the mini after the v22.36/v22.37 fix.
 - [x] **C4 — Settings file missing or incomplete.** On the tester machine: rename `/Users/Shared/AIPrivateSearch/.env-aips-db` to `.env-aips-db.off`, log in as the tester and run a test; then rename it back and run a test again (no restart).
   - Pass: with the file missing, clicking any **Test** menu item (Run, Analyze, Transfer or Error Log) shows "Database not configured: add the .env-aips-db file you were given …" at once and does not open the page; opening a Test page by its address shows the same message. After renaming the file back, the menu items open the pages and saving works without a restart. Logged in as another account, the Test menu is absent and nothing changes.
   - Result: PASS (mini).
+
+- [ ] **C5 — Result Analyst.** As the tester, Test → Analyze → Result Analyst: pick two or more models and categories, one test and a chairman model, and run it.
+  - Pass: the peer reviews and the chairman's verdict appear. A failing model call shows "Failed: <reason>" instead of staying on "Peer review 1 of N…".
+  - Result:
 
 ---
 
@@ -76,9 +80,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
   - Pass: results with working document links (they open in a new tab). Result cards and the table show no percentage badge or score column (removed in v22.24).
   - Result: PASS (mini).
-- [x] **D3 — Classic Search.** (From v22.41 the Search page is not in the menu: open `search.html` by its address.) One search with Source = Local Model Only and one with a document source and Hybrid Search.
-  - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled. The Hybrid Search answer shows no "Hybrid Score" or keyword/semantic lines.
-  - Result: PASS (mini).
+- [ ] **D3 — No search without documents.** (v22.42) Log in as any account.
+  - Pass: the main menu has no **Search** item; opening `search.html` by its address shows "not found"; AI Search and Exact Search need a collection; there is no Source Type list anywhere. In Terminal on the mini: `curl -s -X POST -H "Content-Type: application/json" http://localhost:56306/api/search -d '{"query":"x"}'` answers `Authentication required` (a request with a session but no collection is answered "A collection is required").
+  - Result:
 - [x] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.
   - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search.)
   - Result: PASS (mini). T-02 did not reproduce on the Exact Search steps.

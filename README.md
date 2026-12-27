@@ -57,7 +57,7 @@ Open the app at `http://localhost:<frontend-port>` and reach the API at `http://
 2. **Go to Exact Search**: For text matching, or **AI Search** for AI-powered queries
 3. **Select Collection**: Choose a document collection
 4. **Enter Query**: e.g. "What is the capital of France?"
-5. **Enable Scoring** (AI Search): Check "Generate scores" and select score model
+5. **Enable Scoring** (AI Search): Check "Score answers" and select a score model
 6. **Submit**: View results with optional accuracy, relevance, and organization scores
 
 ### Optional: Database Setup
@@ -142,4 +142,4 @@ I have a 'release' command that bumps version by 0.01, or 'release N' for major 
 
 ---
 
-**Version**: 22.41 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch
+**Version**: 22.42 | **License**: [Creative Commons Attribution-NonCommercial (CC BY-NC-ND)](https://creativecommons.org/licenses/by-nc-nd/4.0/) | **Website**: AIPrivateSearch
