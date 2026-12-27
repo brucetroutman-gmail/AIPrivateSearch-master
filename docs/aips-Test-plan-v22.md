@@ -70,15 +70,15 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## D. Search pages
 
-- [ ] **D1 — AI Search, several models.** Pick a benchmarked collection; the recommended models are starred and pre-checked. Search with two models checked, in Auto and in Advanced mode.
+- [x] **D1 — AI Search, several models.** Pick a benchmarked collection; the recommended models are starred and pre-checked. Search with two models checked, in Auto and in Advanced mode.
   - Pass: one section per model (the models in `models-list.json`: gemma4:12b, qwen3.5:4b, ministral-3:8b), the second waits for the first; context-fit note shown; each answer ends with an **Elapsed time** line; the performance table has one row per method and model, and its **Score** column shows "—" while Score answers is off. After choosing each collection, the Top K, Tokens, Context and Temperature lists stay filled (no "Search settings are not loaded" message). The User Prompts list offers the 3 generic prompts (GEN-Main topics, GEN-Key facts, GEN-Summary) for a collection with no prompts of its own.
-  - Result:
-- [ ] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
+  - Result: PASS (mini).
+- [x] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
   - Pass: results with working document links (they open in a new tab). Result cards and the table show no percentage badge or score column (removed in v22.24).
-  - Result:
-- [ ] **D3 — Classic Search.** One search with Source = Local Model Only and one with a document source and Hybrid Search.
+  - Result: PASS (mini).
+- [x] **D3 — Classic Search.** One search with Source = Local Model Only and one with a document source and Hybrid Search.
   - Pass: both return answers; the Model, Temperature, Context, Tokens and TopK lists are filled. The Hybrid Search answer shows no "Hybrid Score" or keyword/semantic lines.
-  - Result:
+  - Result: PASS (mini).
 - [ ] **D4 — Fewer results than the previous run** (touch-up T-02). Run a search that returns 3 cards, then one that returns 2.
   - Pass: only 2 cards are shown. (Expected to fail until T-02 is fixed. If it fails, write down the page, the search method and the model, and whether Models or Methods had more than one selection: the code of AI Search and Exact Search clears the result area before each run, so the page and method matter.)
   - Result:
