@@ -110,7 +110,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **E4 — All document types.** Sample_DocType-Test was removed in v22.22; add a collection with one file of each supported type (see the Document Formats page).
   - Pass: every file converts and embeds; any failure names the file and the reason.
   - Result:
-- [ ] **E5 — Display checks.** Long collection names (e.g. `Sample_Family-Documents`) are not cut off in the Search and AI Search dropdowns; parameter labels show; premium-only controls are hidden for a standard account.
+- [ ] **E5 — Display checks.** Long collection names (e.g. `Sample_Family-Documents`) are not cut off in the Exact Search and AI Search dropdowns; parameter labels show; premium-only controls are hidden for a standard account.
   - Result:
 
 ---
@@ -121,7 +121,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Result:
 - [ ] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
   - Result:
-- [ ] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search and on Search, open Exact Search, log out; then load the log and click Download.
+- [ ] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search, then open Exact Search and search there, log out; then load the log and click Download.
   - Pass: `page_load`, `search_submitted`, login and logout entries appear; the download saves `breadcrumbs.log`.
   - Result:
 - [ ] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
