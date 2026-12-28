@@ -56,9 +56,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **C1 — Tester login.** On a machine licensed to `bonnie.troutman@gmail.com`, log in as `adm-prem-test@a.com`.
   - Pass: the **Test** menu appears; the home page shows the tester note; admin and premium menus are present.
   - Result: PASS (mini).
-- [ ] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
+- [x] **C2 — Results saved to the test database.** Run one test on the Test-n-Save page (test-nodocuments) and one on the Test Collections page. On Test-n-Save, **Test Results** lists the run as waiting, then running with the step and a seconds counter, then the result.
   - Pass: each shows `Saved to database (ID: n)`. The mini needs `.env-aips-db` in `/Users/Shared/AIPrivateSearch/` first (no `DB_*` lines in `.env-aips`).
-  - Result: PASS on v22.31 (mini). Re-test on v22.42: Test-n-Save now calls the tester-only `/api/tester-model` route.
+  - Result: PASS (mini, v22.44): Test-n-Save (tester-only /api/tester-model) and Test Collections both saved to the database.
 - [x] **C3 — Other accounts.** Log in as your own admin account.
   - Pass: no Test menu; opening `test-nodocuments.html` (or any other Test page) by its address shows "The Test pages are only available when logged in as the tester account." and returns to the home page, and no test can be run. (v22.36 and later; v22.35 let the test run and failed only at the save.)
   - Result: FAIL on v22.35; PASS on the mini after the v22.36/v22.37 fix.
