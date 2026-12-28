@@ -80,9 +80,9 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **D2 — Exact Search.** Line Search and Document Search on Sample_Law-Office for "power of attorney".
   - Pass: results with working document links (they open in a new tab). Result cards and the table show no percentage badge or score column (removed in v22.24).
   - Result: PASS (mini).
-- [ ] **D3 — No search without documents.** (v22.42) Log in as any account.
+- [x] **D3 — No search without documents.** (v22.42) Log in as any account.
   - Pass: the main menu has no **Search** item; opening `search.html` by its address shows "not found"; AI Search and Exact Search need a collection; there is no Source Type list anywhere. In Terminal on the mini: `curl -s -X POST -H "Content-Type: application/json" http://localhost:56306/api/search -d '{"query":"x"}'` answers `Authentication required` (a request with a session but no collection is answered "A collection is required").
-  - Result:
+  - Result: PASS (mini, v22.42).
 - [x] **D4 — Fewer results than the previous run** (touch-up T-02). On **Exact Search**, collection `Sample_Law-Office`, tick Line Search and Document Search. Search `power of attorney` and count the cards under each method against the **Results** column of the table. Without reloading, search a rarer term that returns fewer results (for example `Harper Baker`) and count again.
   - Pass: for each method the number of cards shown equals its **Results** number, and no card from the first search remains. (Expected to fail until T-02 is fixed. If it fails, write down the method and the two search terms. Optional: repeat on AI Search with Smart Search.)
   - Result: PASS (mini). T-02 did not reproduce on the Exact Search steps.
