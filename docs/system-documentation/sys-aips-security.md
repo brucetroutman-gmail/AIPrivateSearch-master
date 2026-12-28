@@ -1,6 +1,6 @@
 # AIPrivateSearch Security Guide
 
-**Version**: 22.43
+**Version**: 22.44
 
 ---
 

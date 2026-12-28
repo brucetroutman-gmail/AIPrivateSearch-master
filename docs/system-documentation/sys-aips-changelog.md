@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.43 (current)
+## v22.44 (current)
+- Added `tools/recommender-scores.mjs [collection]`: prints the recommender scores for one collection (runs, average, and the stored context/topK/temperature/tokens). Test plan D6 uses it instead of a long `node -e` command that broke when pasted into Terminal
+
+## v22.43
 - Fixed AI Document Chat answering "requires embeddings to be created" for a collection that has them (test D6 on the mini: Hybrid Search and AI Document Chat run together on Sample_Law-Office, both models). Cause: each search method has its own copy of the collection's `embeddings.db`. Loading it while the other method was saving it could read a partial file, and the loader then silently started an EMPTY database (sql.js accepts an empty buffer), found no chunks, and every search also re-saved its in-memory copy over the file. Reproduced on the dev Mac: 3 of 12 concurrent runs got 0 results; after the fix 0 of 30
 - Fixes: a missing file is the only case that starts a new database (an empty or corrupt file is an error naming the file); loads of the same collection are shared; saves are queued and written through a temp file renamed over the database; searches no longer re-save the file when the tables already exist; a failed embedding search now fails with its reason instead of returning "no results" (so "requires embeddings" now means there are really no embeddings)
 - **If a collection's embeddings were overwritten before this fix**, its database on disk is empty: after updating, check **View Embeds** on each collection and run **Process Source Files** on any that show 0 chunks
