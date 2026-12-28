@@ -11,6 +11,7 @@ export class UnifiedEmbeddingService {
   constructor() {
     this.dbs = new Map(); // Cache for per-collection databases
     this.initialized = new Set(); // Track initialized collections
+    this.initPromises = new Map(); // In-flight database loads, so concurrent callers share one
   }
   
   getCollectionDbPath(collection) {
@@ -29,15 +30,34 @@ export class UnifiedEmbeddingService {
     console.log(`[PerCollectionEmbeddingService] Setting up database for collection: ${collection}`);
     
     if (!this.initialized.has(collection)) {
-      const db = await this.getCollectionDb(collection);
-      await db.init();
-      this.initialized.add(collection);
-      console.log(`[PerCollectionEmbeddingService] Database initialized for collection: ${collection}`);
+      // Two searches starting together must load the file once (a second load while the first
+      // was still reading replaced the database object under it).
+      if (!this.initPromises.has(collection)) {
+        this.initPromises.set(collection, (async () => {
+          const db = await this.getCollectionDb(collection);
+          await db.init();
+          this.initialized.add(collection);
+          console.log(`[PerCollectionEmbeddingService] Database initialized for collection: ${collection}`);
+        })().catch(error => {
+          this.initPromises.delete(collection);
+          this.dbs.delete(collection);
+          throw error;
+        }));
+      }
+      await this.initPromises.get(collection);
     }
     
     const db = await this.getCollectionDb(collection);
     const dbPath = this.getCollectionDbPath(collection);
     console.log(`[UnifiedEmbeddingService] Database path: ${dbPath}`);
+
+    // Create the tables only when they are missing. Running the CREATE statements on every
+    // search also saved the in-memory copy over the file, which could overwrite embeddings
+    // written meanwhile (or replace them with an empty copy).
+    const existingTables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name);
+    if (['documents', 'chunks', 'collection_documents'].every(name => existingTables.includes(name))) {
+      return;
+    }
     
     db.exec(`
       CREATE TABLE IF NOT EXISTS documents (
@@ -89,6 +109,7 @@ export class UnifiedEmbeddingService {
   clearCache(collection) {
     this.dbs.delete(collection);
     this.initialized.delete(collection);
+    this.initPromises.delete(collection);
     console.log(`[UnifiedEmbeddingService] Cleared in-memory cache for collection: ${collection}`);
   }
 
@@ -338,8 +359,10 @@ export class UnifiedEmbeddingService {
       console.log(`[UnifiedEmbeddingService] Returning ${results.length} results, top similarity: ${results[0]?.similarity || 'N/A'}`);
       return results;
     } catch (error) {
+      // Not "no results": a failure here (database unreadable, Ollama unreachable) must not look
+      // like a collection without embeddings.
       console.error(`[UnifiedEmbeddingService] Error in findSimilarChunks:`, error);
-      return [];
+      throw new Error(`Searching the embeddings of "${collection}" failed: ${error.message}`);
     }
   }
 

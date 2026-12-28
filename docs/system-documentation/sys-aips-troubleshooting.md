@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.42
+**Version**: 22.43
 
 ---
 
@@ -102,6 +102,7 @@ Open browser DevTools → Application → Local Storage → delete `sessionId`, 
 | Document Search | Collection empty or no matches | Verify documents exist in collection |
 | Smart Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 | Hybrid Search | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
+| "requires embeddings to be created" for a collection that was processed | Before v22.43 an overlapping load could replace the collection's `embeddings.db` with an empty one | Update, then **View Embeds**: if it shows 0 chunks, run **Process Source Files** again. From v22.43 an unreadable database is reported as an error with the file name |
 | AI Document Chat | Collection not embedded | Collections editor → Process Source Files (or Embed Converted Files) |
 
 A search method that throws returns HTTP 500 with the error text (for example `smart-search failed: ...`) instead of an empty result. Check the message and the Error Log before assuming the collection is empty. A method that runs but finds nothing returns `No relevant documents found using the selected search method.`

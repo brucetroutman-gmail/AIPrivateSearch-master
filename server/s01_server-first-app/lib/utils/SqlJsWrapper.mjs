@@ -9,6 +9,7 @@ export class SqlJsWrapper {
     this.dbPath = dbPath;
     this.db = null;
     this.SQL = null;
+    this.saveQueue = Promise.resolve();
   }
 
   async init() {
@@ -22,20 +23,35 @@ export class SqlJsWrapper {
       // Directory might already exist
     }
     
-    // Load existing database or create new one
+    // Load the existing database, or start a new one only when the file does not exist. Any
+    // other failure (unreadable or empty file) is an error: silently starting an empty
+    // database made searches report "no embeddings" and could overwrite the real file.
+    let data;
     try {
-      const data = await secureFs.readFile(this.dbPath);
-      this.db = new this.SQL.Database(data);
+      data = await secureFs.readFile(this.dbPath);
     } catch (error) {
-      // File doesn't exist, create new database
-      this.db = new this.SQL.Database();
+      if (error && error.code === 'ENOENT') {
+        this.db = new this.SQL.Database();
+        return;
+      }
+      throw new Error(`Cannot read the embeddings database ${this.dbPath}: ${error.message}`);
+    }
+    if (!data || data.length === 0) {
+      throw new Error(`The embeddings database ${this.dbPath} is empty`);
+    }
+    try {
+      const db = new this.SQL.Database(data);
+      db.exec('SELECT COUNT(*) FROM sqlite_master'); // sql.js only notices a bad file on first use
+      this.db = db;
+    } catch (error) {
+      throw new Error(`The embeddings database ${this.dbPath} is not a valid database: ${error.message}`);
     }
   }
 
   exec(sql) {
     if (!this.db) throw new Error('Database not initialized');
     this.db.exec(sql);
-    this.save();
+    this.save().catch(error => console.error(`[SqlJsWrapper] Saving ${this.dbPath} failed: ${error.message}`));
   }
 
   prepare(sql) {
@@ -70,10 +86,18 @@ export class SqlJsWrapper {
     };
   }
 
-  async save() {
-    if (!this.db) return;
-    const data = this.db.export();
-    await secureFs.writeFile(this.dbPath, data);
+  // Saves run one after another, and each writes a temp file and renames it over the database,
+  // so another reader never sees a half-written file.
+  save() {
+    if (!this.db) return Promise.resolve();
+    const run = async () => {
+      const data = this.db.export();
+      const temp = `${this.dbPath}.tmp`;
+      await secureFs.writeFile(temp, data);
+      await secureFs.rename(temp, this.dbPath);
+    };
+    this.saveQueue = this.saveQueue.then(run, run);
+    return this.saveQueue;
   }
 
   async close() {
