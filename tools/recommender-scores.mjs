@@ -11,6 +11,8 @@ if (!file) {
   console.error(`No recommender-<PcCode>.json in ${dir} (nothing has been benchmarked or scored on this Mac yet)`);
   process.exit(1);
 }
+// The path is the fixed recommender folder plus a file name found in it.
+// eslint-disable-next-line security/detect-non-literal-fs-filename
 const data = JSON.parse(fs.readFileSync(dir + file, 'utf8'));
 const rows = Object.entries(data.scores || {}).filter(([key]) => key.startsWith(`${collection}|`));
 if (rows.length === 0) console.log(`No scores recorded for ${collection} in ${file}`);
