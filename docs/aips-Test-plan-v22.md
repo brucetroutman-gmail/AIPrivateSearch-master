@@ -66,8 +66,11 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: with the file missing, clicking any **Test** menu item (Run, Analyze, Transfer or Error Log) shows "Database not configured: add the .env-aips-db file you were given …" at once and does not open the page; opening a Test page by its address shows the same message. After renaming the file back, the menu items open the pages and saving works without a restart. Logged in as another account, the Test menu is absent and nothing changes.
   - Result: PASS (mini).
 
-- [ ] **C5 — Result Analyst.** As the tester, Test → Analyze → Result Analyst: pick two or more models and categories, one test and a chairman model, and run it.
-  - Pass: the peer reviews and the chairman's verdict appear. A failing model call shows "Failed: <reason>" instead of staying on "Peer review 1 of N…".
+- [ ] **C5 — Transfer, then Result Analyst.** As the tester. Test runs are saved to the `searches` table; the analysis pages (Result Analyst, Analyze Documents, Analyze No Documents, Compare) read only `searches-testresults`, so results must be transferred before they can be analysed.
+  (1) **Run:** on Test → Run → Documents (Test Collections) run one test (for example M1) with two search models and score model `granite4.2:3b`; each row gets a ✅ database badge (C2 already did this).
+  (2) **Transfer:** Test → Transfer → Transfer to Test Results; choose category **A-002 Baseline** and this Mac's PcCode; press Transfer. **Caution:** this replaces every `searches-testresults` row for that category and PcCode with the current `searches` rows, then deletes those rows from `searches`. Earlier transferred A-002 Baseline results for this PcCode are lost.
+  (3) **Analyse:** Test → Analyze → Result Analyst; check the two models, category **A-002 Baseline** and the test from step 1; pick a chairman model (for example `gemma4:12b`); run it.
+  - Pass: step 2 reports the numbers inserted and removed (inserted = the rows from step 1); the test appears in Result Analyst only after the transfer; two peer reviews appear, then the Chairman's Verdict. A failing model call shows "Failed: <reason>" instead of staying on "Peer review 1 of N…". Result Analyst lists only document tests, so Test-n-Save (No Documents) runs do not appear there; they show on Analyze No Documents after their own transfer.
   - Result:
 
 ---
