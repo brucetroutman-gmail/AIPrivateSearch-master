@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.48 (current)
+## v22.49 (current)
+- AI Search and Exact Search now write Search Logs entries, like Benchmark and Test Collections runs (`POST /api/search`) already did. Each Line, Document, Smart, Hybrid and AI Document Chat request records: origin (`ai-search` or `exact-search`), search type, collection, query, user, model and settings (AI methods), result count, duration, the score when Score answers is on, and the answer text (RAG methods) or the first three result excerpts. A failed search is logged with its error, and the View Logs Status column shows it. Logging never fails a search. New log fields: `origin`, `error`
+
+## v22.48
 - Transfer to Test Results no longer copies `searches`.id: it copies every other column (read from the schema) and `searches-testresults` gives each row its own AUTO_INCREMENT id. The two tables' ids are independent, so `searches` can be emptied with TRUNCATE and restart at id 1 without a later transfer colliding with ids already in `searches-testresults`. The transfer stops with a clear error if `searches-testresults`.id is not AUTO_INCREMENT (`tools/sql/04-testresults-own-ids.sql` renumbers its rows and makes `id` an AUTO_INCREMENT primary key) or if `searches-testresults` lacks a column that `searches` has (instead of dropping it)
 - `tools/sql/02-delete-all-searches.sql` now uses TRUNCATE (id restarts at 1; backup first, cannot be rolled back)
 

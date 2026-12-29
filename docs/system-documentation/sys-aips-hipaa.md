@@ -1,6 +1,6 @@
 # AIPrivateSearch HIPAA & PII Posture
 
-**Version**: 22.48
+**Version**: 22.49
 
 ---
 
@@ -52,7 +52,7 @@ Do not run the tester account, or the remote test database, with PHI.
 |------|----------|-------|
 | Source documents, converted text, embeddings | `sources/` | Plaintext files |
 | Users and sessions | `data/users.json`, `data/sessions.json` | Passwords hashed with scrypt (salted); legacy SHA-256 hashes are upgraded at next login. Sessions stored as plain JSON |
-| Search log | `logs/YYYY-MM-DD-log.json` | **Contains the full query text and the model's answer**, user email, session ID, hardware info, scores (`SearchLogger`, written by classic Search) |
+| Search log | `logs/YYYY-MM-DD-log.json` | **Contains the full query text and the model's answer**, user email, session ID, hardware info, scores (`SearchLogger`; written by every AI Search and Exact Search request since v22.49, and by Benchmark and Test Collections runs). Exact Search entries hold the first three matching excerpts, which contain document text |
 | Activity log (breadcrumbs) | `logs/breadcrumbs.log` | Off by default (**Options → Enable Activity Logging**, a per-browser setting). When on: user email, page, action and error details; last 2000 lines kept |
 | Error log, server/installer/Ollama logs | `logs/` | The search error log records the query text and model with each error. The System Logs viewer redacts tokens and passwords but not content |
 | Benchmark / recommender data | `recommender/recommender-<PcCode>.json` | Aggregates only: scores, resident memory and settings per model and collection. No prompts or answers |

@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.48 | For end users of the AIPrivateSearch platform
+**Version**: 22.49 | For end users of the AIPrivateSearch platform
 
 ---
 
@@ -161,7 +161,7 @@ Many file types are supported (for example `.md`, `.txt`, `.pdf`, `.docx`, `.xls
 ## View Logs
 
 **Manage → View Logs** has two tabs:
-- **Search Logs**: searches run through the app, filterable by date and search type.
+- **Search Logs**: every AI Search and Exact Search search, plus Benchmark and Test Collections runs, filterable by date and search type.
 - **System Logs**: administrators only. A read-only view of the server, installer and other log files. Passwords and session tokens are hidden.
 
 ---

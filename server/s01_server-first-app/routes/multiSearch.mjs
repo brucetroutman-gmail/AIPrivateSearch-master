@@ -3,6 +3,7 @@
 import express from 'express';
 import { SearchOrchestrator } from '../lib/search/SearchOrchestrator.mjs';
 import { ErrorLogger } from '../lib/utils/errorLogger.mjs';
+import { SearchLogger } from '../lib/utils/searchLogger.mjs';
 import { captureModelResources } from '../lib/utils/runResources.mjs';
 import { recordRun } from '../lib/utils/recommenderStore.mjs';
 import ScoringService from '../lib/services/ScoringService.mjs';
@@ -81,6 +82,47 @@ async function recordAndScore(query, options, body) {
   return out;
 }
 
+// Write one Search Logs entry for an AI Search / Exact Search request (the same log
+// POST /api/search writes). Best effort: a logging failure never fails the search.
+// Stores the query, the method, the collection, the model and settings, the result count, the
+// duration, the score (if scored) and the answer text (RAG methods) or the first result excerpts.
+const EXACT_METHODS = new Set(['line-search', 'document-search']);
+async function logInteractiveSearch(req, method, { query, options = {}, body = null, error = null, startedAt }) {
+  try {
+    const results = Array.isArray(body && body.results) ? body.results : [];
+    const first = results[0] || null;
+    const answer = first && first.answerOnly
+      ? first.answerOnly
+      : results.slice(0, 3).map(r => r.excerpt || r.title || '').filter(Boolean).join('\n---\n') || null;
+    const elapsedNs = (Date.now() - startedAt) * 1000000;
+    await SearchLogger.logSearch({
+      origin: EXACT_METHODS.has(method) ? 'exact-search' : 'ai-search',
+      query,
+      searchType: method,
+      sourceType: 'Local Documents Only',
+      collectionName: options.collection || null,
+      userEmail: req.user && req.user.email,
+      ipAddress: req.ip,
+      response: answer,
+      documentsFound: first && Array.isArray(first.chunks) ? first.chunks.length : results.length,
+      scores: body && body.scores ? body.scores : null,
+      error: error ? String(error) : (body && body.scoringError ? `scoring: ${body.scoringError}` : null),
+      metrics: {
+        search: {
+          model: EXACT_METHODS.has(method) || method === 'smart-search' ? null : (options.model || null),
+          total_duration: elapsedNs,
+          load_duration: 0,
+          context_size: options.contextSize || null,
+          temperature: options.temperature ?? null,
+          token_limit: options.tokenLimit || null
+        }
+      }
+    });
+  } catch (logError) {
+    console.warn(`[multi-search] could not write the search log: ${logError.message}`);
+  }
+}
+
 // Multi-method search endpoint
 router.post('/multi-method', async (req, res) => {
   try {
@@ -118,51 +160,71 @@ router.post('/multi-method', async (req, res) => {
 
 // Individual method endpoints
 router.post('/line-search', async (req, res) => {
+  const startedAt = Date.now();
+  const { query, options = {} } = req.body;
   try {
-    const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'line-search', options);
-    res.json(result.results['line-search']);
+    const body = result.results['line-search'];
+    await logInteractiveSearch(req, 'line-search', { query, options, body, startedAt });
+    res.json(body);
   } catch (error) {
+    await logInteractiveSearch(req, 'line-search', { query, options, error: error.message, startedAt });
     res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/document-search', async (req, res) => {
+  const startedAt = Date.now();
+  const { query, options = {} } = req.body;
   try {
-    const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'document-search', options);
-    res.json(result.results['document-search']);
+    const body = result.results['document-search'];
+    await logInteractiveSearch(req, 'document-search', { query, options, body, startedAt });
+    res.json(body);
   } catch (error) {
+    await logInteractiveSearch(req, 'document-search', { query, options, error: error.message, startedAt });
     res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/smart-search', async (req, res) => {
+  const startedAt = Date.now();
+  const { query, options = {} } = req.body;
   try {
-    const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'smart-search', options);
-    res.json(result.results['smart-search']);
+    const body = result.results['smart-search'];
+    await logInteractiveSearch(req, 'smart-search', { query, options, body, startedAt });
+    res.json(body);
   } catch (error) {
+    await logInteractiveSearch(req, 'smart-search', { query, options, error: error.message, startedAt });
     res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/hybrid-search', async (req, res) => {
+  const startedAt = Date.now();
+  const { query, options = {} } = req.body;
   try {
-    const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'hybrid-search', options);
-    res.json(await recordAndScore(query, options, result.results['hybrid-search']));
+    const body = await recordAndScore(query, options, result.results['hybrid-search']);
+    await logInteractiveSearch(req, 'hybrid-search', { query, options, body, startedAt });
+    res.json(body);
   } catch (error) {
+    await logInteractiveSearch(req, 'hybrid-search', { query, options, error: error.message, startedAt });
     res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/ai-document-chat', async (req, res) => {
+  const startedAt = Date.now();
+  const { query, options = {} } = req.body;
   try {
-    const { query, options = {} } = req.body;
     const result = await searchOrchestrator.searchOne(query, 'ai-document-chat', options);
-    res.json(await recordAndScore(query, options, result.results['ai-document-chat']));
+    const body = await recordAndScore(query, options, result.results['ai-document-chat']);
+    await logInteractiveSearch(req, 'ai-document-chat', { query, options, body, startedAt });
+    res.json(body);
   } catch (error) {
+    await logInteractiveSearch(req, 'ai-document-chat', { query, options, error: error.message, startedAt });
     res.status(500).json({ error: error.message });
   }
 });

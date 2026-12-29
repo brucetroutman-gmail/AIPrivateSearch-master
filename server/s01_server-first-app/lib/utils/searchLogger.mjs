@@ -102,6 +102,10 @@ export class SearchLogger {
       documentsFound: data.documentsFound || null,
       documentsSearched: data.documentsSearched || null,
       
+      // Where the search came from (ai-search, exact-search) and why it failed, if it did
+      origin: data.origin || null,
+      error: data.error || null,
+
       // Additional metadata
       sessionId: data.sessionId || null,
       ipAddress: data.ipAddress || null

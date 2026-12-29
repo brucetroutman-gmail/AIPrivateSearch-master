@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.48 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.49 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -131,7 +131,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## F. Logs and options
 
-- [ ] **F1 — View Logs.** Search Logs tab lists recent logged searches; as an admin, System Logs lists the log files and the **Contains** filter works. (Since v22.42 only `POST /api/search` writes Search Logs, i.e. Benchmark and Test Collections runs; AI Search and Exact Search do not. Run one Benchmark first if the list is empty.)
+- [ ] **F1 — View Logs.** Run one AI Search and one Exact Search, then open View Logs. Search Logs lists both (from v22.49 every AI Search and Exact Search method writes an entry, besides Benchmark and Test Collections runs), with the right search type, collection, model, result count and duration; the Search Type filter narrows the list. As an admin, System Logs lists the log files and the **Contains** filter works.
   - Result:
 - [ ] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
   - Result:
