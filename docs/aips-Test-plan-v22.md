@@ -138,15 +138,15 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [x] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search, then open Exact Search and search there, log out; then load the log and click Download.
   - Pass: `page_load`, `search_submitted` (Exact Search, or AI Search in Advanced mode; Auto mode logs `auto_search_submitted`), login and logout entries appear; the download saves `breadcrumbs.log`.
   - Result: PASS (mini, v22.49).
-- [ ] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
+- [x] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
   - Pass: hovering (or tabbing to) a PcCode shows a box with the user email, CPU, graphics, RAM and OS ("No PC details recorded" when the run stored none), also in the first table row and in the matrix header, and on Analyze Documents, Analyze No Documents and Compare. (Fixed in v22.50.)
-  - Result:
+  - Result: PASS (mini, v22.50).
 
 ---
 
 ## G. General
 
-- [ ] **G1 — No console errors** on the home page, AI Search, Collections and View Logs during the tests above.
-  - Result:
-- [ ] **G2 — Header and footer** present on every page visited; the logo returns to the home page.
-  - Result:
+- [x] **G1 — No console errors** on the home page, AI Search, Collections and View Logs during the tests above.
+  - Result: PASS (mini, v22.50).
+- [x] **G2 — Header and footer** present on every page visited; the logo returns to the home page.
+  - Result: PASS (mini, v22.50).
