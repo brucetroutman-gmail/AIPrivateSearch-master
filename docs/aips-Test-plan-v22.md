@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.49 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.50 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -131,15 +131,15 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## F. Logs and options
 
-- [ ] **F1 — View Logs.** Run one AI Search and one Exact Search, then open View Logs. Search Logs lists both (from v22.49 every AI Search and Exact Search method writes an entry, besides Benchmark and Test Collections runs), with the right search type, collection, model, result count and duration; the Search Type filter narrows the list. As an admin, System Logs lists the log files and the **Contains** filter works.
-  - Result:
-- [ ] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
-  - Result:
-- [ ] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search, then open Exact Search and search there, log out; then load the log and click Download.
+- [x] **F1 — View Logs.** Run one AI Search and one Exact Search, then open View Logs. Search Logs lists both (from v22.49 every AI Search and Exact Search method writes an entry, besides Benchmark and Test Collections runs), with the right search type, collection, model, result count and duration; the Search Type filter narrows the list. As an admin, System Logs lists the log files and the **Contains** filter works.
+  - Result: PASS (mini, v22.49).
+- [x] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
+  - Result: PASS (mini, v22.49).
+- [x] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search, then open Exact Search and search there, log out; then load the log and click Download.
   - Pass: `page_load`, `search_submitted` (Exact Search, or AI Search in Advanced mode; Auto mode logs `auto_search_submitted`), login and logout entries appear; the download saves `breadcrumbs.log`.
-  - Result:
+  - Result: PASS (mini, v22.49).
 - [ ] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
-  - Pass: the tooltip shows. (Expected to fail until T-01 is fixed.)
+  - Pass: hovering (or tabbing to) a PcCode shows a box with the user email, CPU, graphics, RAM and OS ("No PC details recorded" when the run stored none), also in the first table row and in the matrix header, and on Analyze Documents, Analyze No Documents and Compare. (Fixed in v22.50.)
   - Result:
 
 ---

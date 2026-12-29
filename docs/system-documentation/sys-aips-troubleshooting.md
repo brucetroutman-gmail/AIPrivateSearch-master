@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.49
+**Version**: 22.50
 
 ---
 

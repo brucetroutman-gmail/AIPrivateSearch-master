@@ -9,6 +9,7 @@
   <script src="./shared/utils/apiConfig.js"></script>
   <script src="shared/license-checker.js"></script>
   <script type="module" src="shared/common.js"></script>
+  <script src="shared/utils/pcTooltip.js"></script>
   <script>
     (function() {
       const savedTheme = localStorage.getItem('theme');
@@ -387,9 +388,9 @@
         const dur = t['Duration-search-s'] != null ? `${parseFloat(t['Duration-search-s']).toFixed(1)}s` : null;
         const model = t['ModelName-search'] || null;
         const pcTooltip = [t.UserEmail, t.PcCPU, t.PcGraphics, t.PcRAM, t.PcOS].filter(Boolean).join('\n');
-        const pcTag = t.PcCode ? `<span class="answer-tag pc-tooltip" data-tooltip="${pcTooltip.replace(/"/g, '&quot;')}">${t.PcCode}</span>` : '';
-        const tags = [pcTag, model, t.TestCategory, score ? `Score: ${score}` : null, dur ? `⏱ ${dur}` : null]
-          .filter(Boolean).map((v, i) => i === 0 ? v : `<span class="answer-tag">${v}</span>`).join('');
+        const pcTag = t.PcCode ? `<span class="answer-tag pc-tooltip" tabindex="0" data-tooltip="${pcTooltip.replace(/"/g, '&quot;')}">${t.PcCode}</span>` : '';
+        const tags = pcTag + [model, t.TestCategory, score ? `Score: ${score}` : null, dur ? `⏱ ${dur}` : null]
+          .filter(Boolean).map(v => `<span class="answer-tag">${v}</span>`).join('');
         const query = String(t.TestDescription || '').replace(/</g, '&lt;');
         const answer = String(t['Answer-search'] || '').replace(/</g, '&lt;');
         return `<div class="answer-card">

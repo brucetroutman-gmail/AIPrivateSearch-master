@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.49 (current)
+## v22.50 (current)
+- Fixed the PcCode tooltips on Analyze Documents, Analyze No Documents and Compare (touch-up T-01). The CSS-only tooltip sat inside a scrolling table container and under a sticky table header, so it was clipped or hidden. It is now one fixed-position box on the page (`shared/utils/pcTooltip.js`), shown on hover or keyboard focus, kept inside the window and shown below the PcCode when there is no room above. PcCodes are dotted-underlined and focusable. A run with no stored PC details says "No PC details recorded"
+- Compare: when an answer had no PcCode, its model name lost the tag style; fixed
+
+## v22.49
 - AI Search and Exact Search now write Search Logs entries, like Benchmark and Test Collections runs (`POST /api/search`) already did. Each Line, Document, Smart, Hybrid and AI Document Chat request records: origin (`ai-search` or `exact-search`), search type, collection, query, user, model and settings (AI methods), result count, duration, the score when Score answers is on, and the answer text (RAG methods) or the first three result excerpts. A failed search is logged with its error, and the View Logs Status column shows it. Logging never fails a search. New log fields: `origin`, `error`
 
 ## v22.48

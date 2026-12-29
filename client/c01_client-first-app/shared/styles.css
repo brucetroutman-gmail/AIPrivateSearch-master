@@ -1884,32 +1884,28 @@ mark.search-highlight,
 }
 
 .pc-tooltip {
-  position: relative;
-  cursor: default;
+  cursor: help;
+  text-decoration: underline dotted;
 }
 
-.pc-tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
+/* The box itself is created by shared/utils/pcTooltip.js (fixed position, never clipped). */
+.pc-tooltip-box {
+  position: fixed;
+  max-width: 360px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 4px;
   padding: 0.4rem 0.6rem;
   font-size: 0.78rem;
-  white-space: pre;
+  white-space: pre-line;
   line-height: 1.6;
   color: var(--text-color);
   box-shadow: 0 2px 8px var(--shadow);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  z-index: 100;
+  z-index: 10000;
   font-weight: normal;
+  text-align: left;
 }
-
-.pc-tooltip:hover::after { opacity: 1; }
 
 
 /* ========================================

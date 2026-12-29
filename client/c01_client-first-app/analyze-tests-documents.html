@@ -8,6 +8,7 @@
   <script src="./shared/utils/apiConfig.js"></script>
   <script src="shared/license-checker.js"></script>
   <script type="module" src="shared/common.js"></script>
+  <script src="shared/utils/pcTooltip.js"></script>
   <script>
     // Load theme immediately to prevent flash
     (function() {
@@ -574,7 +575,7 @@
         const scoreClass = parseFloat(stats.avgScore) > 75 ? 'best-score' : parseFloat(stats.avgScore) < 50 ? 'worst-score' : '';
         return `
           <tr class="${scoreClass}">
-            <td><span class="pc-tooltip" data-tooltip="${stats.tooltip.replace(/"/g, '&quot;')}">${stats.pcCode}</span></td>
+            <td><span class="pc-tooltip" tabindex="0" data-tooltip="${stats.tooltip.replace(/"/g, '&quot;')}">${stats.pcCode}</span></td>
             <td>${stats.cpu}</td>
             <td>${stats.ram}</td>
             <td>${stats.avgScore}${stats.avgScore !== 'N/A' ? '%' : ''}</td>
@@ -638,7 +639,7 @@
                 const cpu = pcInfo?.PcCPU || 'Unknown';
                 const ram = pcInfo?.PcRAM || 'Unknown';
                 const tip = [pcInfo?.UserEmail, pcInfo?.PcCPU, pcInfo?.PcGraphics, pcInfo?.PcRAM, pcInfo?.PcOS].filter(Boolean).join('\n');
-                return `<th><span class="pc-tooltip" data-tooltip="${tip.replace(/"/g, '&quot;')}">${pcCode}</span><br><small>${cpu}<br>${ram}</small></th>`;
+                return `<th><span class="pc-tooltip" tabindex="0" data-tooltip="${tip.replace(/"/g, '&quot;')}">${pcCode}</span><br><small>${cpu}<br>${ram}</small></th>`;
               }).join('')}
             </tr>
           </thead>

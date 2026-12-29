@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.49 | Active task tracking
+**Version**: 22.50 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
@@ -9,8 +9,6 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 
 ## Touch-ups (owner notes)
 
-- [ ] **T-01 PcCode tooltips not working.** The `.pc-tooltip` hover text on the test-analysis pages
-  (`analyze-tests-nodocuments.html`, `analyze-tests-documents.html`, `tests-compare.html`) does not show.
 - [ ] **T-02 Stale result cards.** If one run shows 3 answer cards and the next run returns 2, the
   third card from the earlier run is still shown.
 
