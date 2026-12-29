@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.50 (current)
+## v22.51 (current)
+- Removed the Email (E1–E4) and Federalist (F1–F3) test lists from Compare, Compare (zoom) and Result Analyst; those sample collections were removed in v22.27 and v22.28. The Legal and Medical lists stay
+
+## v22.50
 - Fixed the PcCode tooltips on Analyze Documents, Analyze No Documents and Compare (touch-up T-01). The CSS-only tooltip sat inside a scrolling table container and under a sticky table header, so it was clipped or hidden. It is now one fixed-position box on the page (`shared/utils/pcTooltip.js`), shown on hover or keyboard focus, kept inside the window and shown below the PcCode when there is no room above. PcCodes are dotted-underlined and focusable. A run with no stored PC details says "No PC details recorded"
 - Compare: when an answer had no PcCode, its model name lost the tag style; fixed
 
