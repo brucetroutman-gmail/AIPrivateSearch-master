@@ -131,12 +131,12 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 ## F. Logs and options
 
-- [ ] **F1 — View Logs.** Search Logs tab lists recent searches; as an admin, System Logs lists the log files and the **Contains** filter works.
+- [ ] **F1 — View Logs.** Search Logs tab lists recent logged searches; as an admin, System Logs lists the log files and the **Contains** filter works. (Since v22.42 only `POST /api/search` writes Search Logs, i.e. Benchmark and Test Collections runs; AI Search and Exact Search do not. Run one Benchmark first if the list is empty.)
   - Result:
 - [ ] **F2 — Error Log.** As the tester account (the link is in Test → Diagnostics), the Error Log shows entries and Clear works.
   - Result:
 - [ ] **F3 — Activity logging.** On Options enable Activity Logging, log in, search on AI Search, then open Exact Search and search there, log out; then load the log and click Download.
-  - Pass: `page_load`, `search_submitted`, login and logout entries appear; the download saves `breadcrumbs.log`.
+  - Pass: `page_load`, `search_submitted` (Exact Search, or AI Search in Advanced mode; Auto mode logs `auto_search_submitted`), login and logout entries appear; the download saves `breadcrumbs.log`.
   - Result:
 - [ ] **F4 — PcCode tooltips** (touch-up T-01). Hover a PcCode on Analyze Tests or Compare.
   - Pass: the tooltip shows. (Expected to fail until T-01 is fixed.)
