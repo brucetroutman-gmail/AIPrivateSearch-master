@@ -66,7 +66,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   - Pass: with the file missing, clicking any **Test** menu item (Run, Analyze, Transfer or Error Log) shows "Database not configured: add the .env-aips-db file you were given …" at once and does not open the page; opening a Test page by its address shows the same message. After renaming the file back, the menu items open the pages and saving works without a restart. Logged in as another account, the Test menu is absent and nothing changes.
   - Result: PASS (mini).
 
-- [ ] **C5 — Transfer, then Result Analyst.** As the tester, on v22.48 or later. Test runs are saved to `searches`; the analysis pages (Result Analyst, Analyze Documents, Analyze No Documents, Compare) read only `searches-testresults`, so runs must be transferred before they can be analysed.
+- [x] **C5 — Transfer, then Result Analyst.** As the tester, on v22.48 or later. Test runs are saved to `searches`; the analysis pages (Result Analyst, Analyze Documents, Analyze No Documents, Compare) read only `searches-testresults`, so runs must be transferred before they can be analysed.
   **Before:** run `tools/sql` scripts 01–04 (rename, empty `searches`, keep only ND-001/D-001, give `searches-testresults` its own ids).
   **Use the category `C5-Test`**, not the default: a transfer REPLACES every `searches-testresults` row for its category and PcCode, so transferring under `D-001 Baseline-Small Models` would delete this Mac's renamed baseline rows.
   (1) **Run:** Test → Run → Documents (Test Collections). Set Test Category to `C5-Test`; run one test (for example M1) with two search models and score model `granite4.2:3b`. Each row gets a ✅ database badge.
@@ -76,7 +76,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
   (5) **Repeat the transfer:** run the same test once more under `C5-Test` and transfer again; the dialog now says it will DELETE 2 results and move 2.
   (6) **Clean up:** `DELETE FROM \`searches-testresults\` WHERE TestCategory = 'C5-Test';` and set Test Category back to `D-001 Baseline-Small Models`.
   - Pass: step 2 reports inserted 2 / removed 2; step 3 ids are new; the test appears in Result Analyst only after the transfer; two peer reviews appear, then the Chairman's Verdict (a failing model call shows "Failed: <reason>"); step 5 shows the replace warning with the right counts. Analyze No Documents has a **Test Category** filter. Result Analyst lists only document tests, so Test-n-Save runs never appear there.
-  - Result:
+  - Result: PASS (mini, v22.48).
 
 ---
 
@@ -101,6 +101,7 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
   ```
   node /Users/Shared/AIPrivateSearch/repo/aiprivatesearch/tools/recommender-scores.mjs
+
   ```
   (v22.44 or later; on a Mac that is not updated yet, ask for the one-off script.)
 
