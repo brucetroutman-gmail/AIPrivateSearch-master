@@ -1,6 +1,6 @@
 # AIPrivateSearch Collections Guide
 
-**Version**: 22.47
+**Version**: 22.48
 
 ---
 

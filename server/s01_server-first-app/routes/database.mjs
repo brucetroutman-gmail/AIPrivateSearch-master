@@ -210,6 +210,33 @@ router.get('/transfer-preview', rateLimit(20, 60000), async (req, res) => {
   }
 });
 
+// Columns copied by a transfer: every column of `searches` except its auto-increment id,
+// so `searches-testresults` numbers its own rows and its ids never follow (or collide with) the
+// ids in `searches` (which can restart at 1 after a TRUNCATE). Read from the schema, so a column
+// added to both tables is picked up without a code change.
+async function transferColumns(connection) {
+  const [rows] = await connection.execute(
+    `SELECT TABLE_NAME AS t, COLUMN_NAME AS c, EXTRA AS extra
+       FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('searches', 'searches-testresults')`
+  );
+  const cols = (table) => rows.filter(r => r.t === table);
+  const resultsId = cols('searches-testresults').find(r => r.c === 'id');
+  if (resultsId && !/auto_increment/i.test(resultsId.extra || '')) {
+    throw new Error('`searches-testresults`.id is not AUTO_INCREMENT, so rows cannot get their own ids; run tools/sql/04-testresults-own-ids.sql first');
+  }
+  const inResults = new Set(cols('searches-testresults').filter(r => !/auto_increment/i.test(r.extra || '')).map(r => r.c));
+  const toCopy = cols('searches').filter(r => !/auto_increment/i.test(r.extra || '')).map(r => r.c);
+  // A column that `searches-testresults` lacks would be dropped silently; refuse instead.
+  const missing = toCopy.filter(name => !inResults.has(name));
+  if (missing.length) throw new Error(`\`searches-testresults\` is missing column(s) ${missing.join(', ')}; add them before transferring`);
+  const shared = toCopy;
+  if (shared.length === 0) throw new Error('`searches` and `searches-testresults` have no columns in common');
+  const bad = shared.find(name => !/^[A-Za-z0-9_-]+$/.test(name));
+  if (bad) throw new Error(`Unexpected column name "${bad}" in the test tables`);
+  return shared.map(name => `\`${name}\``).join(', ');
+}
+
 // Transfer searches → searches-testresults for a given TestCategory + PcCode
 router.post('/transfer-to-testresults', rateLimit(10, 60000), async (req, res) => {
   let connection;
@@ -223,8 +250,9 @@ router.post('/transfer-to-testresults', rateLimit(10, 60000), async (req, res) =
       'DELETE FROM `searches-testresults` WHERE TestCategory = ? AND PcCode = ?',
       [testCategory, pcCode]
     );
+    const columns = await transferColumns(connection);
     const [ins] = await connection.execute(
-      'INSERT INTO `searches-testresults` SELECT * FROM `searches` WHERE TestCategory = ? AND PcCode = ?',
+      `INSERT INTO \`searches-testresults\` (${columns}) SELECT ${columns} FROM \`searches\` WHERE TestCategory = ? AND PcCode = ?`,
       [testCategory, pcCode]
     );
     const [del2] = await connection.execute(

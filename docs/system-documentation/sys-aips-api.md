@@ -196,7 +196,7 @@ All accept `{ query, options }` and return that method's result. **A failure in 
 | POST `/api/multi-search/hybrid-search` | Keyword + semantic, with answer generation |
 | POST `/api/multi-search/ai-document-chat` | Ollama + document context |
 
-`GET /api/database/transfer-preview?testCategory=…&pcCode=…` (tester session only) returns `{ success, toMove, toReplace }`: the rows a transfer would move from `searches` and the rows it would delete from `searches-testresults`. `POST /api/database/transfer-to-testresults` then replaces and moves them in one transaction.
+`GET /api/database/transfer-preview?testCategory=…&pcCode=…` (tester session only) returns `{ success, toMove, toReplace }`: the rows a transfer would move from `searches` and the rows it would delete from `searches-testresults`. `POST /api/database/transfer-to-testresults` then replaces and moves them in one transaction. It copies every column except `id`; `searches-testresults` assigns its own ids (v22.48).
 
 `GET /api/database/status` (tester session only) returns `{ success, configured, missing, message }` for the tester's `.env-aips-db` settings; it never returns the values. The Test menu calls it before opening a page.
 
@@ -377,4 +377,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.47 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.48 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

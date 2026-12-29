@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.47 (current)
+## v22.48 (current)
+- Transfer to Test Results no longer copies `searches`.id: it copies every other column (read from the schema) and `searches-testresults` gives each row its own AUTO_INCREMENT id. The two tables' ids are independent, so `searches` can be emptied with TRUNCATE and restart at id 1 without a later transfer colliding with ids already in `searches-testresults`. The transfer stops with a clear error if `searches-testresults`.id is not AUTO_INCREMENT (see `tools/sql/04-testresults-own-ids.sql`) or if `searches-testresults` lacks a column that `searches` has (instead of dropping it)
+- `tools/sql/02-delete-all-searches.sql` now uses TRUNCATE (id restarts at 1; backup first, cannot be rolled back)
+
+## v22.47
 - Test Category defaults changed to match the renamed results: `ND-001 Baseline-Small Models` (Test-n-Save) and `D-001 Baseline-Small Models` (Test Collections). `tools/sql/01-rename-testresults-categories.sql` renames the old categories in `searches-testresults` to the same names. A value already remembered in the browser is kept; edit the field once to switch
 
 ## v22.46

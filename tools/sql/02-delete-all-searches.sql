@@ -1,4 +1,5 @@
--- 02  Delete EVERY row in `searches` (test runs not yet transferred to `searches-testresults`).
+-- 02  Delete EVERY row in `searches` (test runs not yet transferred to `searches-testresults`)
+--     and restart its id at 1.
 -- Keeps a full copy of the table first. MySQL / MariaDB.
 
 -- 1. Preview: what will be deleted, per category and PC.
@@ -13,13 +14,10 @@ DROP TABLE IF EXISTS `searches-bak-02`;
 CREATE TABLE `searches-bak-02` AS SELECT * FROM `searches`;
 SELECT COUNT(*) AS rows_backed_up FROM `searches-bak-02`;
 
--- 3. Delete. (DELETE, not TRUNCATE, so it can be rolled back and the id counter is kept.)
-START TRANSACTION;
+-- 3. Empty the table and restart its id at 1. TRUNCATE cannot be rolled back: the backup above
+--    is the only way back. Safe from v22.48, which no longer copies `searches`.id into
+--    `searches-testresults` (update the app before the next transfer).
+TRUNCATE TABLE `searches`;
 
-DELETE FROM `searches`;
-
--- 4. Check (expect 0), then COMMIT (or ROLLBACK).
+-- 4. Check (expect 0 rows; the next saved run gets id 1).
 SELECT COUNT(*) AS rows_left FROM `searches`;
-
-COMMIT;
--- ROLLBACK;
