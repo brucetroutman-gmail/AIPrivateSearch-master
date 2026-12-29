@@ -377,4 +377,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.51 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.52 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

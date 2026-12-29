@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.51 (current)
+## v22.52 (current)
+- Removed the unused document-metadata code from `documentProcessor.mjs` (about 650 lines: the metadata model lookup that read a non-existent `config/model-list.json`, document-type patterns, DocID stamping, per-document and per-collection metadata generation with Ollama, META_ file parsing and the meta-prompt store). Nothing called it: no route, page or other module. Removed `config/meta-prompts.json`, which only that code used (Update does not delete it from installed Macs). Document conversion is unchanged: all 49 sample source files convert to identical Markdown before and after. Still in place: stripping of existing `DocID:` headers, and the collection editor's grouping of any old `META_` files
+
+## v22.51
 - Removed the Email (E1–E4) and Federalist (F1–F3) test lists from Compare, Compare (zoom) and Result Analyst; those sample collections were removed in v22.27 and v22.28. The Legal and Medical lists stay
 
 ## v22.50
