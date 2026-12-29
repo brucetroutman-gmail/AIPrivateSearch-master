@@ -4,7 +4,7 @@ Run in a MySQL client connected with the `.env-aips-db` settings, in this order:
 
 | File | What it does |
 |---|---|
-| `01-rename-testresults-categories.sql` | In `searches-testresults`: `Performance Tests Local Model Only` → `ND-001-Baseline-Small Models`, `A-002 Baseline` → `D-001-Baseline-Small Models` |
+| `01-rename-testresults-categories.sql` | In `searches-testresults`: `Performance Tests Local Model Only` → `ND-001 Baseline-Small Models`, `A-002 Baseline` → `D-001 Baseline-Small Models` |
 | `02-delete-all-searches.sql` | Deletes every row in `searches` |
 | `03-keep-only-nd001-d001-testresults.sql` | Deletes every `searches-testresults` row whose category does not start with `ND-001` or `D-001` |
 

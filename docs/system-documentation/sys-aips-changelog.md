@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.46 (current)
+## v22.47 (current)
+- Test Category defaults changed to match the renamed results: `ND-001 Baseline-Small Models` (Test-n-Save) and `D-001 Baseline-Small Models` (Test Collections). `tools/sql/01-rename-testresults-categories.sql` renames the old categories in `searches-testresults` to the same names. A value already remembered in the browser is kept; edit the field once to switch
+
+## v22.46
 - Test-n-Save and Test Collections have a **Test Category** field above Execute. Every saved run gets that category (Transfer and the Analyze pages filter on it). Defaults: `ND-001 Baseline` (Test-n-Save, was the card title "Performance Tests Local Model Only") and `D-001 Baseline` (Test Collections, was the fixed "A-002 Baseline"). The last value used is remembered per page; an empty field stops the run with a message. Test Collections descriptions no longer start with "A002-". Results already saved keep their old category names
 
 ## v22.45

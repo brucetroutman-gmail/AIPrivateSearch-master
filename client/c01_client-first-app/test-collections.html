@@ -40,7 +40,7 @@
     <!-- Test Category -->
     <div class="model-selector">
       <div class="model-label">Test Category:</div>
-      <input type="text" id="testCategory" class="score-model-select" maxlength="60" value="D-001 Baseline" aria-describedby="testCategoryHelp">
+      <input type="text" id="testCategory" class="score-model-select" maxlength="60" value="D-001 Baseline-Small Models" aria-describedby="testCategoryHelp">
       <span id="testCategoryHelp" class="tc-muted-sm">Saved with every run; Transfer and the Analyze pages filter on it. Change the number for a new baseline.</span>
     </div>
 
@@ -252,7 +252,7 @@
       if (!selectedModels.length){ alert('Please select at least one search model.'); return; }
       if (!scoreModel)           { alert('Please select a score model.'); return; }
       const runCategory = document.getElementById('testCategory').value.trim();
-      if (!runCategory)          { alert('Please enter a Test Category (for example D-001 Baseline).'); return; }
+      if (!runCategory)          { alert('Please enter a Test Category (for example D-001 Baseline-Small Models).'); return; }
       localStorage.setItem(TEST_CATEGORY_KEY, runCategory);
       activeTestCategory = runCategory;
 
@@ -385,9 +385,9 @@
       }
     }
 
-    // The category typed on the page (default D-001 Baseline), fixed for the whole run.
+    // The category typed on the page (default D-001 Baseline-Small Models), fixed for the whole run.
     const TEST_CATEGORY_KEY = 'aips-test-category-d';
-    let activeTestCategory = 'D-001 Baseline';
+    let activeTestCategory = 'D-001 Baseline-Small Models';
     {
       const saved = localStorage.getItem(TEST_CATEGORY_KEY);
       if (saved) { document.getElementById('testCategory').value = saved; activeTestCategory = saved; }

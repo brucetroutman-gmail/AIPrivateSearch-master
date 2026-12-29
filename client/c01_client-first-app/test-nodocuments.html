@@ -54,7 +54,7 @@
     
     <div class="model-selector">
         <div class="model-label">Test Category:</div>
-        <input type="text" id="testCategory" class="token-override-select" maxlength="60" value="ND-001 Baseline" aria-describedby="testCategoryHelp">
+        <input type="text" id="testCategory" class="token-override-select" maxlength="60" value="ND-001 Baseline-Small Models" aria-describedby="testCategoryHelp">
         <span id="testCategoryHelp" class="tc-muted-sm">Saved with every run; Transfer and the Analyze pages filter on it. Change the number for a new baseline.</span>
     </div>
     
@@ -246,7 +246,7 @@
 
             const runCategory = document.getElementById('testCategory').value.trim();
             if (!runCategory) {
-                showUserMessage('Enter a Test Category (for example ND-001 Baseline).', 'error');
+                showUserMessage('Enter a Test Category (for example ND-001 Baseline-Small Models).', 'error');
                 return;
             }
             localStorage.setItem(TEST_CATEGORY_KEY, runCategory);
@@ -577,7 +577,7 @@
             }
         }
         
-        const DEFAULT_TEST_CATEGORY = 'ND-001 Baseline';
+        const DEFAULT_TEST_CATEGORY = 'ND-001 Baseline-Small Models';
         const TEST_CATEGORY_KEY = 'aips-test-category-nd';
         let activeTestCategory = null;
         document.addEventListener('DOMContentLoaded', () => {
@@ -592,7 +592,7 @@
                     const test = category.tests.find(t => t.testcode === testCode);
                     if (test) {
                         return {
-                            // The category typed on the page (default ND-001 Baseline), not the card title.
+                            // The category typed on the page (default ND-001 Baseline-Small Models), not the card title.
                             testCategory: activeTestCategory || DEFAULT_TEST_CATEGORY,
                             testDescription: test.description
                         };

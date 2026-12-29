@@ -1,6 +1,6 @@
 -- 01  Rename the old test categories in `searches-testresults`.
---     'Performance Tests Local Model Only' -> 'ND-001-Baseline-Small Models'
---     'A-002 Baseline'                     -> 'D-001-Baseline-Small Models'
+--     'Performance Tests Local Model Only' -> 'ND-001 Baseline-Small Models'
+--     'A-002 Baseline'                     -> 'D-001 Baseline-Small Models'
 -- Run this BEFORE 03 (03 deletes every category that does not start with ND-001 or D-001).
 -- Keeps a full copy of the table first. MySQL / MariaDB.
 
@@ -20,11 +20,11 @@ SELECT COUNT(*) AS rows_backed_up FROM `searches-testresults-bak-01`;
 START TRANSACTION;
 
 UPDATE `searches-testresults`
-SET TestCategory = 'ND-001-Baseline-Small Models'
+SET TestCategory = 'ND-001 Baseline-Small Models'
 WHERE TestCategory = 'Performance Tests Local Model Only';
 
 UPDATE `searches-testresults`
-SET TestCategory = 'D-001-Baseline-Small Models'
+SET TestCategory = 'D-001 Baseline-Small Models'
 WHERE TestCategory = 'A-002 Baseline';
 
 -- 4. Check, then COMMIT (or ROLLBACK if the counts look wrong).
