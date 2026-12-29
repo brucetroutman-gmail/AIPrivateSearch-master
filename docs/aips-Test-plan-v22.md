@@ -115,12 +115,12 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 - [ ] **E1 — New collection.** Create a collection, upload a PDF and a Word file, run **Process Source Files**.
   - Pass: conversion, embedding and search settings complete; **View Manifest** shows the name, documents and `searchSettings`.
   - Result:
-- [ ] **E2 — Benchmark one collection.** In the editor, run **Run Benchmark**.
+- [x] **E2 — Benchmark one collection.** In the editor, run **Run Benchmark**.
   - Pass: status changes to ✅ benchmarked and **Run Benchmark** stays visible (running it again works); AI Search then stars models for it. The log says it uses the 3 generic prompts.
-  - Result:
-- [ ] **E3 — Bulk Process All Collections.** On the Collections page.
+  - Result: PASS (mini, v22.48).
+- [x] **E3 — Bulk Process All Collections.** On the Collections page.
   - Pass: every `Sample_*` collection converts, embeds and gets search settings with no errors in the log.
-  - Result:
+  - Result: PASS (mini, v22.48).
 - [ ] **E4 — All document types.** Sample_DocType-Test was removed in v22.22; add a collection with one file of each supported type (see the Document Formats page).
   - Pass: every file converts and embeds; any failure names the file and the reason.
   - Result:
