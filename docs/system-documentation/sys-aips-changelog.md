@@ -6,7 +6,7 @@ Format: `vMAJOR.MINOR: Description`
 ---
 
 ## v22.48 (current)
-- Transfer to Test Results no longer copies `searches`.id: it copies every other column (read from the schema) and `searches-testresults` gives each row its own AUTO_INCREMENT id. The two tables' ids are independent, so `searches` can be emptied with TRUNCATE and restart at id 1 without a later transfer colliding with ids already in `searches-testresults`. The transfer stops with a clear error if `searches-testresults`.id is not AUTO_INCREMENT (see `tools/sql/04-testresults-own-ids.sql`) or if `searches-testresults` lacks a column that `searches` has (instead of dropping it)
+- Transfer to Test Results no longer copies `searches`.id: it copies every other column (read from the schema) and `searches-testresults` gives each row its own AUTO_INCREMENT id. The two tables' ids are independent, so `searches` can be emptied with TRUNCATE and restart at id 1 without a later transfer colliding with ids already in `searches-testresults`. The transfer stops with a clear error if `searches-testresults`.id is not AUTO_INCREMENT (`tools/sql/04-testresults-own-ids.sql` renumbers its rows and makes `id` an AUTO_INCREMENT primary key) or if `searches-testresults` lacks a column that `searches` has (instead of dropping it)
 - `tools/sql/02-delete-all-searches.sql` now uses TRUNCATE (id restarts at 1; backup first, cannot be rolled back)
 
 ## v22.47
