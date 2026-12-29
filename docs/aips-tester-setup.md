@@ -66,7 +66,11 @@ DB_PASSWORD=...
 ## Notes
 
 - The tester account is an admin, so it also sees the admin-only **Transfer to Test Results**
-  link, which deletes rows from `searches` after copying them.
+  link. Test runs are saved to `searches`; the Analyze pages read only `searches-testresults`.
+  A transfer **replaces**: for the chosen Test Category and PcCode it deletes every row already
+  in `searches-testresults`, copies the `searches` rows (without their id; `searches-testresults`
+  numbers its own rows) and deletes them from `searches`. It asks first and shows both counts.
+  To keep earlier results, run new tests under a new Test Category (for example `D-002 …`).
 - Interactive searches and the Benchmark always use the local store, never the remote DB.
 - `TESTER_EMAIL` and `TESTER_PASSWORD` lines in `.env-aips` (used by v21.92–v21.99) are no
   longer read and can be deleted.
