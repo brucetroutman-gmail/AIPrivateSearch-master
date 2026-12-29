@@ -196,6 +196,8 @@ All accept `{ query, options }` and return that method's result. **A failure in 
 | POST `/api/multi-search/hybrid-search` | Keyword + semantic, with answer generation |
 | POST `/api/multi-search/ai-document-chat` | Ollama + document context |
 
+`GET /api/database/transfer-preview?testCategory=…&pcCode=…` (tester session only) returns `{ success, toMove, toReplace }`: the rows a transfer would move from `searches` and the rows it would delete from `searches-testresults`. `POST /api/database/transfer-to-testresults` then replaces and moves them in one transaction.
+
 `GET /api/database/status` (tester session only) returns `{ success, configured, missing, message }` for the tester's `.env-aips-db` settings; it never returns the values. The Test menu calls it before opening a page.
 
 `hybrid-search` and `ai-document-chat` accept `options.score: true` with `options.scoreModel` and `options.collection`. The answer is then scored and the response gains `scores` (with `total` 0-100) or `scoringError`; the score is recorded in the recommender store (settings are not). `hybrid-search` and `ai-document-chat` also record the answering model's resident memory in the local recommender store (best effort).
@@ -375,4 +377,4 @@ In-memory, per client IP and route; exceeding returns `429 { error: "Too many re
 
 ---
 
-**Version**: 22.44 | Config files served from `/Users/Shared/AIPrivateSearch/config/`
+**Version**: 22.45 | Config files served from `/Users/Shared/AIPrivateSearch/config/`

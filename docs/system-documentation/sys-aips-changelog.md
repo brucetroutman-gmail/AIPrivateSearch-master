@@ -5,7 +5,11 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.44 (current)
+## v22.45 (current)
+- Transfer to Test Results now asks before it runs. A new `GET /api/database/transfer-preview` (tester only) counts the runs in `searches` for the chosen category and PcCode and the results already in `searches-testresults`; the page shows "This DELETES the N result(s) already in Test Results …, then moves M run(s) … This cannot be undone. Continue?" and does nothing on Cancel. With nothing to move it says so instead of transferring
+- Analyze No Documents: added a **Test Category** filter, as on Analyze Documents
+
+## v22.44
 - Added `tools/recommender-scores.mjs [collection]`: prints the recommender scores for one collection (runs, average, and the stored context/topK/temperature/tokens). Test plan D6 uses it instead of a long `node -e` command that broke when pasted into Terminal
 
 ## v22.43

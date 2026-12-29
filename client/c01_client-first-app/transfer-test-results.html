@@ -88,6 +88,36 @@
 
       const btn = document.getElementById('transferBtn');
       btn.disabled = true;
+
+      // Ask first: the transfer replaces earlier results for this category and PC.
+      try {
+        const q = new URLSearchParams({ testCategory, pcCode });
+        const pr = await fetch(`${window.API_BASE_URL}/api/database/transfer-preview?${q}`);
+        const preview = await pr.json();
+        if (!preview.success) throw new Error(preview.error);
+        if (preview.toMove === 0) {
+          showResult(`Nothing to transfer: no "${testCategory}" runs for ${pcCode} in the searches table.`, false);
+          btn.disabled = false;
+          checkReady();
+          return;
+        }
+        const replaceText = preview.toReplace > 0
+          ? `This DELETES the ${preview.toReplace} result(s) already in Test Results for "${testCategory}" on ${pcCode}, then `
+          : 'This ';
+        const ok = await window.secureConfirm(`${replaceText}moves ${preview.toMove} run(s) from searches into Test Results (they are removed from searches). This cannot be undone. Continue?`);
+        if (!ok) {
+          showResult('Transfer cancelled. Nothing was changed.', false);
+          btn.disabled = false;
+          checkReady();
+          return;
+        }
+      } catch (e) {
+        showResult('❌ Could not check what the transfer would do: ' + e.message, false);
+        btn.disabled = false;
+        checkReady();
+        return;
+      }
+
       btn.textContent = 'Transferring...';
 
       try {

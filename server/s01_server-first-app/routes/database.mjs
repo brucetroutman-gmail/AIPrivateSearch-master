@@ -189,6 +189,27 @@ router.get('/searches-filter-options', rateLimit(20, 60000), async (req, res) =>
   }
 });
 
+// What a transfer would do, so the page can ask before replacing anything.
+router.get('/transfer-preview', rateLimit(20, 60000), async (req, res) => {
+  let connection;
+  try {
+    if (!getPool()) return res.status(500).json({ success: false, error: DB_NOT_CONFIGURED });
+    const { testCategory, pcCode } = req.query;
+    if (!testCategory || !pcCode) return res.status(400).json({ success: false, error: 'testCategory and pcCode are required' });
+    connection = await getPool().getConnection();
+    const [[fromSearches]] = await connection.execute(
+      'SELECT COUNT(*) AS n FROM `searches` WHERE TestCategory = ? AND PcCode = ?', [testCategory, pcCode]);
+    const [[inResults]] = await connection.execute(
+      'SELECT COUNT(*) AS n FROM `searches-testresults` WHERE TestCategory = ? AND PcCode = ?', [testCategory, pcCode]);
+    return res.json({ success: true, toMove: Number(fromSearches.n), toReplace: Number(inResults.n) });
+  } catch (error) {
+    logger.error('Transfer preview error:', error.message);
+    return res.status(500).json({ success: false, error: error.message });
+  } finally {
+    if (connection) connection.release();
+  }
+});
+
 // Transfer searches → searches-testresults for a given TestCategory + PcCode
 router.post('/transfer-to-testresults', rateLimit(10, 60000), async (req, res) => {
   let connection;
