@@ -9,8 +9,7 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 
 ## Touch-ups (owner notes)
 
-- [ ] **T-02 Stale result cards.** If one run shows 3 answer cards and the next run returns 2, the
-  third card from the earlier run is still shown.
+None open.
 
 ---
 
@@ -39,9 +38,6 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 - [ ] **Q-09 Mixed recommender history.** Each Mac's `recommender-<PcCode>.json` mixes authored-prompt
   runs, `gemma4:12b`-scorer runs and pre-v22.16 inflated scores. Decide whether to back up, delete and
   re-benchmark for clean rankings.
-- [ ] **Q-10 Dead metadata code?** `documentProcessor.mjs` `getMetadataModel()` reads
-  `config/model-list.json`, which does not exist (the file is `models-list.json`). Check whether it is
-  used; remove it or fix the path.
 
 ---
 
@@ -84,6 +80,7 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 
 | Version | Change |
 |---|---|
+| v22.51 | Closed T-02 (stale result cards: not reproducible, test D4 passed) and Q-10 (the `model-list.json` reader in `documentProcessor.mjs` sits only in the metadata-generation methods, which nothing calls: no route, page or other module; no runtime issue) |
 | v22.07 | Removed unused `index-cards.db` files, `test-collection` and the unused `.env-aips` settings; archived finished plans, reviews and test results; new v22 todo and test plan |
 | v22.06 | Deleted the obsolete `security-fixes.mjs`; fixed the `security-check` npm script |
 | v22.05 | Removed the unused Multi-Mode Search page |
