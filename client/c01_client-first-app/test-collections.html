@@ -22,7 +22,7 @@
 
   <div class="page-content">
     <h1>Test Collections</h1>
-    <p class="tc-subtitle">Run A-002 collection queries with AI scoring. Results saved to MySQL.</p>
+    <p class="tc-subtitle">Run collection queries with AI scoring. Results are saved to the test database under the Test Category below.</p>
 
     <!-- Search Models -->
     <div class="model-selector">
@@ -37,6 +37,13 @@
       <select id="scoreModelSelect" class="score-model-select"><option value="">Loading...</option></select>
     </div>
 
+    <!-- Test Category -->
+    <div class="model-selector">
+      <div class="model-label">Test Category:</div>
+      <input type="text" id="testCategory" class="score-model-select" maxlength="60" value="D-001 Baseline" aria-describedby="testCategoryHelp">
+      <span id="testCategoryHelp" class="tc-muted-sm">Saved with every run; Transfer and the Analyze pages filter on it. Change the number for a new baseline.</span>
+    </div>
+
     <!-- Controls -->
     <div class="controls">
       <label><input type="checkbox" id="selectAll"> Select All Tests</label>
@@ -44,7 +51,7 @@
       <span id="selectedCount" class="tc-muted-sm">0 tests selected</span>
     </div>
 
-    <!-- A-002 Test List -->
+    <!-- Test List -->
     <div class="section">
       <div class="section-header">
         <label><input type="checkbox" id="selectMedical"> Sample_Medical-Practice (5 queries)</label>
@@ -244,6 +251,10 @@
       if (!selectedIds.length)   { alert('Please select at least one test.'); return; }
       if (!selectedModels.length){ alert('Please select at least one search model.'); return; }
       if (!scoreModel)           { alert('Please select a score model.'); return; }
+      const runCategory = document.getElementById('testCategory').value.trim();
+      if (!runCategory)          { alert('Please enter a Test Category (for example D-001 Baseline).'); return; }
+      localStorage.setItem(TEST_CATEGORY_KEY, runCategory);
+      activeTestCategory = runCategory;
 
       isProcessing = true;
       setUIState(true);
@@ -299,7 +310,7 @@
 
     function setUIState(processing) {
       document.querySelector('.execute-btn').disabled = processing;
-      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #scoreModelSelect').forEach(el => el.disabled = processing);
+      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #scoreModelSelect, #testCategory').forEach(el => el.disabled = processing);
     }
 
     function updateProgress(i, total, test, model, stage = '') {
@@ -374,12 +385,20 @@
       }
     }
 
+    // The category typed on the page (default D-001 Baseline), fixed for the whole run.
+    const TEST_CATEGORY_KEY = 'aips-test-category-d';
+    let activeTestCategory = 'D-001 Baseline';
+    {
+      const saved = localStorage.getItem(TEST_CATEGORY_KEY);
+      if (saved) { document.getElementById('testCategory').value = saved; activeTestCategory = saved; }
+    }
+
     async function saveToDB(data, test) {
       try {
         await exportToDatabase(
           data,
-          'A-002 Baseline',
-          `A002-${test.id} ${test.type}: ${test.query.substring(0, 60)}`
+          activeTestCategory,
+          `${test.id} ${test.type}: ${test.query.substring(0, 60)}`
         );
         return true;
       } catch(e) {
@@ -475,7 +494,7 @@
     window.copyResults = function() {
       const scored = allResults.filter(r => r.weighted_score_pct != null);
       const avg = scored.length ? Math.round(scored.reduce((s, r) => s + r.weighted_score_pct, 0) / scored.length) : null;
-      let text = `A-002 Collection Test Results\nAvg weighted score: ${avg ?? '—'}%\n\n`;
+      let text = `${activeTestCategory} Collection Test Results\nAvg weighted score: ${avg ?? '—'}%\n\n`;
       allResults.forEach(r => {
         const score = r.weighted_score_pct != null ? `${r.weighted_score_pct}% (A:${r.accurate_score} R:${r.relevant_score} O:${r.organized_score})` : 'no score';
         text += `${r.id} [${r.type}] ${r.model}\n  ${r.testCode}\n  "${r.query}"\n  ${score} · ${(r.elapsed_ms/1000).toFixed(1)}s\n\n`;

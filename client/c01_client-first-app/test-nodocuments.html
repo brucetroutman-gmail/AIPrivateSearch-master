@@ -52,6 +52,12 @@
         </select>
     </div>
     
+    <div class="model-selector">
+        <div class="model-label">Test Category:</div>
+        <input type="text" id="testCategory" class="token-override-select" maxlength="60" value="ND-001 Baseline" aria-describedby="testCategoryHelp">
+        <span id="testCategoryHelp" class="tc-muted-sm">Saved with every run; Transfer and the Analyze pages filter on it. Change the number for a new baseline.</span>
+    </div>
+    
     <div class="controls">
         <label><input type="checkbox" id="selectAll"> Select All Tests</label>
         <button class="execute-btn" onclick="executeSelectedTests()">Execute Selected Tests</button>
@@ -100,6 +106,8 @@
                 }
             });
             selects.forEach(select => select.disabled = processing);
+            const categoryEl = document.getElementById('testCategory');
+            if (categoryEl) categoryEl.disabled = processing;
             buttons.forEach(btn => btn.disabled = processing);
         }
 
@@ -235,6 +243,14 @@
                 showUserMessage('Please select at least one model first.', 'error');
                 return;
             }
+
+            const runCategory = document.getElementById('testCategory').value.trim();
+            if (!runCategory) {
+                showUserMessage('Enter a Test Category (for example ND-001 Baseline).', 'error');
+                return;
+            }
+            localStorage.setItem(TEST_CATEGORY_KEY, runCategory);
+            activeTestCategory = runCategory;
 
             // Disable all controls
             setProcessingState(true);
@@ -561,6 +577,14 @@
             }
         }
         
+        const DEFAULT_TEST_CATEGORY = 'ND-001 Baseline';
+        const TEST_CATEGORY_KEY = 'aips-test-category-nd';
+        let activeTestCategory = null;
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem(TEST_CATEGORY_KEY);
+            if (saved) document.getElementById('testCategory').value = saved;
+        });
+
         function getTestCategoryAndDescriptionFromJSON(testCode) {
             // Search through all test categories in modelTests
             for (const [key, category] of Object.entries(modelTests)) {
@@ -568,7 +592,8 @@
                     const test = category.tests.find(t => t.testcode === testCode);
                     if (test) {
                         return {
-                            testCategory: category.title,
+                            // The category typed on the page (default ND-001 Baseline), not the card title.
+                            testCategory: activeTestCategory || DEFAULT_TEST_CATEGORY,
                             testDescription: test.description
                         };
                     }

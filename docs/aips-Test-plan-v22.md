@@ -1,6 +1,6 @@
 # AIPrivateSearch v22 Regression Test Plan
 
-**Version under test**: 22.45 or later · **Where**: the Mac mini (never the dev machine)
+**Version under test**: 22.46 or later · **Where**: the Mac mini (never the dev machine)
 **Replaces**: `system-documentation/archive/aips-Test-plan-11-09.md` (v21.65–v21.78, all passed)
 
 Tick each box and write the result on the `Result:` line. For a failure, record the page, the exact
@@ -68,8 +68,8 @@ Accounts used: your own admin account, and the tester account `adm-prem-test@a.c
 
 - [ ] **C5 — Transfer, then Result Analyst.** As the tester. Test runs are saved to the `searches` table; the analysis pages (Result Analyst, Analyze Documents, Analyze No Documents, Compare) read only `searches-testresults`, so results must be transferred before they can be analysed.
   (1) **Run:** on Test → Run → Documents (Test Collections) run one test (for example M1) with two search models and score model `granite4.2:3b`; each row gets a ✅ database badge (C2 already did this).
-  (2) **Transfer:** Test → Transfer → Transfer to Test Results; choose category **A-002 Baseline** and this Mac's PcCode; press Transfer. A dialog says how many results already in Test Results it will DELETE and how many runs it will move (v22.45); Cancel changes nothing. **Caution:** OK replaces every `searches-testresults` row for that category and PcCode with the current `searches` rows and removes those rows from `searches`.
-  (3) **Analyse:** Test → Analyze → Result Analyst; check the two models, category **A-002 Baseline** and the test from step 1; pick a chairman model (for example `gemma4:12b`); run it.
+  (2) **Transfer:** Test → Transfer → Transfer to Test Results; choose the category you ran under (default **D-001 Baseline**; runs before v22.46 are **A-002 Baseline**) and this Mac's PcCode; press Transfer. A dialog says how many results already in Test Results it will DELETE and how many runs it will move (v22.45); Cancel changes nothing. **Caution:** OK replaces every `searches-testresults` row for that category and PcCode with the current `searches` rows and removes those rows from `searches`.
+  (3) **Analyse:** Test → Analyze → Result Analyst; check the two models, the same category and the test from step 1; pick a chairman model (for example `gemma4:12b`); run it.
   - Pass: step 2 reports the numbers inserted and removed (inserted = the rows from step 1); the test appears in Result Analyst only after the transfer; two peer reviews appear, then the Chairman's Verdict. A failing model call shows "Failed: <reason>" instead of staying on "Peer review 1 of N…". Analyze No Documents has a **Test Category** filter (v22.45). Result Analyst lists only document tests, so Test-n-Save (No Documents) runs do not appear there; they show on Analyze No Documents after their own transfer.
   - Result:
 

@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.45 (current)
+## v22.46 (current)
+- Test-n-Save and Test Collections have a **Test Category** field above Execute. Every saved run gets that category (Transfer and the Analyze pages filter on it). Defaults: `ND-001 Baseline` (Test-n-Save, was the card title "Performance Tests Local Model Only") and `D-001 Baseline` (Test Collections, was the fixed "A-002 Baseline"). The last value used is remembered per page; an empty field stops the run with a message. Test Collections descriptions no longer start with "A002-". Results already saved keep their old category names
+
+## v22.45
 - Transfer to Test Results now asks before it runs. A new `GET /api/database/transfer-preview` (tester only) counts the runs in `searches` for the chosen category and PcCode and the results already in `searches-testresults`; the page shows "This DELETES the N result(s) already in Test Results …, then moves M run(s) … This cannot be undone. Continue?" and does nothing on Cancel. With nothing to move it says so instead of transferring
 - Analyze No Documents: added a **Test Category** filter, as on Analyze Documents
 
