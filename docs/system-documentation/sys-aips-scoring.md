@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.56
+**Version**: 22.57
 
 ---
 
@@ -82,9 +82,10 @@ Before v22.16 the judge answered in free text and often wrote an explanation pas
 
 ## Short-answer guard
 
-`applyShortAnswerGuard()` enforces the prompt's rule in code: an answer under 15 words (not counting the appended source list) gets Accuracy = 1 and Relevance = 1, and the total is recalculated. The judge was observed rating "Love and war." 100%.
+`applyShortAnswerGuard()` enforces the prompt's rule in code: an answer under 15 words (not counting the appended source list or "(Source N)" citations) gets Accuracy = 1 and Relevance = 1, and the total is recalculated, **unless it gives a specific detail from the sources**: a number or date, or a name (a capitalised word that is not the first word of a sentence) that is not in the question and appears in the retrieved chunks. Then the judge's score stands.
 
----
+- Kept: "Michael Johnson's CDL expires on 2026-03-20 (Source 2)." (until v22.57 this correct answer scored 38%).
+- Clamped: "Love and war.", "Yes.", "Michael Johnson's CDL expires soon.", or a short answer whose date is not in the sources.
 
 ## Refusal guard
 

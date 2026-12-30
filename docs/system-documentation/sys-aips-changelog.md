@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.56 (current)
+## v22.57 (current)
+- Fixed the short-answer guard penalising correct short fact answers. HR1 ("When does Michael Johnson's CDL expire?") gave gemma4:12b and qwen3.5:4b 38% for correct answers ("… expires on 2026-03-20 (Source 2)") only because they were under 15 words. A short answer is now clamped only when it gives no specific detail from the sources (a number, date or name that is not in the question and appears in the retrieved chunks). Checked on 8 cases: the two HR1 answers and "Edie Duk is the executor." keep their score; "Love and war.", "Yes.", "… expires soon." and an invented date are still clamped. Results saved before v22.57 keep their old scores: re-run a test (or the whole set) to re-score it
+
+## v22.56
 - Collections page: while Process All, Benchmark All or Process AND Benchmark All runs, every control on the page is disabled and greyed out (the three bulk buttons, Create Collection and its name field, and each collection's Edit), the running button reads "⏳ … running…", and leaving or reloading the page asks first (that would stop the run). The buttons are re-enabled even when a run fails part-way (before, an unexpected error left them disabled until reload). Before, only the three bulk buttons were disabled and their colour did not change
 
 ## v22.55

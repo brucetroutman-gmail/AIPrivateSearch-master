@@ -92,7 +92,7 @@ Respond with only this JSON object and nothing else:
 
       // The prompt's short-answer rule, enforced in code: the judge has been observed to give
       // a 3-word answer 100%.
-      this.applyShortAnswerGuard(scores, answer);
+      this.applyShortAnswerGuard(scores, answer, query, chunks);
 
       // Fix B: deterministic refusal guard. The LLM judge has been observed to award a
       // perfect score to answers that claim "no information" even when the retrieved
@@ -269,19 +269,55 @@ Respond with only this JSON object and nothing else:
     return Math.round(((4 * accuracy) + (3 * relevance) + (1 * organization)) / 24 * 100);
   }
 
-  // Answers under SHORT_ANSWER_WORDS words (excluding the appended source list) get
-  // Accuracy=1 and Relevance=1, as the prompt already requires. Mutates `scores`.
-  applyShortAnswerGuard(scores, answer) {
+  // Answers under SHORT_ANSWER_WORDS words (excluding the appended source list and "(Source N)"
+  // citations) get Accuracy=1 and Relevance=1, as the prompt requires, UNLESS they give a
+  // specific detail taken from the sources: a number or date, or a name (a capitalised word that
+  // is not the first word of a sentence) that is not in the question and does appear in the
+  // retrieved chunks. So "Michael Johnson's CDL expires on 2026-03-20." keeps its score, while
+  // "Love and war." or "Yes." is still clamped. Without chunks the detail only has to be absent
+  // from the question. Mutates `scores`.
+  applyShortAnswerGuard(scores, answer, query = '', chunks = null) {
     if (!scores || scores.accuracy == null) return;
-    const answerText = String(answer || '').split(/\n+---\n+\*\*Source Documents/i)[0];
-    const words = answerText.trim().split(/\s+/).filter(Boolean).length;
-    if (words >= SHORT_ANSWER_WORDS) return;
+    const answerText = String(answer || '')
+      .split(/\n+---\n+\*\*Source Documents/i)[0]
+      .replace(/\((?:sources?|see)\b[^)]*\)/gi, ' ');
+    const words = answerText.trim().split(/\s+/).filter(Boolean);
+    if (words.length >= SHORT_ANSWER_WORDS) return;
+
+    const detail = ScoringService.specificDetail(answerText, query, chunks);
+    if (detail) {
+      scores.overallComments += ` | ShortAnswerGuard: ${words.length} word(s) but gives a specific detail from the sources ("${detail}"), so the judge's score stands.`;
+      logger.log(`[ShortAnswerGuard] ${words.length}-word answer kept: specific detail "${detail}"`);
+      return;
+    }
     scores.accuracy = 1;
     scores.relevance = 1;
     scores.total = ScoringService.weightedTotal(1, 1, scores.organization);
-    scores.overallComments += ` | ShortAnswerGuard: ${words} word(s), under ${SHORT_ANSWER_WORDS}.`;
-    logger.log(`[ShortAnswerGuard] ${words}-word answer: Accuracy=1, Relevance=1 -> ${scores.total}%`);
+    scores.overallComments += ` | ShortAnswerGuard: ${words.length} word(s), under ${SHORT_ANSWER_WORDS}, with no specific detail from the sources.`;
+    logger.log(`[ShortAnswerGuard] ${words.length}-word answer: Accuracy=1, Relevance=1 -> ${scores.total}%`);
   }
+
+  // The first number/date or mid-sentence capitalised word in `answerText` that is not in the
+  // question and (when chunks are given) appears in the chunks; null if there is none.
+  static specificDetail(answerText, query, chunks) {
+    const queryLower = String(query || '').toLowerCase();
+    const chunkText = Array.isArray(chunks) && chunks.length
+      ? chunks.map(c => (typeof c === 'string' ? c : c.excerpt || c.content || '')).join(' \n ').toLowerCase()
+      : null;
+    const inSources = (token) => chunkText === null || chunkText.includes(token.toLowerCase());
+    const notInQuery = (token) => !queryLower.includes(token.toLowerCase());
+    const candidates = [];
+    for (const m of answerText.matchAll(/\d[\d.,:/-]*\d|\d/g)) candidates.push(m[0]);
+    for (const sentence of answerText.split(/[.!?]\s+/)) {
+      const tokens = sentence.trim().split(/\s+/).slice(1);
+      for (const raw of tokens) {
+        const t = raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/'s$/i, '');
+        if (t.length >= 2 && /^\p{Lu}/u.test(t)) candidates.push(t);
+      }
+    }
+    return candidates.find(t => notInQuery(t) && inSources(t)) || null;
+  }
+
 }
 
 export default ScoringService;

@@ -1,6 +1,6 @@
 # AIPrivateSearch Troubleshooting Guide
 
-**Version**: 22.56
+**Version**: 22.57
 
 ---
 
@@ -131,7 +131,7 @@ A search method that throws returns HTTP 500 with the error text (for example `s
 | Scores not appearing | Score model not selected, or scoring failed (a scoring error is logged, and the search result is still returned) | Select a score model before searching; check the server log |
 | Benchmark run shows `not scored: scorer reply is not valid JSON …` | The score model did not follow the JSON format (or ran out of tokens) | Try again; if it repeats, use another `score` model in `models-list.json` |
 | `not scored: scoring prompt needs about N tokens, more than the largest scoring context` | The answer plus up to 12 source chunks is over 32768 tokens | Lower Tokens or Top K for the collection |
-| Accuracy and Relevance score 1 on an answer under 15 words | ShortAnswerGuard | Intended behaviour |
+| Accuracy and Relevance score 1 on an answer under 15 words | ShortAnswerGuard: the short answer named no number, date or name from the sources | Intended behaviour (from v22.57 short answers that give such a detail keep the judge's score) |
 | Accuracy and Relevance score 1 on an answer that says the information is unavailable | RefusalGuard: the answer claimed the data was missing but the sources contained the query terms | Review the sources and the answer; this is intended behaviour |
 | Scoring takes very long | Large score model | Choose a smaller score model |
 | Score model dropdown empty | Models not loaded | Check Ollama is running, check `models-list.json` has `score` entries, refresh |
