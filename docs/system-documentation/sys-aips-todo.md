@@ -18,6 +18,12 @@ None open.
 - [ ] **Q-02 Benchmark scorer.** The scorer is now `granite4.2:3b`, which is not a search model, so it no longer
   scores its own answers. v22.16 fixed its free-text overruns (JSON output) and short-answer leniency. Still open:
   compare it with a larger judge on real Benchmark answers. Also capture real `prompt_eval_count` (deferred).
+  Evidence from the D-001 Baseline run (v22.57, 14 tests x 3 models): M1 "Find patients with diabetes"
+  gave 67/96/67 to three answers that all named both correct patients; M4 (hip vs knee treatment) gave
+  67% to all three although gemma4:12b's answer was accurate and ministral-3:8b's invented facts
+  (weekly vs bi-weekly therapy, a non-replacement patient). The 3B judge seems to follow length and
+  format more than correctness. Possible fix (deferred by owner): expected key facts per Test
+  Collections test, scored deterministically, with the judge kept for organization.
 - [ ] **Q-03 Mixed collection profile.** `searchSettings.mjs` knows only structured and long-prose
   collections. Add a `mixed` profile (short chunks, analytical answers, e.g. Law-Office).
 - [ ] **Q-04 topK formula.** Current: `min(30, max(10, ceil(n × 0.05 / 5) × 5))`. Re-check against the
