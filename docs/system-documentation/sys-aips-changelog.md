@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.55 (current)
+## v22.56 (current)
+- Collections page: while Process All, Benchmark All or Process AND Benchmark All runs, every control on the page is disabled and greyed out (the three bulk buttons, Create Collection and its name field, and each collection's Edit), the running button reads "⏳ … running…", and leaving or reloading the page asks first (that would stop the run). The buttons are re-enabled even when a run fails part-way (before, an unexpected error left them disabled until reload). Before, only the three bulk buttons were disabled and their colour did not change
+
+## v22.55
 - Test Collections: added Sample_Family-Documents (FD1, FD2 fact; FD3 analysis) and Sample_Human-Resources (HR1, HR2 fact; HR3 analysis), with answers in the sample documents (life-insurance beneficiaries and shares, auto-policy deductibles, the family's insurance policies; Michael Johnson's CDL expiry, the 14-Hour Rule violations, the drivers' safety and compliance records). Test codes `t2371{1-3}14321` and `t2571{1-3}14321` (collection 3 and 5, temperature 0.1, context 8192, tokens 1024, topK 10, scored); each run still uses the collection's own search settings. The new tests are also listed on Compare, Compare (zoom) and Result Analyst. M5 (Medical summary) is now labelled `analysis` instead of `creative`, so all summary tests share one type
 
 ## v22.54

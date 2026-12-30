@@ -1,6 +1,6 @@
 # AIPrivateSearch User Guide
 
-**Version**: 22.55 | For end users of the AIPrivateSearch platform
+**Version**: 22.56 | For end users of the AIPrivateSearch platform
 
 ---
 

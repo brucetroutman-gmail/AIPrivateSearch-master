@@ -219,10 +219,35 @@
       el.scrollTop = el.scrollHeight;
     }
 
-    function setBulkBusy(busy) {
-      ['bulkProcessBtn','bulkBenchmarkBtn','bulkBothBtn'].forEach(id => {
-        document.getElementById(id).disabled = busy;
+    // While a bulk run is going, every control on the page is disabled (the three bulk buttons,
+    // Create Collection and each collection's Edit), the running button says so, and leaving the
+    // page asks first: navigating away stops the run.
+    let bulkRunning = false;
+    const BULK_LABELS = { bulkProcessBtn: 'Process All Collections', bulkBenchmarkBtn: 'Benchmark All Collections', bulkBothBtn: 'Process AND Benchmark All Collections' };
+    function setBulkBusy(busy, runningId = null) {
+      bulkRunning = busy;
+      document.querySelectorAll('.collections-container button, .collections-container input').forEach(el => { el.disabled = busy; });
+      Object.entries(BULK_LABELS).forEach(([id, label]) => {
+        document.getElementById(id).textContent = busy && id === runningId ? `⏳ ${label}: running…` : label;
       });
+    }
+    window.addEventListener('beforeunload', (event) => {
+      if (!bulkRunning) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+
+    // Run a bulk operation; the page is re-enabled even if it fails part-way.
+    async function withBulkBusy(runningId, fn) {
+      if (bulkRunning) return;
+      setBulkBusy(true, runningId);
+      try {
+        await fn();
+      } catch (error) {
+        bulkLog(`Stopped: ${error.message}`, 'error');
+      } finally {
+        setBulkBusy(false);
+      }
     }
 
     async function bulkProcessCollection(collection) {
@@ -369,41 +394,41 @@
     async function runBulkProcess() {
       if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
       document.getElementById('bulkLog').textContent = '';
-      setBulkBusy(true);
-      bulkLog(`=== PROCESS ALL COLLECTIONS (${collections.length}) ===`, 'processing');
-      const allStart = Date.now();
-      for (const c of collections) await timed('process', c, bulkProcessCollection);
-      bulkLog(`\n=== DONE in ${since(allStart)} ===`, 'success');
-      setBulkBusy(false);
+      await withBulkBusy('bulkProcessBtn', async () => {
+        bulkLog(`=== PROCESS ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+        const allStart = Date.now();
+        for (const c of collections) await timed('process', c, bulkProcessCollection);
+        bulkLog(`\n=== DONE in ${since(allStart)} ===`, 'success');
+      });
     }
 
     async function runBulkBenchmark() {
       if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
       document.getElementById('bulkLog').textContent = '';
-      setBulkBusy(true);
-      bulkLog(`=== BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
-      const allStart = Date.now();
-      let stopped = false;
-      for (const c of collections) {
-        if (!(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
-      }
-      bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
-      setBulkBusy(false);
+      await withBulkBusy('bulkBenchmarkBtn', async () => {
+        bulkLog(`=== BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+        const allStart = Date.now();
+        let stopped = false;
+        for (const c of collections) {
+          if (!(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
+        }
+        bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
+      });
     }
 
     async function runBulkBoth() {
       if (!collections.length) { showMessage('No collections loaded', 'error'); return; }
       document.getElementById('bulkLog').textContent = '';
-      setBulkBusy(true);
-      bulkLog(`=== PROCESS AND BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
-      const allStart = Date.now();
-      let stopped = false;
-      for (const c of collections) {
-        const ok = await timed('process', c, bulkProcessCollection);
-        if (ok && !(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
-      }
-      bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
-      setBulkBusy(false);
+      await withBulkBusy('bulkBothBtn', async () => {
+        bulkLog(`=== PROCESS AND BENCHMARK ALL COLLECTIONS (${collections.length}) ===`, 'processing');
+        const allStart = Date.now();
+        let stopped = false;
+        for (const c of collections) {
+          const ok = await timed('process', c, bulkProcessCollection);
+          if (ok && !(await timed('benchmark', c, bulkBenchmarkCollection))) { stopped = true; break; }
+        }
+        bulkLog(stopped ? `\n=== STOPPED after ${since(allStart)}: a collection could not be benchmarked (see above) ===` : `\n=== DONE in ${since(allStart)} ===`, stopped ? 'error' : 'success');
+      });
     }
   </script>
 

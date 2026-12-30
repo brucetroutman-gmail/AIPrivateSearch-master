@@ -3022,6 +3022,8 @@ mark.search-highlight,
 .page-content .editor-container .btn-danger { background: #e74c3c; color: white; }
 .page-content .editor-container .btn:hover { opacity: 0.8; }
 .page-content .editor-container .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.collections-container .btn:disabled,
+.collections-container input:disabled { opacity: 0.5; cursor: not-allowed; }
 [data-theme="dark"] .page-content .editor-container h1 {
     color: #87ceeb;
 }
