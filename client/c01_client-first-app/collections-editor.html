@@ -255,7 +255,7 @@
         if (isManifestDoc) {
           const baseName = doc.name;
           if (!docGroups.has(baseName)) {
-            docGroups.set(baseName, { baseName, sourceFiles: [], mdFile: null, metaFile: null });
+            docGroups.set(baseName, { baseName, sourceFiles: [], mdFile: null });
           }
           const group = docGroups.get(baseName);
           if (doc.convertedFile) group.mdFile = doc.convertedFile;
@@ -265,24 +265,6 @@
 
         const ext = fileName.split('.').pop().toLowerCase();
         
-        // Handle META_ files - associate them with their base document
-        if (fileName.startsWith('META_')) {
-          const baseFileName = fileName.substring(5); // Remove 'META_' prefix
-          const baseName = baseFileName.substring(0, baseFileName.lastIndexOf('.')) || baseFileName;
-          
-          if (!docGroups.has(baseName)) {
-            docGroups.set(baseName, {
-              baseName,
-              sourceFiles: [],
-              mdFile: null,
-              metaFile: null
-            });
-          }
-          
-          docGroups.get(baseName).metaFile = fileName;
-          return; // Don't process META_ files as regular documents
-        }
-        
         // Handle regular files
         const baseName = fileName.substring(0, fileName.lastIndexOf('.')) || fileName;
         
@@ -290,8 +272,7 @@
           docGroups.set(baseName, {
             baseName,
             sourceFiles: [],
-            mdFile: null,
-            metaFile: null
+            mdFile: null
           });
         }
         
@@ -314,7 +295,7 @@
       allGroups.forEach(group => {
         const row = document.createElement('tr');
         
-        // Find if this document's source MD file is embedded (exclude META files)
+        // Is this document's converted file embedded?
         const isEmbedded = indexedDocuments.some(doc => 
           doc.filename === group.mdFile && doc.inLanceDB
         );
@@ -330,26 +311,15 @@
         // Create MD/JSON link or status
         let mdContent;
         if (hasMd) {
-          // Check if this is a collection file (xxx-xxx_Collection.md or xxx-xxx_collections.md pattern)
-          if (group.mdFile && group.mdFile.match(/.*-.*_[Cc]ollections?\.md$/)) {
-            mdContent = '-';
-          } else {
-            // Show appropriate badge based on file extension
-            const fileExt = group.mdFile.split('.').pop().toLowerCase();
-            const badgeText = fileExt === 'json' ? 'JSON' : 'MD';
-            mdContent = `<a href="#" onclick="openFile('${group.mdFile}')" class="ext-badge">${badgeText}</a>`;
-          }
-        } else if (group.metaFile && group.metaFile.match(/^META_.*-.*_[Cc]ollection\.md$/)) {
-          // Show dash for META collection files in Converted column when no regular MD file exists
-          mdContent = '-';
+          // Show appropriate badge based on file extension
+          const fileExt = group.mdFile.split('.').pop().toLowerCase();
+          const badgeText = fileExt === 'json' ? 'JSON' : 'MD';
+          mdContent = `<a href="#" onclick="openFile('${group.mdFile}')" class="ext-badge">${badgeText}</a>`;
         } else {
           mdContent = `<span class="status-badge status-no">○</span>`;
         }
         
-        // Check if this is a collection meta file to show dash in Embedded column
-        const isCollectionMeta = group.metaFile && group.metaFile.match(/^META_.*-.*_[Cc]ollection\.md$/);
-        
-        // Determine which files to include in selection (exclude META files since they're in database)
+        // Files the row's checkbox selects
         const selectableFiles = [];
         if (hasSource) selectableFiles.push(...group.sourceFiles.map(f => f.fileName));
         else if (hasMd) selectableFiles.push(group.mdFile);
@@ -371,7 +341,7 @@
             ${mdContent}
           </td>
           <td>
-            ${isCollectionMeta ? '-' : `<span class="status-badge ${isEmbedded ? 'status-yes' : 'status-no'}">${isEmbedded ? '✓' : '○'}</span>`}
+            <span class="status-badge ${isEmbedded ? 'status-yes' : 'status-no'}">${isEmbedded ? '✓' : '○'}</span>
           </td>
         `;
         
@@ -640,10 +610,10 @@
     
     async function processDocuments() {
       const selected = getSelectedDocuments();
-      const selectedFiles = selected.filter(file => (file.endsWith('.md') || file.endsWith('.json')) && !file.startsWith('META_'));
+      const selectedFiles = selected.filter(file => file.endsWith('.md') || file.endsWith('.json'));
       
       if (selectedFiles.length === 0) {
-        showUserMessage('Please select at least one converted file (MD or JSON) to embed (META files are excluded)', 'error');
+        showUserMessage('Please select at least one converted file (MD or JSON) to embed', 'error');
         return;
       }
       
@@ -868,10 +838,10 @@
     
     async function removeEmbeddings() {
       const selected = getSelectedDocuments();
-      const selectedFiles = selected.filter(file => (file.endsWith('.md') || file.endsWith('.json')) && !file.startsWith('META_'));
+      const selectedFiles = selected.filter(file => file.endsWith('.md') || file.endsWith('.json'));
       
       if (selectedFiles.length === 0) {
-        showUserMessage('Please select at least one converted file (MD or JSON) to remove embeddings from (META files are not embedded)', 'error');
+        showUserMessage('Please select at least one converted file (MD or JSON) to remove embeddings from', 'error');
         return;
       }
       

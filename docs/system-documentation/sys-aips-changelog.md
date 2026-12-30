@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.53 (current)
+## v22.54 (current)
+- Collection editor: removed the handling of `META_` metadata files and `*_Collection.md` summary files (their grouping in the document list, the "-" placeholders, and the META exclusions in Embed and Remove Embeds). The code that made them was removed in v22.52 and none are left in the sample collections. On an installed Mac, `find /Users/Shared/AIPrivateSearch/sources -name 'META_*' -delete` removes any old ones
+
+## v22.53
 - Removed the unused `DocumentProcessor.convertCollectionFiles()` (nothing called it; Convert Source Files uses `convertToMarkdown()` per file in `routes/documents.mjs`), with the `supportedFormats` list and imports only it used. All 49 sample source files still convert to identical Markdown
 
 ## v22.52
