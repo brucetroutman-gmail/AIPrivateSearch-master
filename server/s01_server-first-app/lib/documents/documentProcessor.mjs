@@ -1,15 +1,9 @@
  
  
 import { secureFs } from '../utils/secureFileOps.mjs';
-import { CollectionsUtil } from '../utils/collectionsUtil.mjs';
 import path from 'path';
-import { validatePath, validateFilename } from '../utils/pathValidator.mjs';
 
 export class DocumentProcessor {
-  constructor() {
-    this.supportedFormats = ['.txt', '.pdf', '.docx', '.doc', '.pptx', '.ppt', '.xlsx', '.xls', '.rtf', '.html', '.htm', '.odt', '.epub', '.ods', '.key', '.odp', '.eml', '.msg', '.json', '.yaml', '.yml', '.xml', '.py', '.js', '.java', '.cpp', '.c', '.h', '.css', '.sql', '.tex', '.log', '.md', '.tsv', '.csv'];
-  }
-  
   async convertToMarkdown(filePath) {
     const ext = path.extname(filePath).toLowerCase();
     const filename = path.basename(filePath);
@@ -794,32 +788,5 @@ export class DocumentProcessor {
     };
     
     return languageMap[ext] || 'text';
-  }
-
-  async convertCollectionFiles(collection) {
-    const baseDir = CollectionsUtil.getCollectionsPath();
-    const collectionPath = validatePath(collection, baseDir);
-    const files = await secureFs.readdir(collectionPath);
-    const results = [];
-
-    for (const file of files) {
-      const ext = path.extname(file).toLowerCase();
-      if (this.supportedFormats.includes(ext)) {
-        try {
-          const safeFilename = validateFilename(file);
-          const filePath = path.join(collectionPath, safeFilename);
-          const markdown = await this.convertToMarkdown(filePath);
-          const outputFile = safeFilename.replace(ext, '.md');
-          const outputPath = path.join(collectionPath, outputFile);
-          
-          await secureFs.writeFile(outputPath, markdown, 'utf8');
-          results.push({ original: file, converted: outputFile, success: true });
-        } catch (error) {
-          results.push({ original: file, error: error.message, success: false });
-        }
-      }
-    }
-
-    return results;
   }
 }
