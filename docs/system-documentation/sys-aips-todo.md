@@ -15,9 +15,6 @@ None open.
 
 ## Search and retrieval quality
 
-- [ ] **Q-01 Oversized chunks fail to embed.** Ollama returns `500 - input length exceeds context length`
-  for chunks larger than `nomic-embed-text`'s 2048-token context. `unifiedEmbeddingService.mjs` has no
-  oversized-chunk handling. Split oversized chunks before embedding and report a clear error.
 - [ ] **Q-02 Benchmark scorer.** The scorer is now `granite4.2:3b`, which is not a search model, so it no longer
   scores its own answers. v22.16 fixed its free-text overruns (JSON output) and short-answer leniency. Still open:
   compare it with a larger judge on real Benchmark answers. Also capture real `prompt_eval_count` (deferred).
@@ -32,12 +29,17 @@ None open.
   on Sample_Medical-Practice missed P001 (osteosarcoma) and P007 (Ewing sarcoma). (b) Exhaustive-query
   detection was too broad. Both predate v21.57 chunk-level retrieval. The prompt is no longer in
   `user-prompts.json` (v22.21); type it in.
+
+---
+
+## Watch (not reproduced; fix when seen again)
+
+- [ ] **Q-01 Oversized chunks fail to embed.** Ollama returns `500 - input length exceeds context length`
+  for chunks larger than `nomic-embed-text`'s 2048-token context. `unifiedEmbeddingService.mjs` has no
+  oversized-chunk handling. Split oversized chunks before embedding and report a clear error.
 - [ ] **Q-07 Long requests time out at 5 minutes.** A search or score taking over about 5 minutes fails with
   `fetch failed` / `Load failed` (HTTP client default timeout). Seen once in Benchmark All (llama3.1:8b,
   Federalist, 3m 53s, browser side); a 9,000-token scoring prompt took about 4 minutes on the dev Mac.
-- [ ] **Q-09 Mixed recommender history.** Each Mac's `recommender-<PcCode>.json` mixes authored-prompt
-  runs, `gemma4:12b`-scorer runs and pre-v22.16 inflated scores. Decide whether to back up, delete and
-  re-benchmark for clean rankings.
 
 ---
 
@@ -80,6 +82,7 @@ None open.
 
 | Version | Change |
 |---|---|
+| v22.54 | Q-09 closed: each Mac's `recommender-<PcCode>.json` is moved to `backups/recommender-old` and every collection re-processed and re-benchmarked, so rankings start clean. Q-01 and Q-07 moved to Watch (not reproduced) |
 | v22.51 | Closed T-02 (stale result cards: not reproducible, test D4 passed) and Q-10 (the `model-list.json` reader in `documentProcessor.mjs` sits only in the metadata-generation methods, which nothing calls: no route, page or other module; no runtime issue) |
 | v22.07 | Removed unused `index-cards.db` files, `test-collection` and the unused `.env-aips` settings; archived finished plans, reviews and test results; new v22 todo and test plan |
 | v22.06 | Deleted the obsolete `security-fixes.mjs`; fixed the `security-check` npm script |
