@@ -66,6 +66,20 @@
       <div id="tests-law"></div>
     </div>
 
+    <div class="section">
+      <div class="section-header">
+        <label><input type="checkbox" id="selectFamily"> Sample_Family-Documents (3 queries)</label>
+      </div>
+      <div id="tests-family"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <label><input type="checkbox" id="selectHR"> Sample_Human-Resources (3 queries)</label>
+      </div>
+      <div id="tests-hr"></div>
+    </div>
+
 
 
     <!-- Progress -->
@@ -115,11 +129,19 @@
       { id:'L1', testCode:'t27611114321', collection:'Sample_Law-Office',        type:'fact',     query:'Which clients have durable power of attorney documents?',                           promptPos:1, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
       { id:'L2', testCode:'t27612114321', collection:'Sample_Law-Office',        type:'fact',     query:'Show upcoming appointments',                                                        promptPos:2, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
       { id:'L3', testCode:'t27613114321', collection:'Sample_Law-Office',        type:'analysis', query:'What are the most common types of estate planning documents in this collection?',  promptPos:3, temperature:0.1, contextSize:8192,  tokenLimit:1024, topK:10 },
+      { id:'FD1', testCode:'t23711114321', collection:'Sample_Family-Documents', type:'fact', query:'Who are the beneficiaries of the life insurance policy and what percentage does each receive?', promptPos:1, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
+      { id:'FD2', testCode:'t23712114321', collection:'Sample_Family-Documents', type:'fact', query:'What are the deductibles on the auto insurance policy?', promptPos:2, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
+      { id:'FD3', testCode:'t23713114321', collection:'Sample_Family-Documents', type:'analysis', query:'Summarize the insurance policies this family holds', promptPos:3, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
+      { id:'HR1', testCode:'t25711114321', collection:'Sample_Human-Resources', type:'fact', query:'When does Michael Johnson\'s CDL expire?', promptPos:1, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
+      { id:'HR2', testCode:'t25712114321', collection:'Sample_Human-Resources', type:'fact', query:'Which drivers had Hours of Service violations under the 14-Hour Rule?', promptPos:2, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
+      { id:'HR3', testCode:'t25713114321', collection:'Sample_Human-Resources', type:'analysis', query:'Summarize the safety and compliance records kept for drivers', promptPos:3, temperature:0.1, contextSize:8192, tokenLimit:1024, topK:10 },
     ];
 
     const GROUPS = {
       medical:    { selector: 'selectMedical',    container: 'tests-medical',    ids: ['M1','M2','M3','M4','M5'] },
       law:        { selector: 'selectLaw',         container: 'tests-law',        ids: ['L1','L2','L3'] },
+      family:     { selector: 'selectFamily',      container: 'tests-family',     ids: ['FD1','FD2','FD3'] },
+      hr:         { selector: 'selectHR',          container: 'tests-hr',         ids: ['HR1','HR2','HR3'] },
     };
 
     let allResults = [];
@@ -310,7 +332,7 @@
 
     function setUIState(processing) {
       document.querySelector('.execute-btn').disabled = processing;
-      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #scoreModelSelect, #testCategory').forEach(el => el.disabled = processing);
+      document.querySelectorAll('.model-checkbox, .test-checkbox, #selectAll, #selectAllModels, #selectMedical, #selectLaw, #selectFamily, #selectHR, #scoreModelSelect, #testCategory').forEach(el => el.disabled = processing);
     }
 
     function updateProgress(i, total, test, model, stage = '') {

@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.54 (current)
+## v22.55 (current)
+- Test Collections: added Sample_Family-Documents (FD1, FD2 fact; FD3 summary) and Sample_Human-Resources (HR1, HR2 fact; HR3 summary), with answers in the sample documents (life-insurance beneficiaries and shares, auto-policy deductibles, the family's insurance policies; Michael Johnson's CDL expiry, the 14-Hour Rule violations, the drivers' safety and compliance records). Test codes `t2371{1-3}14321` and `t2571{1-3}14321` (collection 3 and 5, temperature 0.1, context 8192, tokens 1024, topK 10, scored); each run still uses the collection's own search settings. The new tests are also listed on Compare, Compare (zoom) and Result Analyst
+
+## v22.54
 - Collection editor: removed the handling of `META_` metadata files and `*_Collection.md` summary files (their grouping in the document list, the "-" placeholders, and the META exclusions in Embed and Remove Embeds). The code that made them was removed in v22.52 and none are left in the sample collections. On an installed Mac, `find /Users/Shared/AIPrivateSearch/sources -name 'META_*' -delete` removes any old ones
 
 ## v22.53
