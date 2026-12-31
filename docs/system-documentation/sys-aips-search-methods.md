@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.58
+**Version**: 22.59
 
 ---
 
@@ -136,7 +136,7 @@ Answers the question from the most relevant chunks.
 
 `lib/search/collectionScope.mjs` detects them with phrase patterns, not the query-type classifier: "this/the/these collection" or "documents", "across", "most common", "types/kinds of", "overview", "summary/summarize", "main topics". For these, chunks are picked coverage-first (above).
 
-When the question also asks about the documents themselves (types, kinds, a list, a number, "how many" or "which" followed by documents, files, records or forms), the prompt also lists the collection's document titles from `collection.json`, labelled "titles only, contents not shown". Up to 100 titles are listed; a larger collection gets only a count per file type.
+When the question also asks about the documents themselves (types, kinds, a list, a number, "how many" or "which" followed by documents, files, records or forms), the prompt also lists the collection's document titles from `collection.json`, labelled "titles only, contents not shown", and the answer instructions say to count, list or name documents from the titles and to use the excerpts only for what a document says. Up to 100 titles are listed; a larger collection gets only a count per file type, without that instruction.
 
 ---
 

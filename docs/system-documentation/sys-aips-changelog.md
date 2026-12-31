@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.58 (current)
+## v22.59 (current)
+- Hybrid Search and AI Document Chat: when the prompt lists the collection's document titles (questions about the documents themselves, v22.58), the answer instructions now say to count, list or name documents from the titles, not the excerpts. In D-002 all three models had the 15 titles but counted only the 10 excerpts for L3 (gemma4:12b: 3 wills, 2 trusts, 2 living wills, 1 DPOA; the collection has 3 of each of 4 types). Among the 14 Test Collections questions only L3 gets the title list, so only its prompt changes. Collections with more than 100 documents get a count per file type instead of titles, and no extra instruction
+
+## v22.58
 - Hybrid Search and AI Document Chat: better coverage for collection-wide questions. L3 ("What are the most common types of estate planning documents in this collection?") got chunks from only 7 of the 15 Sample_Law-Office documents: two files took several of the 10 slots, and AI Document Chat's keyword filter dropped documents that did not contain the query words, so answers missed the DPOAs, Living Wills and Michael Chen's trust. Three changes, in `lib/search/collectionScope.mjs`: (1) a collection-wide question (phrases such as "this collection", "these documents", "across", "most common", "types of", "overview", "summarize", "main topics") gets its chunks coverage-first, each document's best chunk before any second chunk; (2) when it also asks about the documents themselves (types, a list, a count), the prompt lists the collection's document titles (up to 100), labelled as titles only; (3) AI Document Chat no longer drops a document with no keyword match: its best chunk follows the keyword matches. Checked by which documents reach the model for the 14 Test Collections questions: L3 7→10 documents, FD3 9→11, HR3 6→10, M5 same documents with different chunks; M1–M4, L1, L2, FD1, FD2, HR1 and HR2 unchanged. Detection uses phrase patterns, not the query-type classifier, because the classifier mislabels some questions and Advanced mode does not use it
 
 ## v22.57

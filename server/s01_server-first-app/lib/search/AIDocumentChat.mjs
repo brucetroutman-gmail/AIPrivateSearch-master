@@ -240,7 +240,7 @@ export class AIDocumentChat {
       `**Source ${index + 1}: ${chunk.filename}**\n${sanitizeChunkText(chunk.content)}`
     ).join('\n\n');
     // Questions about the documents themselves (types, counts, a list) also get the titles.
-    const titles = collection && isInventoryQuery(query) ? await documentTitles(collection) : '';
+    const titles = collection && isInventoryQuery(query) ? await documentTitles(collection) : { section: '', rule: '' };
     
     const options = {
       temperature: temperature,
@@ -260,13 +260,13 @@ Work through the following internally — do NOT include these steps, their numb
 - Connect facts across excerpts that refer to the same entity (e.g. same patient, same client, same topic)
 - If the information is not present in the excerpts, say so clearly
 
-${titles}
+${titles.section}
 Document excerpts:
 ${context}
 
 Question: ${query}
 
-Write only the final answer below. State the answer in words — describe what the relevant excerpts actually say. Cite source numbers in parentheses after each fact (e.g. "William Adams takes Metformin (Source 3)"). A list of source numbers alone is NOT an answer. Do not restate the question or describe your reasoning steps.
+Write only the final answer below. State the answer in words — describe what the relevant excerpts actually say. Cite source numbers in parentheses after each fact (e.g. "William Adams takes Metformin (Source 3)"). A list of source numbers alone is NOT an answer. Do not restate the question or describe your reasoning steps.${titles.rule}
 
 Answer:`;
 
