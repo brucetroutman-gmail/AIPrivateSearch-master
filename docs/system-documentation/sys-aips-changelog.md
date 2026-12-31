@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.57 (current)
+## v22.58 (current)
+- Hybrid Search and AI Document Chat: better coverage for collection-wide questions. L3 ("What are the most common types of estate planning documents in this collection?") got chunks from only 7 of the 15 Sample_Law-Office documents: two files took several of the 10 slots, and AI Document Chat's keyword filter dropped documents that did not contain the query words, so answers missed the DPOAs, Living Wills and Michael Chen's trust. Three changes, in `lib/search/collectionScope.mjs`: (1) a collection-wide question (phrases such as "this collection", "these documents", "across", "most common", "types of", "overview", "summarize", "main topics") gets its chunks coverage-first, each document's best chunk before any second chunk; (2) when it also asks about the documents themselves (types, a list, a count), the prompt lists the collection's document titles (up to 100), labelled as titles only; (3) AI Document Chat no longer drops a document with no keyword match: its best chunk follows the keyword matches. Checked by which documents reach the model for the 14 Test Collections questions: L3 7→10 documents, FD3 9→11, HR3 6→10, M5 same documents with different chunks; M1–M4, L1, L2, FD1, FD2, HR1 and HR2 unchanged. Detection uses phrase patterns, not the query-type classifier, because the classifier mislabels some questions and Advanced mode does not use it
+
+## v22.57
 - Fixed the short-answer guard penalising correct short fact answers. HR1 ("When does Michael Johnson's CDL expire?") gave gemma4:12b and qwen3.5:4b 38% for correct answers ("… expires on 2026-03-20 (Source 2)") only because they were under 15 words. A short answer is now clamped only when it gives no specific detail from the sources (a number, date or name that is not in the question and appears in the retrieved chunks). Checked on 8 cases: the two HR1 answers and "Edie Duk is the executor." keep their score; "Love and war.", "Yes.", "… expires soon." and an invented date are still clamped. Results saved before v22.57 keep their old scores: re-run a test (or the whole set) to re-score it
 
 ## v22.56

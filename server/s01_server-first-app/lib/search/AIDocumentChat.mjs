@@ -1,6 +1,7 @@
  
  
 import { UnifiedEmbeddingService } from '../documents/unifiedEmbeddingService.mjs';
+import { isCollectionWide, isInventoryQuery, coverageFirst, documentTitles } from './collectionScope.mjs';
 import { SetupGuidance } from '../utils/setupGuidance.mjs';
 import { detectQueryType, applyQueryModifiers } from '../utils/queryTypeDetector.mjs';
 import { sanitizeChunkText } from '../utils/chunkSanitizer.mjs';
@@ -97,7 +98,19 @@ export class AIDocumentChat {
       const keywordFiltered = expandedKeywords.length > 0
         ? poolAfterSimilarity.filter(c => expandedKeywords.some(kw => c.content.toLowerCase().includes(kw)))
         : [];
-      const poolToRank = keywordFiltered.length > 0 ? keywordFiltered : poolAfterSimilarity;
+      // Keyword-matched chunks rank first, but a document with no keyword match is not dropped:
+      // its best chunk follows (used only if slots remain). A question worded differently from
+      // a document ("estate planning" vs "Power of Attorney") can then still reach it.
+      let poolToRank = poolAfterSimilarity;
+      if (keywordFiltered.length > 0) {
+        const matchedFiles = new Set(keywordFiltered.map(c => c.filename));
+        const unmatchedBest = [];
+        const seenFiles = new Set();
+        for (const c of poolAfterSimilarity) {
+          if (!matchedFiles.has(c.filename) && !seenFiles.has(c.filename)) { unmatchedBest.push(c); seenFiles.add(c.filename); }
+        }
+        poolToRank = [...keywordFiltered, ...unmatchedBest];
+      }
       console.log(`[AIDocumentChat] keyword-matched: ${keywordFiltered.length}/${candidateChunks.length} chunks`);
 
       // Detect exhaustive queries — "find all", "list", "which", "how many"
@@ -122,15 +135,21 @@ export class AIDocumentChat {
       // chunkLimit (adapted topK) is the only cap for analysis/creative.
       const isAnalysisQuery = ['analysis', 'creative'].includes(queryType.type);
       const perDocLimit = uniqueDocs === 1 || isAnalysisQuery ? chunkLimit : 3;
-      const seen = new Map();
-      const relevantChunks = [];
-      for (const chunk of poolToRank) {
-        const count = seen.get(chunk.filename) || 0;
-        if (count < perDocLimit) {
-          relevantChunks.push(chunk);
-          seen.set(chunk.filename, count + 1);
+      let relevantChunks = [];
+      if (isCollectionWide(query) && uniqueDocs > 1) {
+        // Collection-wide question: each document's best chunk before any second chunk.
+        relevantChunks = coverageFirst(poolToRank, chunkLimit);
+        console.log(`[AIDocumentChat] Collection-wide question: coverage-first, ${new Set(relevantChunks.map(c => c.filename)).size} documents in ${relevantChunks.length} chunks`);
+      } else {
+        const seen = new Map();
+        for (const chunk of poolToRank) {
+          const count = seen.get(chunk.filename) || 0;
+          if (count < perDocLimit) {
+            relevantChunks.push(chunk);
+            seen.set(chunk.filename, count + 1);
+          }
+          if (relevantChunks.length >= chunkLimit) break;
         }
-        if (relevantChunks.length >= chunkLimit) break;
       }
 
       console.log(`\n[AIDocumentChat] CANDIDATE CHUNKS (${candidateChunks.length} total, ${uniqueDocs} unique docs):`);
@@ -220,6 +239,8 @@ export class AIDocumentChat {
     const context = chunks.map((chunk, index) => 
       `**Source ${index + 1}: ${chunk.filename}**\n${sanitizeChunkText(chunk.content)}`
     ).join('\n\n');
+    // Questions about the documents themselves (types, counts, a list) also get the titles.
+    const titles = collection && isInventoryQuery(query) ? await documentTitles(collection) : '';
     
     const options = {
       temperature: temperature,
@@ -239,6 +260,7 @@ Work through the following internally — do NOT include these steps, their numb
 - Connect facts across excerpts that refer to the same entity (e.g. same patient, same client, same topic)
 - If the information is not present in the excerpts, say so clearly
 
+${titles}
 Document excerpts:
 ${context}
 

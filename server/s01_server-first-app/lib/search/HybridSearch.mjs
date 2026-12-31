@@ -7,6 +7,7 @@ import natural from 'natural';
 const { TfIdf } = natural;
 import { LineSearch } from './LineSearch.mjs';
 import { SmartSearch } from './SmartSearch.mjs';
+import { isCollectionWide, isInventoryQuery, coverageFirst, documentTitles } from './collectionScope.mjs';
 
 export class HybridSearch {
   constructor() {
@@ -58,7 +59,11 @@ export class HybridSearch {
         semanticWeight
       );
 
-      const topResults = combinedResults.slice(0, topK);
+      // A collection-wide question gets each document's best chunk before any second chunk, so
+      // two or three files cannot fill every slot (see collectionScope.mjs).
+      const collectionWide = isCollectionWide(query);
+      const topResults = collectionWide ? coverageFirst(combinedResults, topK) : combinedResults.slice(0, topK);
+      if (collectionWide) console.log(`[HybridSearch] Collection-wide question: coverage-first, ${new Set(topResults.map(r => r.filename)).size} documents in ${topResults.length} chunks`);
 
       // RAG generation step: package the reranked hybrid results into a prompt and
       // send to the LLM for a grounded answer. When no model is supplied, fall back
@@ -128,6 +133,8 @@ export class HybridSearch {
     const context = docs.map((doc, index) =>
       `**Source ${index + 1}: ${doc.filename}**\n${sanitizeChunkText(doc.content)}`
     ).join('\n\n');
+    // Questions about the documents themselves (types, counts, a list) also get the titles.
+    const titles = collection && isInventoryQuery(query) ? await documentTitles(collection) : '';
 
     const options = {
       temperature: temperature,
@@ -146,6 +153,7 @@ Work through the following internally — do NOT include these steps, their numb
 - Connect facts across excerpts that refer to the same entity (e.g. same patient, same client, same topic)
 - If the information is not present in the excerpts, say so clearly
 
+${titles}
 Document excerpts:
 ${context}
 

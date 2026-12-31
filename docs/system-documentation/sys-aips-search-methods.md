@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.57
+**Version**: 22.58
 
 ---
 
@@ -112,7 +112,7 @@ Retrieves chunks two ways, merges them, and has the model write an answer.
 1. Keyword score: TF-IDF over the collection's embedded chunks, plus +0.5 for an exact phrase match and +0.2 per query word present. Normalised to 0-1.
 2. Semantic score: cosine similarity over all chunks (0-1).
 3. Combined score = 0.3 × keyword + 0.7 × semantic. Chunks are merged by file and chunk index and re-ranked.
-4. The top `topK` reranked chunks go into a prompt, and the selected model writes an answer that cites source numbers.
+4. The top `topK` reranked chunks go into a prompt, and the selected model writes an answer that cites source numbers. For a collection-wide question (see below), the `topK` chunks are picked coverage-first: each document's best chunk before any document's second chunk.
 5. Source links are appended to the answer. The saved result includes the chunks and the full prompt.
 
 If no model is passed (API use), it returns ranked excerpts instead of an answer (the keyword and semantic scores are used only to rank them and are not shown).
@@ -125,12 +125,18 @@ Answers the question from the most relevant chunks.
 
 1. The query type (fact, analysis, creative, general), detected by a separate TF-IDF and keyword classifier (`queryTypeDetector.mjs`), adjusts topK, temperature, context and token limit.
 2. All chunks are ranked by similarity; those with similarity below 0.1 are dropped.
-3. A keyword filter keeps chunks containing query keywords. In a multi-document collection the keywords are expanded with frequent terms from the top document (pseudo-relevance feedback). In a single-document collection only chunks within 20% of the top similarity are kept.
+3. A keyword filter puts chunks containing query keywords first. In a multi-document collection the keywords are expanded with frequent terms from the top document (pseudo-relevance feedback), and each document with no keyword match still contributes its best chunk, after the matches. In a single-document collection only chunks within 20% of the top similarity are kept.
 4. Diversity: at most 3 chunks per document for fact and general queries; no per-document cap for analysis and creative queries.
-5. The limit is `topK`. For queries such as "list", "find", "which", "all", it is raised to what fits in the context.
+5. The limit is `topK`. For queries such as "list", "find", "which", "all", it is raised to what fits in the context. For a collection-wide question the chunks are picked coverage-first, as in Hybrid Search.
 6. The chunks go into a prompt, and the model writes an answer citing source numbers. Source links are appended, and a note is added when more matching chunks existed than were sent.
 
 **Requires:** processed collection and a model. **Speed:** slowest. **Scored on:** the model's answer only.
+
+### Collection-wide questions (Hybrid Search and AI Document Chat)
+
+`lib/search/collectionScope.mjs` detects them with phrase patterns, not the query-type classifier: "this/the/these collection" or "documents", "across", "most common", "types/kinds of", "overview", "summary/summarize", "main topics". For these, chunks are picked coverage-first (above).
+
+When the question also asks about the documents themselves (types, kinds, a list, a number, "how many" or "which" followed by documents, files, records or forms), the prompt also lists the collection's document titles from `collection.json`, labelled "titles only, contents not shown". Up to 100 titles are listed; a larger collection gets only a count per file type.
 
 ---
 
