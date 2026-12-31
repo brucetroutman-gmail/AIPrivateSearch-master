@@ -5,6 +5,10 @@
 //   isCollectionWide(query)  the question is about the collection as a whole
 //   isInventoryQuery(query)  it asks about the documents themselves (types, counts, a list)
 //   coverageFirst(chunks, n) n chunks, taking each document's best chunk before any second chunk
+//   coveragePick(chunks, n, budget)  coverage-first, raised to one chunk per document when the
+//                            collection has more documents than n and the context has room
+//   coverageWithContext(chunks, n, settings)  coveragePick after raising the context (up to
+//                            16384) as far as one chunk per document needs
 //   documentTitles(name)     prompt section listing the collection's document names (capped),
 //                            and the answer rule that goes with it
 
@@ -43,6 +47,50 @@ export function coverageFirst(chunks, limit) {
     }
   }
   return picked;
+}
+
+// Context left for excerpts = context - answer tokens - the fixed prompt text, in characters.
+const CHARS_PER_TOKEN = 3.3; // measured on the L3 prompt: mistral:7b 3.33, gemma4:12b 3.70, granite4.2:3b 3.87
+const PROMPT_TOKENS = 400;   // instructions, question and source headers (about 1,100 characters)
+const DEFAULT_ANSWER_TOKENS = 1024;
+
+export function excerptBudgetChars({ contextSize, tokenLimit, reservedChars = 0 }) {
+  const answer = Number.parseInt(tokenLimit, 10) || DEFAULT_ANSWER_TOKENS;
+  return (Number(contextSize) - answer - PROMPT_TOKENS) * CHARS_PER_TOKEN - reservedChars;
+}
+
+// Up to `limit` chunks coverage-first, as before. When the collection has more documents than
+// `limit`, the best chunk of each further document is added while the excerpts fit `budgetChars`,
+// so a question about the whole collection can see every document (L3: 15 documents, topK 10).
+export function coveragePick(chunks, limit, budgetChars) {
+  const ordered = coverageFirst(chunks, chunks.length);
+  const docCount = new Set(chunks.map(c => c.filename)).size;
+  const picked = ordered.slice(0, limit);
+  let used = picked.reduce((n, c) => n + c.content.length, 0);
+  for (const chunk of ordered.slice(limit, docCount)) {
+    if (used + chunk.content.length > budgetChars) break;
+    picked.push(chunk);
+    used += chunk.content.length;
+  }
+  return picked;
+}
+
+// A collection-wide question may raise the context to these sizes (never lowers it). Other
+// questions keep the collection's context, so their memory use and test results do not change.
+const CONTEXT_STEPS = [12288, 16384];
+
+// Picks the smallest context in [contextSize, ...CONTEXT_STEPS] that holds one chunk per document
+// (or `limit` chunks, whichever is more); if none does, the largest, with as many documents as fit.
+export function coverageWithContext(chunks, limit, { contextSize, tokenLimit, reservedChars = 0 }) {
+  const base = Number(contextSize);
+  const docCount = new Set(chunks.map(c => c.filename)).size;
+  const wanted = coverageFirst(chunks, Math.max(limit, docCount));
+  const wantedChars = wanted.reduce((n, c) => n + c.content.length, 0);
+  const sizes = [base, ...CONTEXT_STEPS.filter(n => n > base)];
+  const fit = sizes.find(n => wantedChars <= excerptBudgetChars({ contextSize: n, tokenLimit, reservedChars }));
+  const size = fit || sizes[sizes.length - 1];
+  const chunksPicked = fit ? wanted : coveragePick(chunks, limit, excerptBudgetChars({ contextSize: size, tokenLimit, reservedChars }));
+  return { chunks: chunksPicked, contextSize: size };
 }
 
 // { section, rule } for the prompt; both "" when the collection has no collection.json.

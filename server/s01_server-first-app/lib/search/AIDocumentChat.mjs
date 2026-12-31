@@ -1,7 +1,7 @@
  
  
 import { UnifiedEmbeddingService } from '../documents/unifiedEmbeddingService.mjs';
-import { isCollectionWide, isInventoryQuery, coverageFirst, documentTitles } from './collectionScope.mjs';
+import { isCollectionWide, isInventoryQuery, coverageWithContext, documentTitles } from './collectionScope.mjs';
 import { SetupGuidance } from '../utils/setupGuidance.mjs';
 import { detectQueryType, applyQueryModifiers } from '../utils/queryTypeDetector.mjs';
 import { sanitizeChunkText } from '../utils/chunkSanitizer.mjs';
@@ -137,9 +137,11 @@ export class AIDocumentChat {
       const perDocLimit = uniqueDocs === 1 || isAnalysisQuery ? chunkLimit : 3;
       let relevantChunks = [];
       if (isCollectionWide(query) && uniqueDocs > 1) {
-        // Collection-wide question: each document's best chunk before any second chunk.
-        relevantChunks = coverageFirst(poolToRank, chunkLimit);
-        console.log(`[AIDocumentChat] Collection-wide question: coverage-first, ${new Set(relevantChunks.map(c => c.filename)).size} documents in ${relevantChunks.length} chunks`);
+        // Collection-wide question: each document's best chunk before any second chunk, and past
+        // chunkLimit to one chunk per document, raising the context up to 16384 for it.
+        const reservedChars = isInventoryQuery(query) ? (await documentTitles(collection)).section.length : 0;
+        ({ chunks: relevantChunks, contextSize } = coverageWithContext(poolToRank, chunkLimit, { contextSize, tokenLimit, reservedChars }));
+        console.log(`[AIDocumentChat] Collection-wide question: coverage-first, ${new Set(relevantChunks.map(c => c.filename)).size} documents in ${relevantChunks.length} chunks, context ${contextSize}`);
       } else {
         const seen = new Map();
         for (const chunk of poolToRank) {

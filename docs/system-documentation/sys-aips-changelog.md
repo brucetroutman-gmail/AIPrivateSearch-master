@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.59 (current)
+## v22.60 (current)
+- Hybrid Search and AI Document Chat: a collection-wide question now gets one chunk from every document, not only `topK` chunks, and its context is raised to 12288 or 16384 when that is what the chunks need (never lowered; other questions keep the collection's context, so their memory use and results do not change). If even 16384 is too small, as many documents as fit are sent. Before, L3 sent 10 of the 15 Sample_Law-Office documents (topK 10), so Michael Chen's trust, two DPOAs and two living wills had no excerpt. With the answer model stubbed: L3 now sends 15 chunks from 15 documents at context 12288; FD3 11 of 11 documents (was 10) at 8192; M5, HR3, M1 and HR2 are unchanged. The budget assumes 3.3 characters per token (measured on the L3 prompt: mistral:7b 3.33, gemma4:12b 3.70, granite4.2:3b 3.87), 400 tokens for the instructions and the answer's token limit. Saved results keep the collection's context in ModelContextSize; the context actually loaded is in LoadedContext. Memory on the 16 GB mini: gemma4:12b used about 8,030 MB at 8192 and 8,400 MB at 12288 in D-002
+
+## v22.59
 - Hybrid Search and AI Document Chat: when the prompt lists the collection's document titles (questions about the documents themselves, v22.58), the answer instructions now say to count, list or name documents from the titles, not the excerpts. In D-002 all three models had the 15 titles but counted only the 10 excerpts for L3 (gemma4:12b: 3 wills, 2 trusts, 2 living wills, 1 DPOA; the collection has 3 of each of 4 types). Among the 14 Test Collections questions only L3 gets the title list, so only its prompt changes. Collections with more than 100 documents get a count per file type instead of titles, and no extra instruction
 
 ## v22.58

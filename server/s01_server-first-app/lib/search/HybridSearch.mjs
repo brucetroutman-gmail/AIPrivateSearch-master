@@ -7,7 +7,7 @@ import natural from 'natural';
 const { TfIdf } = natural;
 import { LineSearch } from './LineSearch.mjs';
 import { SmartSearch } from './SmartSearch.mjs';
-import { isCollectionWide, isInventoryQuery, coverageFirst, documentTitles } from './collectionScope.mjs';
+import { isCollectionWide, isInventoryQuery, coverageWithContext, documentTitles } from './collectionScope.mjs';
 
 export class HybridSearch {
   constructor() {
@@ -61,16 +61,22 @@ export class HybridSearch {
 
       // A collection-wide question gets each document's best chunk before any second chunk, so
       // two or three files cannot fill every slot (see collectionScope.mjs).
+      // It also goes past topK to one chunk per document, raising the context up to 16384 for it.
       const collectionWide = isCollectionWide(query);
-      const topResults = collectionWide ? coverageFirst(combinedResults, topK) : combinedResults.slice(0, topK);
-      if (collectionWide) console.log(`[HybridSearch] Collection-wide question: coverage-first, ${new Set(topResults.map(r => r.filename)).size} documents in ${topResults.length} chunks`);
+      let topResults = combinedResults.slice(0, topK);
+      let answerContext = contextSize;
+      if (collectionWide) {
+        const reservedChars = isInventoryQuery(query) ? (await documentTitles(collection)).section.length : 0;
+        ({ chunks: topResults, contextSize: answerContext } = coverageWithContext(combinedResults, topK, { contextSize, tokenLimit, reservedChars }));
+      }
+      if (collectionWide) console.log(`[HybridSearch] Collection-wide question: coverage-first, ${new Set(topResults.map(r => r.filename)).size} documents in ${topResults.length} chunks, context ${answerContext}`);
 
       // RAG generation step: package the reranked hybrid results into a prompt and
       // send to the LLM for a grounded answer. When no model is supplied, fall back
       // to retrieval-only output (ranked excerpts) for backward compatibility.
       if (model) {
         const { response: aiResponse, fullPrompt } = await this.generateAIResponse(
-          query, topResults, model, temperature, contextSize, tokenLimit, collection
+          query, topResults, model, temperature, answerContext, tokenLimit, collection
         );
 
         const finalResponse = aiResponse + this.addSourceLinks(topResults, collection);

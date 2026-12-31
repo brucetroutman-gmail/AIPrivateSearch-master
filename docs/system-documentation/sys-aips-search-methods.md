@@ -1,6 +1,6 @@
 # AIPrivateSearch Search Methods Guide
 
-**Version**: 22.59
+**Version**: 22.60
 
 ---
 
@@ -134,7 +134,7 @@ Answers the question from the most relevant chunks.
 
 ### Collection-wide questions (Hybrid Search and AI Document Chat)
 
-`lib/search/collectionScope.mjs` detects them with phrase patterns, not the query-type classifier: "this/the/these collection" or "documents", "across", "most common", "types/kinds of", "overview", "summary/summarize", "main topics". For these, chunks are picked coverage-first (above).
+`lib/search/collectionScope.mjs` detects them with phrase patterns, not the query-type classifier: "this/the/these collection" or "documents", "across", "most common", "types/kinds of", "overview", "summary/summarize", "main topics". For these, chunks are picked coverage-first (above), and past `topK` to one chunk per document. The context is raised to 12288 or 16384 if those chunks need it (never lowered); if 16384 is still too small, as many documents as fit are sent. The budget assumes 3.3 characters per token, 400 tokens of instructions and the answer's token limit.
 
 When the question also asks about the documents themselves (types, kinds, a list, a number, "how many" or "which" followed by documents, files, records or forms), the prompt also lists the collection's document titles from `collection.json`, labelled "titles only, contents not shown", and the answer instructions say to count, list or name documents from the titles and to use the excerpts only for what a document says. Up to 100 titles are listed; a larger collection gets only a count per file type, without that instruction.
 
