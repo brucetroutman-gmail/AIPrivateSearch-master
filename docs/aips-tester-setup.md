@@ -1,5 +1,7 @@
 # Tester setup
 
+Step-by-step instructions to send to testers: [aips-tester-instructions.md](aips-tester-instructions.md). This page is the owner's reference for how the tester account works.
+
 All testers share one login: **`adm-prem-test@a.com`**. Being the tester is decided at login, from
 that email alone. There is no tester setting and no stored flag.
 
