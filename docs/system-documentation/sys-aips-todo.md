@@ -1,6 +1,6 @@
 # AIPrivateSearch ToDo
 
-**Version**: 22.60 | Active task tracking
+**Version**: 22.61 | Active task tracking
 
 The v21 and earlier list (including its full Recently Completed history and the Lightweight
 Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
@@ -30,11 +30,14 @@ None open.
   Evidence from D-003 Baseline (v22.60, the L3 retrieval fix): L3 scored 67% for all three models,
   although gemma4:12b and ministral-3:8b listed all 12 estate planning documents (3 of each type) and
   qwen3.5:4b gave wrong counts (4/3/3/4) and no names. M3 "Find all patients with cancer" got the same
-  10 chunks as D-002 and qwen3.5:4b wrote nearly the same answer, yet its score went 96 → 67 (gemma
-  96 → 67 too). Dev Mac test (granite, L3): a correct written answer, gemma's wrong counts and qwen's
-  invented documents all scored 2/2/2; only an all-wrong answer scored 1/1/1. Showing the judge the
-  document title list changed no score. Temperature 0 and seed 42 give repeatable scores only on the
-  same machine: the same answer scored 96% on the dev Mac and 67% on the mini.
+  10 chunks as D-002 and qwen3.5:4b wrote nearly the same answer, yet its score on the mini went
+  96 → 67 (gemma 96 → 67 too). Re-scoring 10 saved L3/M3 answers with granite on the dev Mac: cold
+  runs repeat exactly (a warm prompt cache shifts the probabilities slightly); 3 of 10 got a different
+  score from the mini (L3 D-002 gemma 96 vs 67, with P(3) 0.52 and P(2) 0.47; M3 D-002 gemma 100 vs
+  96; M3 D-003 qwen 100 vs 67). Against D-003's 15 L3 chunks every answer scored 2/2/2, including a
+  fully correct written answer (an all-wrong one scored 1/1/1), whether the judge saw 12 or all 15
+  chunks. v22.61 scores from expected grades (token probabilities), which fixes the swings (L3 gemma
+  88%; the two M3 qwen answers 94% and 93%) but not the judge's weak discrimination.
 - [ ] **Q-03 Mixed collection profile.** `searchSettings.mjs` knows only structured and long-prose
   collections. Add a `mixed` profile (short chunks, analytical answers, e.g. Law-Office).
 - [ ] **Q-04 topK formula.** Current: `min(30, max(10, ceil(n × 0.05 / 5) × 5))`. Re-check against the

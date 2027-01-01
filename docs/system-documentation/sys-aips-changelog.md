@@ -5,7 +5,10 @@ Format: `vMAJOR.MINOR: Description`
 
 ---
 
-## v22.60 (current)
+## v22.61 (current)
+- Scoring: the weighted percentage now uses each criterion's expected grade, 1·P(1) + 2·P(2) + 3·P(3), from the judge's token probabilities (Ollama `logprobs`, 0.12.11 or later), instead of its single most likely grade. With whole grades a near tie moved the total by 29 points (96% ↔ 67%): re-scoring saved answers on the dev Mac, L3 gemma4:12b (D-002) gave 96% there and 67% on the mini (P(3) 0.52, P(2) 0.47), expected 88%; two near-identical M3 qwen3.5:4b answers got 96% and 67% on the mini, expected 94% and 93%. Same cost (one judge call). The whole grades are still saved in AccurateScore/RelevantScore/OrganizedScore; Test Collections shows the expected grades (e.g. `88% (A:2.51 R:3 O:2.09)`). A reply without token probabilities is a scoring error. This steadies scores; it does not make granite4.2:3b better at telling correct from wrong answers (todo Q-02). Scores saved before v22.61 are not comparable one-to-one: re-run a set to compare
+
+## v22.60
 - Hybrid Search and AI Document Chat: a collection-wide question now gets one chunk from every document, not only `topK` chunks, and its context is raised to 12288 or 16384 when that is what the chunks need (never lowered; other questions keep the collection's context, so their memory use and results do not change). If even 16384 is too small, as many documents as fit are sent. Before, L3 sent 10 of the 15 Sample_Law-Office documents (topK 10), so Michael Chen's trust, two DPOAs and two living wills had no excerpt. With the answer model stubbed: L3 now sends 15 chunks from 15 documents at context 12288; FD3 11 of 11 documents (was 10) at 8192; M5, HR3, M1 and HR2 are unchanged. The budget assumes 3.3 characters per token (measured on the L3 prompt: mistral:7b 3.33, gemma4:12b 3.70, granite4.2:3b 3.87), 400 tokens for the instructions and the answer's token limit. Saved results keep the collection's context in ModelContextSize; the context actually loaded is in LoadedContext. Memory on the 16 GB mini: gemma4:12b used about 8,030 MB at 8192 and 8,400 MB at 12288 in D-002
 
 ## v22.59

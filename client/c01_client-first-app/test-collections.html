@@ -392,9 +392,10 @@
 
         return {
           ...test, model, elapsed_ms: elapsed,
-          accurate_score: data.scores?.accuracy || null,
-          relevant_score: data.scores?.relevance || null,
-          organized_score: data.scores?.organization || null,
+          // Expected grades (v22.61) match the percentage; the database keeps the whole grades.
+          accurate_score: data.scores?.expected?.accuracy ?? data.scores?.accuracy ?? null,
+          relevant_score: data.scores?.expected?.relevance ?? data.scores?.relevance ?? null,
+          organized_score: data.scores?.expected?.organization ?? data.scores?.organization ?? null,
           weighted_score_pct: data.scores?.total || null,
           error: null, db_saved: dbSaved
         };

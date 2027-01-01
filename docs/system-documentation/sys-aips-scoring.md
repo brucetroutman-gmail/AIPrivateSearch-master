@@ -1,6 +1,6 @@
 # AIPrivateSearch Scoring System
 
-**Version**: 22.60
+**Version**: 22.61
 
 ---
 
@@ -20,7 +20,7 @@ Code: `lib/services/ScoringService.mjs`, called from `routes/search.mjs` and `ro
 1. A search runs through `POST /api/search` and produces an answer from the search model.
 2. If scoring is on and a score model is given, `ScoringService.score()` sends the judge the query, the answer and (when available) the retrieved source chunks.
 3. The judge returns a JSON object with Accuracy, Relevance and Organization (each 1 to 3), enforced by Ollama structured output. Settings: temperature 0, fixed `seed` 42 (the same answer gets the same score on repeat runs), `num_predict` 200, thinking off. `num_ctx` is the smallest of 8192 / 16384 / 32768 (capped at the model's maximum) that holds the prompt, estimated at 3 characters per token; with no sources the floor is 2048. A prompt too large for 32768 is a scoring error. Large prompts are slow: a 9,000-token prompt took about 4 minutes with `granite4.2:3b` on the dev Mac, close to the 5-minute request timeout.
-4. The service parses the JSON, applies the deterministic short-answer and refusal guards, and computes a weighted percentage.
+4. The service parses the JSON, computes each criterion's expected grade from the reply's token probabilities (below), applies the deterministic short-answer and refusal guards, and computes a weighted percentage from the expected grades.
 
 ### What the judge sees
 | Part | Detail |
@@ -71,6 +71,14 @@ Maximum is 24 points (100%). Minimum is 8 points (33%).
 | 1 | 1 | 1 | 33% |
 
 > Earlier versions of this document and the User Guide gave weights 3/2/1 over 18. The code uses 4/3/1 over 24.
+
+### Expected grades (v22.61)
+
+The grades in the formula are **expected grades**, not the judge's single reply. The judge call asks Ollama for token log probabilities (`logprobs`, `top_logprobs` 5; Ollama 0.12.11 or later). At the digit after each `"accuracy":`, `"relevance":` and `"organization":`, the probabilities of 1, 2 and 3 are renormalised and the expected grade is 1·P(1) + 2·P(2) + 3·P(3), kept to two decimals. So a judge that is torn between 2 and 3 on accuracy (P(2) 0.47, P(3) 0.52) gives 2.51 and the answer about 88%, where the reply alone gave 96% on one machine and 67% on another. A reply without token probabilities is a scoring error, not a fall-back to the whole grades.
+
+Why: with whole grades, a near tie flipped accuracy and relevance together and moved the total by 29 points (96% ↔ 67%) between machines, between runs on one machine (Ollama's prompt cache shifts the probabilities slightly) and between near-identical answers. Re-scoring saved D-002/D-003 answers on the dev Mac: L3 gemma4:12b D-002 96% on the dev Mac and 67% on the mini, expected 88%; two near-identical M3 qwen3.5:4b answers 96% and 67% on the mini, expected 94% and 93%. Expected grades make the score steadier; they do not make a weak judge more accurate (granite4.2:3b still gave a fully correct L3 answer about 64%).
+
+The JSON reply's whole grades are still returned and saved (`AccurateScore`, `RelevantScore`, `OrganizedScore` are integers); the expected grades are returned as `scores.expected` and shown on Test Collections. So a saved row can read 2/3/2 with 88%. The short-answer and refusal guards set both the whole and the expected Accuracy and Relevance to 1.
 
 ---
 
@@ -153,10 +161,10 @@ The test harness pages can save results to the remote MySQL test database, which
 
 | Field | Description |
 |-------|-------------|
-| AccurateScore | 1-3 accuracy score |
-| RelevantScore | 1-3 relevance score |
-| OrganizedScore | 1-3 organization score |
-| WeightedScore-pct | Weighted percentage |
+| AccurateScore | 1-3 accuracy grade (the judge's reply) |
+| RelevantScore | 1-3 relevance grade (the judge's reply) |
+| OrganizedScore | 1-3 organization grade (the judge's reply) |
+| WeightedScore-pct | Weighted percentage from the expected grades (v22.61; before, from the whole grades) |
 | ModelName-score | Judge model |
 | Duration-score-s | Time to score |
 | EvalTokensPerSecond-score | Judge throughput |

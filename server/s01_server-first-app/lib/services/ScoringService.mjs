@@ -15,6 +15,12 @@ const SCORE_SCHEMA = {
   },
   required: ['accuracy', 'relevance', 'organization']
 };
+// The judge's reply is its single most likely grade per criterion, so a near tie (P(2) = 0.47,
+// P(3) = 0.52 on one L3 answer) flipped the total by 29 points between machines, runs and
+// near-identical answers. The total uses the expected grade instead, 1·P(1) + 2·P(2) + 3·P(3),
+// from the token probabilities at each grade digit (Ollama 0.12.11 or later).
+const SCORE_TOP_LOGPROBS = 5;
+const SCORE_CRITERIA = ['accuracy', 'relevance', 'organization'];
 const SHORT_ANSWER_WORDS = 15;
 const SCORE_MAX_TOKENS = 200;
 // The judge runs at temperature 0 with a fixed seed so the same answer gets the same score
@@ -79,6 +85,8 @@ Respond with only this JSON object and nothing else:
         stream: false,
         think: false,
         format: SCORE_SCHEMA,
+        logprobs: true,
+        top_logprobs: SCORE_TOP_LOGPROBS,
         options: {
           temperature: SCORE_TEMPERATURE,
           seed: SCORE_SEED,
@@ -89,6 +97,8 @@ Respond with only this JSON object and nothing else:
 
       logger.log('Scoring model response received, parsing');
       const scores = this.parseScores(res.message?.content || '', res.done_reason);
+      scores.expected = ScoringService.expectedGrades(res.logprobs);
+      scores.total = ScoringService.weightedTotal(scores.expected.accuracy, scores.expected.relevance, scores.expected.organization);
 
       // The prompt's short-answer rule, enforced in code: the judge has been observed to give
       // a 3-word answer 100%.
@@ -211,7 +221,8 @@ Respond with only this JSON object and nothing else:
 
       scores.accuracy = 1;
       scores.relevance = 1;
-      scores.total = ScoringService.weightedTotal(1, 1, scores.organization || 1);
+      if (scores.expected) { scores.expected.accuracy = 1; scores.expected.relevance = 1; }
+      scores.total = ScoringService.weightedTotal(1, 1, scores.expected ? scores.expected.organization : (scores.organization || 1));
       scores.overallComments = (scores.overallComments ? scores.overallComments + ' | ' : '') +
         'RefusalGuard: answer claimed information was unavailable but sources contained the query terms.';
     } catch (error) {
@@ -259,10 +270,39 @@ Respond with only this JSON object and nothing else:
     const scoreObj = {
       accuracy, relevance, organization,
       total: ScoringService.weightedTotal(accuracy, relevance, organization),
-      overallComments: 'Scores from model JSON response'
+      overallComments: 'Grades from model JSON response; total from expected grades'
     };
     logger.log(`Parsed scores: A=${accuracy}, R=${relevance}, O=${organization} -> ${scoreObj.total}%`);
     return scoreObj;
+  }
+
+  // Expected grade (1-3, two decimals) per criterion from the reply's token log probabilities:
+  // at the digit after each `"criterion":`, the probabilities of 1, 2 and 3 among the top tokens,
+  // renormalised. Throws when the probabilities are missing (Ollama older than 0.12.11) rather
+  // than falling back to the greedy grade.
+  static expectedGrades(logprobs) {
+    if (!Array.isArray(logprobs) || logprobs.length === 0) {
+      throw new Error('scorer reply has no token probabilities (logprobs); Ollama 0.12.11 or later is required');
+    }
+    const expected = {};
+    let text = '';
+    for (const t of logprobs) {
+      const key = /"(accuracy|relevance|organization)"\s*:\s*$/.exec(text);
+      if (key && /^\s*[123]\s*$/.test(t.token) && !(key[1] in expected)) {
+        const p = { 1: 0, 2: 0, 3: 0 };
+        for (const alt of t.top_logprobs || []) {
+          const d = String(alt.token).trim();
+          if (d in p) p[d] += Math.exp(alt.logprob);
+        }
+        const sum = p[1] + p[2] + p[3];
+        if (!(sum > 0)) throw new Error(`scorer token probabilities have no 1-3 grade for ${key[1]}`);
+        expected[key[1]] = Math.round(((p[1] + 2 * p[2] + 3 * p[3]) / sum) * 100) / 100;
+      }
+      text += t.token;
+    }
+    const missing = SCORE_CRITERIA.filter(k => !(k in expected));
+    if (missing.length) throw new Error(`scorer token probabilities missing for ${missing.join(', ')}`);
+    return expected;
   }
 
   static weightedTotal(accuracy, relevance, organization) {
@@ -292,7 +332,8 @@ Respond with only this JSON object and nothing else:
     }
     scores.accuracy = 1;
     scores.relevance = 1;
-    scores.total = ScoringService.weightedTotal(1, 1, scores.organization);
+    if (scores.expected) { scores.expected.accuracy = 1; scores.expected.relevance = 1; }
+    scores.total = ScoringService.weightedTotal(1, 1, scores.expected ? scores.expected.organization : scores.organization);
     scores.overallComments += ` | ShortAnswerGuard: ${words.length} word(s), under ${SHORT_ANSWER_WORDS}, with no specific detail from the sources.`;
     logger.log(`[ShortAnswerGuard] ${words.length}-word answer: Accuracy=1, Relevance=1 -> ${scores.total}%`);
   }
