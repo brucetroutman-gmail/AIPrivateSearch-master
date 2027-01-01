@@ -24,6 +24,17 @@ None open.
   (weekly vs bi-weekly therapy, a non-replacement patient). The 3B judge seems to follow length and
   format more than correctness. Possible fix (deferred by owner): expected key facts per Test
   Collections test, scored deterministically, with the judge kept for organization.
+  Judge test on the dev Mac (14 saved answers): only `qwen3.5:9b` with a claim-check prompt ranked
+  M4 and HR2 correctly (about 33 s per score); `llama3.1:8b` gave 100 to nearly everything; a stricter
+  prompt did not help granite.
+  Evidence from D-003 Baseline (v22.60, the L3 retrieval fix): L3 scored 67% for all three models,
+  although gemma4:12b and ministral-3:8b listed all 12 estate planning documents (3 of each type) and
+  qwen3.5:4b gave wrong counts (4/3/3/4) and no names. M3 "Find all patients with cancer" got the same
+  10 chunks as D-002 and qwen3.5:4b wrote nearly the same answer, yet its score went 96 → 67 (gemma
+  96 → 67 too). Dev Mac test (granite, L3): a correct written answer, gemma's wrong counts and qwen's
+  invented documents all scored 2/2/2; only an all-wrong answer scored 1/1/1. Showing the judge the
+  document title list changed no score. Temperature 0 and seed 42 give repeatable scores only on the
+  same machine: the same answer scored 96% on the dev Mac and 67% on the mini.
 - [ ] **Q-03 Mixed collection profile.** `searchSettings.mjs` knows only structured and long-prose
   collections. Add a `mixed` profile (short chunks, analytical answers, e.g. Law-Office).
 - [ ] **Q-04 topK formula.** Current: `min(30, max(10, ceil(n × 0.05 / 5) × 5))`. Re-check against the
