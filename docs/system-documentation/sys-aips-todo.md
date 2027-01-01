@@ -7,7 +7,8 @@ Entity Graph design notes) is archived at `archive/sys-aips-todo-v21.md`.
 
 ---
 
-## Touch-ups (owner notes)
+## Touch-ups (owner notes)on todo.
+
 
 None open.
 
@@ -49,6 +50,15 @@ None open.
   on Sample_Medical-Practice missed P001 (osteosarcoma) and P007 (Ewing sarcoma). (b) Exhaustive-query
   detection was too broad. Both predate v21.57 chunk-level retrieval. The prompt is no longer in
   `user-prompts.json` (v22.21); type it in.
+- [ ] **Q-11 User ratings (thumbs up/down) as ground truth for answers.** Tabled by owner. Exists today:
+  AI Document Chat answers only; ratings go to `/Users/Shared/AIPrivateSearch/logs/search-evaluations.jsonl`
+  (query, collection, model, settings; not the answer) and nothing reads them except the unused
+  `GET /api/search-feedback/stats`; a failed save is ignored and still shows "thanks". Proposed: buttons on
+  Hybrid Search answers too; store the rating on the search's `searches` row (and `searches-testresults`
+  after transfer) instead of the log; show an error when the save fails; show user ratings next to the
+  score on Analyze Documents; optionally buttons on Test Collections result rows. Use: measure how often
+  the judge agrees with people (Q-02). It does not replace the automatic score (sparse, yes/no, needs a
+  person who knows the documents).
 
 ---
 
